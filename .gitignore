@@ -36,3 +36,7 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Local agent handoff; keep it outside version control.
+/Contesto.md
+/._Contesto.md

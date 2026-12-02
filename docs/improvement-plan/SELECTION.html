@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ElephantCoding · Seleziona i miglioramenti</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172635; background: #edf3f2; }
+    * { box-sizing: border-box; }
+    body { margin: 0; line-height: 1.55; }
+    main { max-width: 74rem; margin: auto; padding: clamp(1rem, 3vw, 2.5rem); }
+    h1 { font-size: clamp(1.7rem, 5vw, 2.9rem); margin-block: .2em; }
+    h2 { margin-block: .55em; }
+    a { color: #006557; }
+    button, select, input, textarea { font: inherit; }
+    button, select, input[type="search"] { min-height: 2.75rem; border: 1px solid #526b72; border-radius: .55rem; padding: .4rem .65rem; background: #fff; color: inherit; }
+    button { font-weight: 650; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: default; }
+    :focus-visible { outline: 3px solid #946008; outline-offset: 3px; }
+    fieldset { min-width: 0; border: 1px solid #aebfbd; border-radius: .75rem; margin: 1rem 0; padding: 1rem; }
+    legend { font-weight: 700; }
+    .filters, .actions, .preview { display: flex; flex-wrap: wrap; align-items: end; gap: .6rem; }
+    .filters label { display: grid; flex: 1 1 10rem; }
+    .filters label:first-child { flex-basis: 18rem; }
+    section, article, .box { background: white; border: 1px solid #c1d0ce; border-radius: .8rem; padding: 1rem; margin-block: .9rem; }
+    #groups section { background: #f7faf9; }
+    article label, .group-label { display: flex; gap: .65rem; align-items: center; min-height: 2.75rem; font-weight: 700; margin-bottom: .35rem; }
+    input[type="checkbox"] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; accent-color: #006557; }
+    .meta { color: #36545b; margin: .25rem 0; font-size: .94rem; }
+    .badge { display: inline-block; border-radius: 1rem; border: 1px solid #977958; color: #603608; background: #fff3dc; padding: 0 .45rem; }
+    details summary { cursor: pointer; padding: .3rem 0; }
+    .preview figure { flex: 1 1 18rem; margin: 0; }
+    .preview img { width: 100%; height: auto; display: block; border-radius: .4rem; }
+    #confirm { background: #005b4d; color: white; padding: .65rem 1rem; text-wrap: balance; }
+    #warning { color: #73301d; }
+    #message { display: block; width: 100%; min-height: 8rem; padding: .65rem; }
+    #none[hidden], #prepared[hidden], article[hidden], section[hidden] { display: none; }
+  </style>
+  <script defer src="selection-data.js"></script>
+  <script defer src="selection.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p>ELEPHANTCODING · PIANO DI MIGLIORAMENTO</p>
+    <h1>Seleziona i miglioramenti</h1>
+    <p>Le scelte si applicano qui alla checklist. Per autorizzare il lavoro, invia nella chat il riepilogo preparato in fondo.</p>
+    <p><a href="#review">Vai al riepilogo</a> · <a href="SELECTION_CHECKLIST.md">Checklist Markdown</a> · <a href="IMPROVEMENT_BACKLOG.md">Criteri e test delle proposte</a></p>
+  </header>
+  <fieldset>
+    <legend>Selezioni rapide</legend>
+    <p>Ogni pulsante sostituisce le scelte correnti, anche quando i filtri nascondono alcune schede.</p>
+    <div class="actions">
+      <button type="button" data-preset="all">Seleziona tutto</button>
+      <button type="button" data-preset="none">Deseleziona tutto</button>
+      <button type="button" data-preset="recommended">Solo raccomandati (P0)</button>
+      <button type="button" data-preset="essential">Solo P0 e P1</button>
+      <button type="button" data-preset="quick_win">Solo quick wins</button>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Cerca e filtra</legend>
+    <div class="filters">
+      <label>Cerca<input type="search" id="query" placeholder="Titolo, ID o parola chiave"></label>
+      <label>Priorità<select id="priority"><option value="">Tutte</option></select></label>
+      <label>Impatto<select id="impact"><option value="">Tutti</option></select></label>
+      <label>Complessità<select id="complexity"><option value="">Tutte</option></select></label>
+      <label>Ordina in ogni categoria<select id="sort"><option value="priority">Priorità</option><option value="impact">Impatto maggiore</option><option value="complexity">Complessità minore</option><option value="title">Titolo</option></select></label>
+    </div>
+  </fieldset>
+  <details class="box">
+    <summary>Anteprima: missione attuale e proposta</summary>
+    <div class="preview">
+      <figure><a href="screenshots/04_mission_icons.png"><img alt="Missione attuale: tessere a sinistra e griglia prospettica a destra" src="screenshots/04_mission_icons.png"></a><figcaption>Attuale · P1-01, screenshot Godot</figcaption></figure>
+      <figure><a href="mission-concept.svg"><img alt="Proposta: consegna persistente, legenda della griglia, azione Esegui e aiuto distinguibili" src="mission-concept.svg"></a><figcaption>Proposta · UI-001, ACC-003 e DID-002, prototipo illustrativo</figcaption></figure>
+    </div>
+  </details>
+  <p id="none" hidden>Nessuna proposta corrisponde ai filtri attivi.</p>
+  <div id="groups"></div>
+  <noscript><p>JavaScript non è attivo. Usa la checklist Markdown e invia gli ID nella chat.</p></noscript>
+  <section id="review" aria-labelledby="review-title">
+    <h2 id="review-title">Riepilogo prima della conferma</h2>
+    <p id="counts" role="status" aria-live="polite"></p>
+    <p id="warning"></p>
+    <p id="suggested"></p>
+    <details id="benefits" hidden><summary>Benefici attesi e dipendenze incluse</summary><ul id="benefit-list"></ul></details>
+    <p>Se escludi un P0, puoi proporre il lavoro restante, ma la release stabile resta bloccata. La conferma autorizza il lavoro, i test, il versionamento e la pubblicazione solo se il gate è superato.</p>
+    <button id="confirm" type="button" disabled>APPLICA I MIGLIORAMENTI SELEZIONATI E PUBBLICA LA RELEASE</button>
+    <div id="prepared" hidden>
+      <p>Invia il testo nella chat oppure allega il JSON. La pagina non invia automaticamente il messaggio.</p>
+      <label for="message">Testo della conferma</label>
+      <textarea id="message" readonly></textarea>
+      <div class="actions">
+        <button id="copy" type="button">Copia la conferma</button>
+        <button id="download" type="button">Scarica le scelte JSON</button>
+      </div>
+      <p id="copy-status" role="status"></p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

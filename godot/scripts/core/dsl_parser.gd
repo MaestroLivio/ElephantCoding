@@ -30,19 +30,40 @@ const ACTIONS = {
 	"CHIUDI": true,
 }
 
+## Fixed, per-program limits (characters are Unicode code points; EOF is not a token).
+const MAX_SOURCE_CHARS := 32768
+const MAX_TOKENS := 4096
+const MAX_TOKEN_CHARS := 1024
+const MAX_NODES := 2048
+const MAX_NESTING := 24
+const MAX_EXPRESSION_DEPTH := 32
+const MAX_ITEMS := 256
+const MAX_NUMBER := 1_000_000_000_000
+
 var _tokens: Array = []
-var _i = 0
-var _source = ""
+var _i := 0
 var _definitions: Array = []
+var _definition_names: Dictionary = {}
+var _statement_depth := 0
+var _expression_nesting := 0
+var _nodes := 0
 
 
 func parse(source: String) -> Dictionary:
-	_source = source
 	_definitions = []
+	_definition_names = {}
 	_parse_error = {}
+	_statement_depth = 0
+	_expression_nesting = 0
+	_nodes = 0
+	_definition_depth = 0
+	_tokens = []
+	if source.length() > MAX_SOURCE_CHARS:
+		_set_error("Il programma può contenere al massimo %d caratteri." % MAX_SOURCE_CHARS, {"line": 1, "col": 1}, "limit_source")
+		return _error_result()
 	var lex = _tokenize(source)
 	if not lex.ok:
-		return lex
+		return _error_result()
 	_tokens = lex.tokens
 	_i = 0
 	var body: Array = []
@@ -51,7 +72,7 @@ func parse(source: String) -> Dictionary:
 		if _at_end():
 			break
 		var stmt = _statement()
-		if stmt == null:
+		if stmt == null or not _parse_error.is_empty():
 			return _error_result()
 		if stmt is Dictionary and stmt.get("_definition", false):
 			continue
@@ -61,6 +82,7 @@ func parse(source: String) -> Dictionary:
 		"program": body,
 		"definitions": _definitions,
 		"error": {},
+		"diagnostic": {},
 		"tokens": _tokens.size(),
 	}
 
@@ -76,12 +98,6 @@ func _tokenize(src: String) -> Dictionary:
 	var n = src.length()
 	while i < n:
 		var c = src[i]
-		if c == "\n":
-			tokens.append({"type": "newline", "value": "\n", "line": line, "col": col})
-			i += 1
-			line += 1
-			col = 1
-			continue
 		if c == "\r" or c == " " or c == "\t":
 			i += 1
 			col += 1
@@ -89,25 +105,39 @@ func _tokenize(src: String) -> Dictionary:
 		if c == "#" or (c == "/" and i + 1 < n and src[i + 1] == "/"):
 			while i < n and src[i] != "\n":
 				i += 1
+				col += 1
+			continue
+		if tokens.size() >= MAX_TOKENS:
+			return _lex_error("Il programma può contenere al massimo %d token." % MAX_TOKENS, line, col, "limit_tokens")
+		if c == "\n":
+			tokens.append({"type": "newline", "value": "\n", "line": line, "col": col})
+			i += 1
+			line += 1
+			col = 1
 			continue
 		if c.is_valid_int() or (c == "." and i + 1 < n and src[i + 1].is_valid_int()):
 			var start_col = col
-			var text = ""
+			var start = i
 			var seen_dot = false
 			while i < n:
 				var d = src[i]
 				if d.is_valid_int():
-					text += d
 					i += 1
 					col += 1
 				elif d == "." and not seen_dot:
 					seen_dot = true
-					text += d
 					i += 1
 					col += 1
 				else:
 					break
-			tokens.append({"type": "number", "value": float(text) if seen_dot else int(text), "line": line, "col": start_col})
+			if i - start > MAX_TOKEN_CHARS:
+				return _lex_error("Un token può contenere al massimo %d caratteri." % MAX_TOKEN_CHARS, line, start_col, "limit_token_length")
+			var text := src.substr(start, i - start)
+			var number := float(text)
+			if not is_finite(number) or number > MAX_NUMBER:
+				return _lex_error("Il numero supera il limite di %d." % MAX_NUMBER, line, start_col, "limit_number")
+			var value: Variant = number if seen_dot else int(number)
+			tokens.append({"type": "number", "value": value, "line": line, "col": start_col})
 			continue
 		if c == '"' or c == "'":
 			var quote = c
@@ -118,7 +148,7 @@ func _tokenize(src: String) -> Dictionary:
 			var closed = false
 			while i < n:
 				var d = src[i]
-				if d == "\\" and i + 1 < n:
+				if d == "\\" and i + 1 < n and src[i + 1] != "\n":
 					out += src[i + 1]
 					i += 2
 					col += 2
@@ -129,21 +159,27 @@ func _tokenize(src: String) -> Dictionary:
 					closed = true
 					break
 				if d == "\n":
-					return {"ok": false, "error": {"message": "Stringa non chiusa.", "line": line, "column": col}}
+					return _lex_error("Stringa non chiusa.", line, start_col, "unclosed_string")
+				if col - start_col > MAX_TOKEN_CHARS:
+					return _lex_error("Una stringa può contenere al massimo %d caratteri di sorgente." % MAX_TOKEN_CHARS, line, start_col, "limit_token_length")
 				out += d
 				i += 1
 				col += 1
 			if not closed:
-				return {"ok": false, "error": {"message": "Stringa non chiusa.", "line": line, "column": start_col}}
+				return _lex_error("Stringa non chiusa.", line, start_col, "unclosed_string")
+			if col - start_col - 2 > MAX_TOKEN_CHARS:
+				return _lex_error("Una stringa può contenere al massimo %d caratteri di sorgente." % MAX_TOKEN_CHARS, line, start_col, "limit_token_length")
 			tokens.append({"type": "string", "value": out, "line": line, "col": start_col})
 			continue
 		if _is_ident_start(c):
 			var start_col = col
-			var word = ""
+			var start = i
 			while i < n and _is_ident_part(src[i]):
-				word += src[i]
 				i += 1
 				col += 1
+			if i - start > MAX_TOKEN_CHARS:
+				return _lex_error("Un nome può contenere al massimo %d caratteri." % MAX_TOKEN_CHARS, line, start_col, "limit_token_length")
+			var word := src.substr(start, i - start)
 			var upper = word.to_upper()
 			if upper == "FINCHÈ":
 				upper = "FINCHÉ"
@@ -161,9 +197,14 @@ func _tokenize(src: String) -> Dictionary:
 			i += 1
 			col += 1
 			continue
-		return {"ok": false, "error": {"message": "Carattere non riconosciuto: «%s»." % c, "line": line, "column": col}}
+		return _lex_error("Carattere non riconosciuto: «%s»." % c, line, col, "invalid_character")
 	tokens.append({"type": "eof", "value": "", "line": line, "col": col})
 	return {"ok": true, "tokens": tokens}
+
+
+func _lex_error(message: String, line: int, column: int, code: String) -> Dictionary:
+	_set_error(message, {"line": line, "col": column}, code)
+	return {"ok": false}
 
 
 func _is_ident_start(c: String) -> bool:
@@ -224,19 +265,32 @@ func _skip_separators() -> void:
 
 
 func _error_result() -> Dictionary:
-	return {"ok": false, "program": [], "definitions": [], "error": _parse_error}
+	return {"ok": false, "program": [], "definitions": [], "error": _parse_error, "diagnostic": _parse_error}
 
 
 var _parse_error: Dictionary = {}
 
 
-func _set_error(message: String, token: Dictionary) -> void:
-	_parse_error = {"message": message, "line": token.get("line", 0), "column": token.get("col", 0)}
+func _set_error(message: String, token: Dictionary, code := "syntax_error") -> void:
+	if _parse_error.is_empty():
+		_parse_error = make_diagnostic("parse", code, message, token)
 
 
-func _block() -> Array:
+static func make_diagnostic(phase: String, code: String, message: String, token: Dictionary) -> Dictionary:
+	return {"phase": phase, "code": code, "message": message, "line": token.get("line", 1), "column": token.get("col", 1)}
+
+
+func _take_node(token: Dictionary) -> bool:
+	if _nodes >= MAX_NODES:
+		_set_error("Il programma può contenere al massimo %d elementi sintattici." % MAX_NODES, token, "limit_nodes")
+		return false
+	_nodes += 1
+	return true
+
+
+func _block():
 	if not _expect("{", "Apri una graffa «{» per iniziare il blocco."):
-		return []
+		return null
 	var out: Array = []
 	while not _at_end():
 		_skip_separators()
@@ -246,18 +300,28 @@ func _block() -> Array:
 			break
 		var stmt = _statement()
 		if stmt == null:
-			return []
-		if stmt is Dictionary and stmt.get("_definition", false):
+			return null
+		if stmt.get("_definition", false):
 			continue
 		out.append(stmt)
 	_set_error("Blocco non chiuso: manca la graffa «}».", _peek())
-	return []
+	return null
 
 
 func _statement():
 	_skip_separators()
-	if _at_end() or _check("}"):
+	if _statement_depth >= MAX_NESTING:
+		_set_error("Riduci l'annidamento dei comandi: il limite è %d." % MAX_NESTING, _peek(), "limit_nesting")
 		return null
+	if not _take_node(_peek()):
+		return null
+	_statement_depth += 1
+	var stmt = _statement_impl()
+	_statement_depth -= 1
+	return stmt
+
+
+func _statement_impl():
 	var t = _peek()
 	if t.type != "ident":
 		_set_error("Atteso un comando, trovato «%s»." % str(t.value), t)
@@ -272,13 +336,6 @@ func _statement():
 	# plain assignment: name = expr
 	if _peek(1).type == "symbol" and _peek(1).value == "=":
 		return _assignment(false)
-	# control flow
-	if _peek(1).type == "symbol" and _peek(1).value == "(" and not (kw in ["SE", "RIPETI", "PER", "VAI", "MUOVI", "TRACCIA", "GIRA", "AVANTI", "VERSA", "ASPETTA", "SU"]):
-		_advance()
-		var call_args = _arguments()
-		if call_args == null:
-			return null
-		return _repeatable({"type": "call", "name": t.value.to_lower(), "args": call_args, "token": t})
 	if kw == "SE":
 		return _if_statement()
 	if kw == "RIPETI":
@@ -288,6 +345,9 @@ func _statement():
 	if kw == "PER":
 		return _for_statement()
 	if kw == "RITORNA":
+		if _definition_depth == 0:
+			_set_error("RITORNA si può usare solo dentro una procedura o funzione.", t, "return_outside_definition")
+			return null
 		_advance()
 		var expr = _expression()
 		if expr == null:
@@ -336,11 +396,18 @@ func _statement():
 	if ACTIONS.has(kw):
 		_advance()
 		var target = null
+		var arguments = null
 		if _check("("):
-			target = _pair_or_expr()
-			if target == null:
+			arguments = _arguments()
+			if arguments == null:
 				return null
-		return _repeatable({"type": "action", "action": kw, "target": target, "token": t})
+			if arguments.size() == 1:
+				target = {"kind": "single", "a": arguments[0]}
+			elif arguments.size() == 2:
+				target = {"kind": "pair", "a": arguments[0], "b": arguments[1]}
+			elif arguments.size() > 2:
+				target = {"kind": "invalid_arity"}
+		return _repeatable({"type": "action", "action": kw, "target": target, "args": arguments, "token": t})
 	if _peek(1).type == "symbol" and _peek(1).value == "(":
 		# procedure call
 		_advance()
@@ -352,11 +419,13 @@ func _statement():
 	return null
 
 
-func _repeatable(node: Dictionary) -> Dictionary:
+func _repeatable(node: Dictionary):
 	# suffix x2 / x3 (also X2)
 	if _is_repeat_suffix():
 		var tok = _advance()
-		var count = int(str(tok.value).substr(1))
+		var count = _suffix_count(tok)
+		if count == null:
+			return null
 		node["repeat"] = count
 	return node
 
@@ -371,9 +440,20 @@ func _is_repeat_suffix() -> bool:
 	return s.substr(1).is_valid_int()
 
 
+func _suffix_count(token: Dictionary):
+	var count := float(str(token.value).substr(1))
+	if not is_finite(count) or count > MAX_NUMBER:
+		_set_error("Il numero supera il limite di %d." % MAX_NUMBER, token, "limit_number")
+		return null
+	return int(count)
+
+
 func _at_statement_end() -> bool:
 	var t = _peek()
-	return t.type == "newline" or t.type == "eof" or (t.type == "symbol" and t.value in [";", "}"])
+	return _check("ALTRIMENTI") or t.type == "newline" or t.type == "eof" or (t.type == "symbol" and t.value in [";", "}"])
+
+
+var _definition_depth := 0
 
 
 func _definition(kw: String):
@@ -382,7 +462,11 @@ func _definition(kw: String):
 		_set_error("Manca il nome della %s." % ("procedura" if kw == "PROCEDURA" else "funzione"), _peek())
 		return null
 	var name: String = _peek().value.to_lower()
+	if _definition_names.has(name):
+		_set_error("Il nome «%s» è già stato definito." % name, _peek(), "duplicate_definition")
+		return null
 	_advance()
+	_definition_names[name] = true
 	var params: Array = []
 	if _match("("):
 		if not _match(")"):
@@ -390,14 +474,22 @@ func _definition(kw: String):
 				if _peek().type != "ident":
 					_set_error("Atteso un nome di parametro.", _peek())
 					return null
-				params.append(_peek().value.to_lower())
+				var param: String = _peek().value.to_lower()
+				if params.has(param):
+					_set_error("Il parametro «%s» è già stato dichiarato." % param, _peek(), "duplicate_parameter")
+					return null
+				if not _check_items(params.size(), _peek()):
+					return null
+				params.append(param)
 				_advance()
 				if _match(")"):
 					break
 				if not _expect(","):
 					return null
+	_definition_depth += 1
 	var body = _block()
-	if body.is_empty() and not _parse_error.is_empty():
+	_definition_depth -= 1
+	if body == null:
 		return null
 	_definitions.append({"kind": kw.to_lower(), "name": name, "params": params, "body": body, "token": tok})
 	return {"_definition": true}
@@ -431,11 +523,15 @@ func _if_statement():
 	if then_block == null:
 		return null
 	var else_block: Array = []
+	var before_else := _i
+	_skip_separators()
 	if _match("ALTRIMENTI"):
 		var eb = _branch_body()
 		if eb == null:
 			return null
 		else_block = eb
+	else:
+		_i = before_else
 	return {"type": "if", "cond": cond, "then": then_block, "else": else_block, "token": tok}
 
 
@@ -454,7 +550,7 @@ func _branch_body():
 	var st = _statement()
 	if st == null:
 		return null
-	return [st]
+	return [] if st.get("_definition", false) else [st]
 
 
 func _repeat_statement():
@@ -463,13 +559,18 @@ func _repeat_statement():
 	if _check("X") or _is_repeat_suffix():
 		var count_tok = _advance()
 		var raw = str(count_tok.value).to_lower()
-		if raw.begins_with("x") and raw.substr(1).is_valid_int():
-			count = {"type": "literal", "value": int(raw.substr(1))}
+		if raw != "x":
+			var value = _suffix_count(count_tok)
+			if value == null:
+				return null
+			count = _expr_node({"type": "literal", "value": value}, count_tok)
 		elif _peek().type == "number":
-			count = {"type": "literal", "value": int(_peek().value)}
-			_advance()
+			var number_token := _advance()
+			count = _expr_node({"type": "literal", "value": number_token.value}, number_token)
 		else:
 			_set_error("Dopo x scrivi quante volte ripetere (x2, x3...).", _peek())
+			return null
+		if count == null:
 			return null
 	else:
 		count = _expression()
@@ -480,7 +581,7 @@ func _repeat_statement():
 		_set_error("RIPETI richiede un blocco tra graffe: RIPETI x3 { ... }.", _peek())
 		return null
 	var body = _block()
-	if body.is_empty() and not _parse_error.is_empty():
+	if body == null:
 		return null
 	return {"type": "repeat", "count": count, "body": body, "token": tok}
 
@@ -494,7 +595,7 @@ func _while_statement():
 		_set_error("FINCHÉ richiede un blocco tra graffe: FINCHÉ condizione { ... }.", _peek())
 		return null
 	var body = _block()
-	if body.is_empty() and not _parse_error.is_empty():
+	if body == null:
 		return null
 	return {"type": "while", "cond": cond, "body": body, "token": tok}
 
@@ -516,7 +617,7 @@ func _for_statement():
 			_set_error("PER OGNI richiede un blocco tra graffe.", _peek())
 			return null
 		var body = _block()
-		if body.is_empty() and not _parse_error.is_empty():
+		if body == null:
 			return null
 		return {"type": "for_each", "var": var_name, "iterable": iterable, "body": body, "token": tok}
 	if _peek().type != "ident":
@@ -538,7 +639,7 @@ func _for_statement():
 		_set_error("PER richiede un blocco tra graffe.", _peek())
 		return null
 	var body2 = _block()
-	if body2.is_empty() and not _parse_error.is_empty():
+	if body2 == null:
 		return null
 	return {"type": "for_range", "var": name, "start": start, "stop": stop, "body": body2, "token": tok}
 
@@ -595,88 +696,94 @@ func _pair_or_expr():
 # Expressions
 # ---------------------------------------------------------------------------
 func _expression():
-	return _or_expr()
+	if _expression_nesting >= MAX_NESTING:
+		_set_error("Riduci l'annidamento dell'espressione: il limite è %d." % MAX_NESTING, _peek(), "limit_nesting")
+		return null
+	_expression_nesting += 1
+	var node = _or_expr()
+	_expression_nesting -= 1
+	return node
+
+
+func _expr_node(node: Dictionary, token: Dictionary, children: Array = []):
+	var depth := 1
+	for child in children:
+		depth = maxi(depth, child.depth + 1)
+	if depth > MAX_EXPRESSION_DEPTH:
+		_set_error("Semplifica l'espressione: il limite di profondità è %d." % MAX_EXPRESSION_DEPTH, token, "limit_expression_depth")
+		return null
+	if not _take_node(token):
+		return null
+	node["token"] = token
+	node["depth"] = depth
+	return node
+
+
+func _check_items(count: int, token: Dictionary) -> bool:
+	if count >= MAX_ITEMS:
+		_set_error("Una lista o chiamata può contenere al massimo %d elementi." % MAX_ITEMS, token, "limit_items")
+		return false
+	return true
 
 
 func _or_expr():
-	var left = _and_expr()
-	if left == null:
-		return null
-	while _check("O"):
-		var tok = _advance()
-		var right = _and_expr()
-		if right == null:
-			return null
-		left = {"type": "binary", "op": "or", "left": left, "right": right, "token": tok}
-	return left
+	return _binary_level(_and_expr, ["O"])
 
 
 func _and_expr():
-	var left = _comparison()
-	if left == null:
-		return null
-	while _check("E"):
-		var tok = _advance()
-		var right = _comparison()
-		if right == null:
-			return null
-		left = {"type": "binary", "op": "and", "left": left, "right": right, "token": tok}
-	return left
+	return _binary_level(_comparison, ["E"])
 
 
 func _comparison():
-	var left = _additive()
-	if left == null:
-		return null
-	while _peek().type == "symbol" and _peek().value in ["==", "!=", "<", "<=", ">", ">="]:
-		var tok = _advance()
-		var right = _additive()
-		if right == null:
-			return null
-		left = {"type": "binary", "op": tok.value, "left": left, "right": right, "token": tok}
-	return left
+	return _binary_level(_additive, ["==", "!=", "<", "<=", ">", ">="])
 
 
 func _additive():
-	var left = _multiplicative()
-	if left == null:
-		return null
-	while _peek().type == "symbol" and _peek().value in ["+", "-"]:
-		var tok = _advance()
-		var right = _multiplicative()
-		if right == null:
-			return null
-		left = {"type": "binary", "op": tok.value, "left": left, "right": right, "token": tok}
-	return left
+	return _binary_level(_multiplicative, ["+", "-"])
 
 
 func _multiplicative():
-	var left = _unary()
+	return _binary_level(_unary, ["*", "/", "%"])
+
+
+func _binary_level(operand: Callable, operators: Array):
+	var left = operand.call()
 	if left == null:
 		return null
-	while _peek().type == "symbol" and _peek().value in ["*", "/", "%"]:
-		var tok = _advance()
-		var right = _unary()
+	while true:
+		var tok := _peek()
+		if tok.type not in ["symbol", "ident"]:
+			break
+		var op: String = tok.get("upper", tok.value)
+		if op not in operators:
+			break
+		_advance()
+		var right = operand.call()
 		if right == null:
 			return null
-		left = {"type": "binary", "op": tok.value, "left": left, "right": right, "token": tok}
+		if op == "O":
+			op = "or"
+		elif op == "E":
+			op = "and"
+		left = _expr_node({"type": "binary", "op": op, "left": left, "right": right}, tok, [left, right])
+		if left == null:
+			return null
 	return left
 
 
 func _unary():
-	if _match("-"):
-		var e = _unary()
-		if e == null:
+	var prefixes: Array = []
+	while _check("-") or _check("+") or _check("NON") or _check("!"):
+		if prefixes.size() >= MAX_EXPRESSION_DEPTH - 1:
+			_set_error("Troppi operatori unari: il limite di profondità è %d." % MAX_EXPRESSION_DEPTH, _peek(), "limit_expression_depth")
 			return null
-		return {"type": "unary", "op": "-", "value": e}
-	if _match("+"):
-		return _unary()
-	if _match("NON") or _match("!"):
-		var e2 = _unary()
-		if e2 == null:
-			return null
-		return {"type": "unary", "op": "not", "value": e2}
-	return _postfix()
+		prefixes.append(_advance())
+	var node = _postfix()
+	while node != null and not prefixes.is_empty():
+		var tok: Dictionary = prefixes.pop_back()
+		var op: String = tok.value if tok.value in ["-", "+"] else "not"
+		node = _expr_node({"type": "unary", "op": op, "value": node}, tok, [node])
+	return node
 
 
 func _postfix():
@@ -684,13 +791,16 @@ func _postfix():
 	if node == null:
 		return null
 	while true:
+		var tok := _peek()
 		if _match("["):
 			var idx = _expression()
 			if idx == null:
 				return null
 			if not _expect("]"):
 				return null
-			node = {"type": "index", "target": node, "index": idx}
+			node = _expr_node({"type": "index", "target": node, "index": idx}, tok, [node, idx])
+			if node == null:
+				return null
 			continue
 		if _match("."):
 			if _peek().type != "ident":
@@ -698,7 +808,9 @@ func _postfix():
 				return null
 			var prop: String = _peek().value.to_lower()
 			_advance()
-			node = {"type": "property", "target": node, "name": prop}
+			node = _expr_node({"type": "property", "target": node, "name": prop}, tok, [node])
+			if node == null:
+				return null
 			continue
 		break
 	return node
@@ -708,29 +820,29 @@ func _primary():
 	var t = _peek()
 	if t.type == "number":
 		_advance()
-		return {"type": "literal", "value": t.value}
+		return _expr_node({"type": "literal", "value": t.value}, t)
 	if t.type == "string":
 		_advance()
-		return {"type": "literal", "value": t.value}
+		return _expr_node({"type": "literal", "value": t.value}, t)
 	if t.type == "ident":
 		var up: String = t.upper
 		if up == "VERO":
 			_advance()
-			return {"type": "literal", "value": true}
+			return _expr_node({"type": "literal", "value": true}, t)
 		if up == "FALSO":
 			_advance()
-			return {"type": "literal", "value": false}
+			return _expr_node({"type": "literal", "value": false}, t)
 		if up == "NULLO":
 			_advance()
-			return {"type": "literal", "value": null}
+			return _expr_node({"type": "literal", "value": null}, t)
 		if _peek(1).type == "symbol" and _peek(1).value == "(":
 			_advance()
 			var args = _arguments()
 			if args == null:
 				return null
-			return {"type": "call_expr", "name": t.value.to_lower(), "args": args, "token": t}
+			return _expr_node({"type": "call_expr", "name": t.value.to_lower(), "args": args}, t, args)
 		_advance()
-		return {"type": "variable", "name": t.value.to_lower(), "token": t}
+		return _expr_node({"type": "variable", "name": t.value.to_lower()}, t)
 	if _match("("):
 		var e = _expression()
 		if e == null:
@@ -741,8 +853,10 @@ func _primary():
 	if _match("["):
 		var items: Array = []
 		if _match("]"):
-			return {"type": "list", "items": items}
+			return _expr_node({"type": "list", "items": items}, t)
 		while true:
+			if not _check_items(items.size(), _peek()):
+				return null
 			var e2 = _expression()
 			if e2 == null:
 				return null
@@ -751,24 +865,26 @@ func _primary():
 				break
 			if not _expect(",", "Separa gli elementi della lista con una virgola."):
 				return null
-		return {"type": "list", "items": items}
+		return _expr_node({"type": "list", "items": items}, t, items)
 	_set_error("Attesa un'espressione, trovato «%s»." % str(t.value), t)
 	return null
 
 
-func _arguments() -> Array:
+func _arguments():
 	var args: Array = []
 	if not _expect("("):
-		return []
+		return null
 	if _match(")"):
 		return args
 	while true:
+		if not _check_items(args.size(), _peek()):
+			return null
 		var e = _expression()
 		if e == null:
-			return []
+			return null
 		args.append(e)
 		if _match(")"):
 			break
 		if not _expect(","):
-			return []
+			return null
 	return args

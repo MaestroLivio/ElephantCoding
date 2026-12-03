@@ -4,13 +4,13 @@
   "world": "centro",
   "school_level": "P5",
   "age_hint": "10-11 anni",
-  "title": "Finché il vaso è pieno",
+  "title": "Finché manca acqua",
   "editor": "pseudocode",
   "narrative": "Dare acqua a una pianta fino a raggiungere livello 5, partendo da 2.",
   "coding_goal": "Introdurre ripetizione condizionata con termine assicurato.",
   "math_objective": "Successione 2,3,4,5; differenza 3.",
-  "success_text": "Ciclo termina esattamente a 5 senza superare il limite.",
-  "extension": "Cambiare partenza a 0 e contare le iterazioni.",
+  "success_text": "Nel vaso ci sono 5 unità d’acqua.",
+  "extension": "Prevedi quante volte VERSA viene eseguito partendo da 5, da 4 e da 2.",
   "design_reference": "«FINCHÉ acqua < 5 { VERSA 1 }».",
   "grid": {
     "min_x": -6,
@@ -40,9 +40,6 @@
   "goal": {
     "vars": {
       "acqua": 5
-    },
-    "event_counts": {
-      "versa": 3
     }
   },
   "hints": [
@@ -69,10 +66,28 @@
       "name": "incomplete_fails",
       "program": "VERSA 1",
       "expect_success": false
+    },
+    {
+      "name": "already_full_stays_full",
+      "program": "FINCHÉ acqua < 5 { VERSA 1 }",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "acqua": 5
+        },
+        "sensors": {
+          "acqua": 5
+        },
+        "goal": {
+          "vars": {
+            "acqua": 5
+          }
+        }
+      }
     }
   ],
   "optional_extensions": [
-    "Cambiare partenza a 0 e contare le iterazioni."
+    "Prevedi quante volte VERSA viene eseguito partendo da 5, da 4 e da 2."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -83,7 +98,7 @@
     "p5",
     "pseudocode"
   ],
-  "narration_line": "Finché il vaso è pieno. Dare acqua a una pianta fino a raggiungere livello 5, partendo da 2.",
+  "narration_line": "Finché manca acqua. Dare acqua a una pianta fino a raggiungere livello 5, partendo da 2.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#cdb4db",

@@ -6,11 +6,11 @@
   "age_hint": "12-13 anni",
   "title": "La serra percentuale",
   "editor": "data",
-  "narrative": "Serra con tre settori; batteria passa dal 100% al 75%, poi al 60%; avvisi e consumo.",
-  "coding_goal": "Applicare calcolo percentuale e condizioni soglia.",
+  "narrative": "La serra è al 60% di carica. Sotto il 70% ricarica; altrimenti segnala.",
+  "coding_goal": "Scegli un’azione in base alla soglia percentuale.",
   "math_objective": "Percentuali, variazioni e soglia.",
-  "success_text": "Al 75% nessuna ricarica, al 60% sì.",
-  "extension": "Visualizzare la variazione in punti percentuali.",
+  "success_text": "Il programma ha usato RICARICA sotto la soglia.",
+  "extension": "Prevedi che cosa fare a 70% e a 75%. Calcola la differenza fra 60% e 75% in punti percentuali.",
   "design_reference": "«SE carica_percentuale < 70 ALLORA RICARICA» con rilevamento di ogni tick.",
   "grid": {
     "min_x": 0,
@@ -38,8 +38,8 @@
   "reference_program": "SE carica_percentuale < 70 ALLORA { RICARICA } ALTRIMENTI { SEGNALA }",
   "starter_program": "",
   "goal": {
-    "vars": {
-      "ricarica": true
+    "event_counts": {
+      "ricarica": 1
     }
   },
   "hints": [
@@ -68,21 +68,26 @@
       "expect_success": false
     },
     {
-      "name": "75_percent_no_recharge",
+      "name": "at_threshold_reports",
       "program": "SE carica_percentuale < 70 ALLORA { RICARICA } ALTRIMENTI { SEGNALA }",
-      "expect_success": false,
+      "expect_success": true,
       "override": {
         "initial_vars": {
-          "carica_percentuale": 75
+          "carica_percentuale": 70
         },
         "sensors": {
-          "carica_percentuale": 75
+          "carica_percentuale": 70
+        },
+        "goal": {
+          "event_counts": {
+            "segnala": 1
+          }
         }
       }
     }
   ],
   "optional_extensions": [
-    "Visualizzare la variazione in punti percentuali."
+    "Prevedi che cosa fare a 70% e a 75%. Calcola la differenza fra 60% e 75% in punti percentuali."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -93,7 +98,7 @@
     "s2",
     "data"
   ],
-  "narration_line": "La serra percentuale. Serra con tre settori; batteria passa dal 100% al 75%, poi al 60%; avvisi e consumo.",
+  "narration_line": "La serra percentuale. La serra è al 60% di carica. Sotto il 70% ricarica; altrimenti segnala.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#a8dadc",

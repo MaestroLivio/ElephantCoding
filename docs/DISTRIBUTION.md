@@ -1,7 +1,13 @@
 # Distribuzioni
 
+> **Avvertenza.** ElephantCoding è in sviluppo iniziale. Le build pubblicate
+> sono sperimentali e vanno scaricate, installate e usate **a proprio rischio**:
+> possono contenere errori, essere incomplete o perdere i dati salvati. Fai un
+> backup dei profili prima di provarle e non usarle come unico strumento su un
+> dispositivo di scuola. Vedi [Stato del progetto](../README.md#stato-del-progetto).
+
 Le build di questa versione sono allegate alla
-[release v0.1.1](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.1.1).
+[release v0.2.0](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.2.0).
 
 Le build distributive si generano da macOS con:
 
@@ -9,20 +15,22 @@ Le build distributive si generano da macOS con:
 ./tools/dist/build_distributions.sh
 ```
 
-Gli artefatti finiscono in `dist/`, che è esclusa da git. Lo script esporta il
-progetto in `build/` (fuori da `godot/`, così i file esportati non vengono
-importati di nuovo nel PCK) e crea pacchetti, installer e checksum.
+Lo script richiede un checkout Git pulito ed esporta una copia temporanea del
+commit. Gli artefatti finiscono in `dist/ElephantCoding-VERSIONE-COMMIT-TARGET/`
+con un manifesto `build-provenance.json` e il file `SHA256SUMS.txt`. Le build
+precedenti rimangono disponibili. Indicare i target desiderati dopo il comando;
+senza argomenti si generano Linux, Windows e Web, più macOS su un Mac.
 
 ## Requisiti del sistema di build
 
 - Godot **4.7.2** con i template di esportazione installati.
-- **NSIS 3** (`makensis`) per l'installer Windows.
-- macOS con `hdiutil`, `ditto`, `zip`, `shasum`, `sips`, `qlmanage`.
+- **NSIS 3** (`makensis`) per l'installer Windows e il file `COPYING` della
+  stessa versione (`EC_NSIS_COPYING`).
+- macOS con `hdiutil`, `ditto`, `codesign` e `plutil` per ZIP e DMG macOS.
 - Python 3.11 o successivo.
-- Per l'APK Android (facoltativo): Android SDK, build-tools e la chiave di
+- Per l'APK Android (target esplicito): Android SDK, `aapt` e `apksigner`
+  dei build-tools (`AAPT` e `APKSIGNER` per specificarne i percorsi) e chiave di
   debug di Godot in `~/Library/Application Support/Godot/keystores/debug.keystore`.
-  Se mancano, lo script salta Android con un avviso; `EC_REQUIRE_ANDROID=1`
-  trasforma l'avviso in errore.
 
 La variabile `GODOT_BIN` permette di indicare un binario Godot diverso da
 `/Applications/Godot.app/Contents/MacOS/Godot`; `MAKENSIS` indica un `makensis`
@@ -35,7 +43,7 @@ appena compila uno script con `Unicode true`: `iconv` interpreta l'encoding
 `wchar_t` come UCS-2 mentre su macOS è UTF-32 (bug upstream
 [#1333](https://sourceforge.net/p/nsis/bugs/1333)). La build si ferma con
 `Abort trap: 6` durante la fase Windows. La patch
-[nsis-macos-iconv.patch](tools/dist/nsis-macos-iconv.patch) corregge la sorgente
+[nsis-macos-iconv.patch](../tools/dist/nsis-macos-iconv.patch) corregge la sorgente
 ufficiale e il binario compilato si passa con `MAKENSIS`:
 
 ```bash
@@ -45,8 +53,9 @@ python3 -m venv .venv && .venv/bin/pip install scons
 .venv/bin/scons SKIPSTUBS=all SKIPPLUGINS=all SKIPUTILS=all SKIPMISC=all makensis
 
 MAKENSIS="$PWD/build/urelease/makensis/makensis" \
+EC_NSIS_COPYING="$PWD/COPYING" \
 NSISDIR=/opt/homebrew/share/nsis \
-./tools/dist/build_distributions.sh
+../ElephantCoding/tools/dist/build_distributions.sh Windows
 ```
 
 `NSISDIR` serve quando il binario appena compilato non trova `Stubs/` e
@@ -84,14 +93,14 @@ blocco di Gatekeeper resta.
 
 | Piattaforma | File | Note |
 | --- | --- | --- |
-| macOS | `ElephantCoding-0.1.1-macOS-universal.dmg` | Installer con app e collegamento ad Applicazioni |
-| macOS | `ElephantCoding-0.1.1-macOS-universal.zip` | App portabile |
-| Windows | `ElephantCoding-0.1.1-Windows-x86_64-Setup.exe` | Installer NSIS per utente, senza admin |
-| Windows | `ElephantCoding-0.1.1-Windows-x86_64-portable.zip` | Eseguibile portabile |
-| Linux | `ElephantCoding-0.1.1-Linux-x86_64.deb` | Pacchetto Debian/Ubuntu |
-| Linux | `ElephantCoding-0.1.1-Linux-x86_64.tar.gz` | Archivio portabile con `install.sh` |
-| Android | `ElephantCoding-0.1.1-Android-arm64-debug.apk` | Sideload, firmato con chiave di debug |
-| Web | `ElephantCoding-0.1.1-Web.zip` | Sito statico, nessun server applicativo |
+| macOS | `ElephantCoding-0.2.0-macOS-universal.dmg` | Installer con app e collegamento ad Applicazioni |
+| macOS | `ElephantCoding-0.2.0-macOS-universal.zip` | App portabile |
+| Windows | `ElephantCoding-0.2.0-Windows-x86_64-Setup.exe` | Installer NSIS per utente, senza admin |
+| Windows | `ElephantCoding-0.2.0-Windows-x86_64-portable.zip` | Eseguibile portabile |
+| Linux | `ElephantCoding-0.2.0-Linux-x86_64.deb` | Pacchetto Debian/Ubuntu |
+| Linux | `ElephantCoding-0.2.0-Linux-x86_64.tar.gz` | Archivio portabile con `install.sh` |
+| Android | `ElephantCoding-0.2.0-Android-arm64-debug.apk` | Sideload, firmato con chiave di debug |
+| Web | `ElephantCoding-0.2.0-Web.zip` | Sito statico, nessun server applicativo |
 | Tutti | `SHA256SUMS.txt` | Checksum SHA-256 |
 
 ## Installazione
@@ -100,45 +109,26 @@ blocco di Gatekeeper resta.
 
 Aprire il DMG, trascinare `ElephantCoding` in `Applicazioni` e avviarla.
 
-Se la build non è firmata con un Developer ID (è il caso degli artefatti
-pubblicati senza certificato Apple) macOS la **blocca al primo avvio** con un
-avviso del tipo «Apple non è in grado di verificare l'app», «in attesa di
-controllo» o «app danneggiata», e non mostra il pulsante *Apri*. È Gatekeeper
-che protegge il sistema, non un errore dell'app. Per sbloccarla:
-
-1. avviare l'app una volta e chiudere l'avviso;
-2. *Impostazioni di Sistema → Privacy e Sicurezza*, scorrere fino al messaggio
-   su ElephantCoding e premere **Apri comunque** (macOS 13 e precedenti: tasto
-   destro sull'app → *Apri* → *Apri*);
-3. in alternativa, dal Terminale:
-
-```bash
-xattr -dr com.apple.quarantine /Applications/ElephantCoding.app
-```
-
-Il DMG riporta gli stessi passi nel file `LEGGIMI.txt`. Il consenso resta
-memorizzato: l'avviso non ricompare. Per distribuirlo senza questo passaggio
-serve una build firmata e notarizzata (vedi *Firma e notarizzazione*).
+Gatekeeper può bloccare gli artefatti non notarizzati. Per la distribuzione
+su macOS usare una build firmata e notarizzata (vedi *Firma e notarizzazione*).
 
 ### Windows
 
-Eseguire `ElephantCoding-0.1.1-Windows-x86_64-Setup.exe`. L'installer non
+Eseguire `ElephantCoding-0.2.0-Windows-x86_64-Setup.exe`. L'installer non
 richiede privilegi di amministratore, installa in
 `%LOCALAPPDATA%\Programs\ElephantCoding`, crea i collegamenti nel menu Start e
 sul desktop e registra la voce di disinstallazione. In alternativa scompattare
 lo ZIP portabile e avviare `ElephantCoding.exe`.
 
-Senza firma Authenticode SmartScreen mostra «Windows ha protetto il PC»: si
-procede con **Ulteriori informazioni → Esegui comunque**. Il pacchetto non
-contiene malware — i sorgenti sono pubblici — ma Windows non può verificare
-l'autore. L'installer si firma con `EC_WINDOWS_PFX`.
+Senza firma Authenticode SmartScreen può bloccare il pacchetto. Per firmare
+l’installer usare `EC_WINDOWS_PFX`.
 
 ### Linux
 
 ```bash
-sudo dpkg -i ElephantCoding-0.1.1-Linux-x86_64.deb
+sudo dpkg -i ElephantCoding-0.2.0-Linux-x86_64.deb
 # oppure, senza root:
-tar -xzf ElephantCoding-0.1.1-Linux-x86_64.tar.gz
+tar -xzf ElephantCoding-0.2.0-Linux-x86_64.tar.gz
 cd ElephantCoding && ./install.sh
 ```
 
@@ -152,7 +142,7 @@ L'APK è una build **debug** firmata con la chiave di debug di Godot, pensata
 per il sideload su tablet e telefoni (Android 6+), non per Google Play:
 
 ```bash
-adb install ElephantCoding-0.1.1-Android-arm64-debug.apk
+adb install ElephantCoding-0.2.0-Android-arm64-debug.apk
 ```
 
 Per pubblicare sullo store servono una chiave di release e un AAB firmato
@@ -168,29 +158,45 @@ SharedArrayBuffer né COOP/COEP: la build è single-thread. Aprire
 python3 -m http.server 8000
 ```
 
+La build include un service worker per l'uso senza connessione dopo il primo
+avvio. Servila via HTTPS (HTTP va bene su `localhost`). Apri `index.html` con
+la rete attiva e lascia completare la preparazione della cache anche dopo che
+compare il menu. Poi prova a ricaricare la stessa pagina senza connessione.
+Il browser può eliminare la cache: in quel caso serve
+tornare online. I dati dei profili sono legati al sito e al profilo del
+browser; il backup è un file JSON separato.
+
+Per aggiornare, sostituisci insieme tutti i file dello ZIP sullo stesso
+indirizzo. Dopo l'aggiornamento, chiudi tutte le schede del gioco e riaprilo
+con la rete attiva. Non cancellare i dati del sito per forzare l'aggiornamento:
+potresti perdere i profili locali.
+
 ## Verifiche eseguite
 
-Su questa macchina (macOS, Godot 4.7.2), per la versione **0.1.1**:
+Su questa macchina (macOS, Godot 4.7.2), per la versione **0.2.0**:
 
 - verifiche di contenuto e test verdi prima della build: 90 missioni e 9 mondi,
-  dati sincronizzati, `PASS: 272 FAIL: 0`, `UI SMOKE: 0 failures`;
+  dati sincronizzati, voce valida, `PASS: 410 FAIL: 0`, smoke UI, tastiera e
+  profili con 0 errori;
 - tutte le esportazioni completate senza errori e gli 8 artefatti più
-  `SHA256SUMS.txt` rigenerati in `dist/` con la versione 0.1.1;
-- coerenza di versione su tutti gli artefatti: `Info.plist` macOS 0.1.1,
-  `versionCode 2` / `versionName 0.1.1` dell'APK, `Version: 0.1.1` nel
-  control del `.deb`, stringa `0.1.1` nei PCK Linux e Web;
+  `SHA256SUMS.txt` e `build-provenance.json` rigenerati in `dist/` con la
+  versione 0.2.0; nove checksum SHA-256 validi;
+- coerenza di versione su tutti gli artefatti: `Info.plist` macOS 0.2.0,
+  `versionCode 3` / `versionName 0.2.0` dell'APK, `Version: 0.2.0` nel
+  control del `.deb`, stringa `0.2.0` nei PCK Linux e Web;
 - app macOS firmata ad-hoc, verificata con `codesign --verify --deep --strict`
-  e avviata con `--headless --quit`; DMG montato in sola lettura e controllato
-  (app + collegamento ad Applicazioni);
+  e avviata da ZIP con la verifica interna; DMG verificato e montato in sola
+  lettura (app, collegamento ad Applicazioni e avvisi);
 - ZIP web servito in locale e aperto in Chromium: menu caricato, versione
-  0.1.1 e profilo “0 / 90 missioni” (solo avvisi attesi su MSAA 2D e voce);
-- PCK Linux caricato con `--main-pack` da una cartella esterna al repository;
-- installer Windows generato da NSIS e riconosciuto come self-extracting
-  archive; non eseguito su Windows;
+  0.2.0, prima visita completata e ricarica riuscita con il server
+  irraggiungibile grazie alla cache del service worker;
+- installer Windows estratto con 7-Zip e confrontato con lo ZIP portatile e la
+  licenza NSIS; non eseguito su Windows;
 - pacchetto `.deb` controllato nella struttura (control, data, dipendenze);
   non installato su una macchina Linux;
 - APK Android firmato e verificato con `apksigner`, package
-  `org.elephantcoding.nilo`, `minSdk 24`; non installato su un dispositivo.
+  `org.elephantcoding.nilo`, `minSdk 24`; installato in emulatore API 35, menu
+  completo in orizzontale e processo attivo a 120 s; nessun tablet fisico.
 
 ### Ricostruzione del 28 ottobre 2026
 
@@ -214,10 +220,9 @@ camera, orientamento, tavolozza e colori della savana:
 
 ## Limiti noti
 
-- Gli artefatti distribuiti non sono notarizzati né firmati con un certificato
-  commerciale (nessun certificato Apple Developer o Authenticode disponibile):
-  al primo avvio vanno sbloccati a mano come descritto sopra. La pipeline di
-  firma e notarizzazione è pronta e si attiva con le variabili `EC_*`.
+- Gli artefatti pubblicati in `v0.2.0` non sono notarizzati né firmati con un
+  certificato commerciale. La pipeline di firma e notarizzazione usa le
+  variabili `EC_*` indicate sopra.
 - L'installer Windows e i pacchetti Linux non sono stati provati sui rispettivi
   sistemi operativi.
 - L'APK Android è una build debug, non una build di produzione.

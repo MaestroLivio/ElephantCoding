@@ -9,8 +9,8 @@
   "narrative": "Un recinto di vertici (0,0),(4,0),(4,2),(0,2) va illuminato percorrendone ogni lato.",
   "coding_goal": "Tradurre misure geometriche in movimenti su griglia.",
   "math_objective": "Perimetro 2×(4+2)=12; differenze orientate.",
-  "success_text": "La traccia chiusa copre 12 unità e torna all'origine.",
-  "extension": "Cambiare lati in 5 e 3 e confrontare i perimetri.",
+  "success_text": "Nilo ha visitato i vertici richiesti e ha chiuso la traccia tornando all’origine.",
+  "extension": "Sul replay, conta la lunghezza dei lati e verifica che la tua traccia misuri 12 unità. Confronta un rettangolo 5×3.",
   "design_reference": "«MUOVI X +4; MUOVI Y +2; MUOVI X -4; MUOVI Y -2».",
   "grid": {
     "min_x": 0,
@@ -49,7 +49,21 @@
       0,
       0
     ],
-    "trace_closed": true
+    "trace_closed": true,
+    "visit_order": [
+      [
+        4,
+        0
+      ],
+      [
+        4,
+        2
+      ],
+      [
+        0,
+        2
+      ]
+    ]
   },
   "hints": [
     {
@@ -75,10 +89,15 @@
       "name": "incomplete_fails",
       "program": "MUOVI X +4",
       "expect_success": false
+    },
+    {
+      "name": "closed_but_not_target_rectangle",
+      "program": "MUOVI X +2\nMUOVI Y +2\nMUOVI X -2\nMUOVI Y -2",
+      "expect_success": false
     }
   ],
   "optional_extensions": [
-    "Cambiare lati in 5 e 3 e confrontare i perimetri."
+    "Sul replay, conta la lunghezza dei lati e verifica che la tua traccia misuri 12 unità. Confronta un rettangolo 5×3."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

@@ -7,11 +7,14 @@ var _cam: Camera3D
 var _angle := 0.5
 var _menu_cam_active := true
 var _modal: Control
+var _storage_panel: VBoxContainer
 
 
 func build() -> void:
 	_build_stage()
 	_build_ui()
+	GameState.storage_changed.connect(_refresh_storage)
+	_refresh_storage()
 	Narration.speak("benvenuto", "Ciao! Sono Nilo. Insieme impareremo a programmare viaggiando per nove mondi.", 7.0)
 
 
@@ -98,6 +101,10 @@ func _build_ui() -> void:
 	settings.custom_minimum_size = Vector2(0, 56)
 	settings.pressed.connect(func(): go("settings"))
 	grid.add_child(settings)
+	if not GameState.classroom_assignment().is_empty():
+		var assigned := Palette.ghost_button("ATTIVITÀ ASSEGNATA", 16)
+		assigned.pressed.connect(func(): go("mission", {"mission_id": preload("res://scripts/core/classroom_activity.gd").ID}))
+		grid.add_child(assigned)
 
 	box.add_child(Palette.spacer(2))
 
@@ -116,7 +123,7 @@ func _build_ui() -> void:
 	grow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	footer.add_child(grow)
-	footer.add_child(Palette.label("v0.1.1 · CC BY 4.0", 13, Palette.MUTED))
+	footer.add_child(Palette.label("v%s · CC BY 4.0" % ProjectSettings.get_setting("application/config/version"), 13, Palette.MUTED))
 
 	# top-right profile card
 	var profile := PanelContainer.new()
@@ -158,7 +165,57 @@ func _build_ui() -> void:
 	tip.offset_bottom = -54
 	tip.offset_top = -128
 	add_child(tip)
-	tip.add_child(Palette.label("Suggerimento: usa un dito per trascinare la vista e due dita per lo zoom. Tutto funziona anche con mouse e tastiera.", 14, Palette.MUTED, true))
+	_storage_panel = Palette.vbox(6)
+	tip.add_child(_storage_panel)
+
+
+func _refresh_storage() -> void:
+	for child in _storage_panel.get_children():
+		_storage_panel.remove_child(child)
+		child.queue_free()
+	if GameState.storage_error.is_empty() and not GameState.storage_locked():
+		if OS.has_feature("web") and not OS.is_userfs_persistent():
+			_storage_panel.add_child(Palette.label("Il browser non conserva i dati tra sessioni. Esporta i progressi prima di chiudere la scheda.", 15, Palette.YELLOW, true))
+		else:
+			_storage_panel.add_child(Palette.label("Suggerimento: usa un dito per trascinare la vista e due dita per lo zoom. Tutto funziona anche con mouse e tastiera.", 14, Palette.MUTED, true))
+		return
+	var message: String = GameState.storage_error
+	if message.is_empty():
+		message = "Il salvataggio è in uso da un'altra istanza."
+	_storage_panel.add_child(Palette.label(message, 15, Palette.YELLOW, true))
+	if GameState.storage_locked():
+		var unlock := Palette.ghost_button("SBLOCCA SALVATAGGIO", 14)
+		unlock.pressed.connect(func():
+			_confirm_action("Sbloccare il salvataggio?", "Procedi solo dopo aver chiuso ogni altra istanza o scheda del gioco. Le modifiche non salvate in questa sessione andranno perse.", "Sblocca", func():
+				if GameState.unlock_storage():
+					go("menu")
+				else:
+					toast("Impossibile sbloccare il salvataggio.", 4.0, Palette.CORAL)))
+		_storage_panel.add_child(unlock)
+	elif GameState.can_restore_backup():
+		var restore := Palette.button("RIPRISTINA UNA COPIA", Palette.YELLOW, 14)
+		restore.pressed.connect(func():
+			_confirm_action("Ripristinare la copia locale?", "Verrà usata una copia leggibile. Potrebbe non contenere le modifiche più recenti. Nessun recupero avviene senza conferma.", "Ripristina", func():
+				if GameState.restore_backup():
+					go("menu")
+				else:
+					toast(GameState.storage_error, 4.0, Palette.CORAL)))
+		_storage_panel.add_child(restore)
+
+
+func _confirm_action(title: String, description: String, action: String, confirmed: Callable) -> void:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = title
+	dialog.dialog_text = description
+	dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog.ok_button_text = action
+	dialog.cancel_button_text = "Annulla"
+	dialog.confirmed.connect(confirmed)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(530, 180))
+	dialog.get_cancel_button().grab_focus()
 
 
 # ---------------------------------------------------------------------------
@@ -191,8 +248,12 @@ func _open_profiles() -> void:
 	box.add_child(Palette.title("CHI STA GIOCANDO?", 30))
 	box.add_child(Palette.label("I profili restano su questo dispositivo. Nessun account, nessun dato inviato in rete.", 14, Palette.MUTED, true))
 
+	var scroll := Palette.scroll()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	box.add_child(scroll)
 	var list := Palette.vbox(8)
-	box.add_child(list)
+	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(list)
 	for i in range(GameState.profiles.size()):
 		var p: Dictionary = GameState.profiles[i]
 		var idx := i
@@ -210,18 +271,17 @@ func _open_profiles() -> void:
 			var use := Palette.button("USA", Palette.TEAL, 15)
 			use.custom_minimum_size = Vector2(90, 46)
 			use.pressed.connect(func():
-				GameState.select_profile(idx)
-				_refresh_profiles())
+				if GameState.select_profile(idx):
+					_refresh_profiles()
+				else:
+					toast("Profilo non cambiato. " + GameState.storage_error, 4.0, Palette.CORAL))
 			h.add_child(use)
 		else:
 			h.add_child(Palette.chip("ATTIVO", Palette.TEAL, Palette.INK))
-		if GameState.profiles.size() > 1:
-			var del := Palette.ghost_button("ELIMINA", 13)
-			del.custom_minimum_size = Vector2(0, 42)
-			del.pressed.connect(func():
-				if GameState.delete_profile(idx):
-					_refresh_profiles())
-			h.add_child(del)
+		var del := Palette.ghost_button("ELIMINA", 13)
+		del.custom_minimum_size = Vector2(0, 44)
+		del.pressed.connect(func(): _confirm_delete(idx, p.profile_id, p.nickname))
+		h.add_child(del)
 
 	box.add_child(Palette.spacer(4))
 	var new_row := Palette.hbox(8)
@@ -237,8 +297,10 @@ func _open_profiles() -> void:
 	create.pressed.connect(func():
 		if GameState.new_profile(name_edit.text):
 			_refresh_profiles()
+		elif GameState.profiles.size() >= GameState.MAX_PROFILES:
+			toast("Hai raggiunto il limite di 8 profili.", 3.0, Palette.CORAL)
 		else:
-			toast("Hai raggiunto il limite di 8 profili.", 3.0, Palette.CORAL))
+			toast("Profilo non creato. " + GameState.storage_error, 4.0, Palette.CORAL))
 	new_row.add_child(create)
 
 	var close := Palette.button("CHIUDI", Palette.CORAL, 17)
@@ -248,6 +310,18 @@ func _open_profiles() -> void:
 		_modal = null
 		go("menu"))
 	box.add_child(close)
+
+
+func _confirm_delete(index: int, id: String, nickname: String) -> void:
+	var details := "Cancella il profilo e i suoi dati locali, incluso il precedente backup interno. Non si può annullare."
+	if GameState.profiles.size() == 1:
+		details += " Al suo posto troverai un profilo anonimo vuoto."
+	details += "\n\n" + GameState.COPY_WARNING
+	_confirm_action("Eliminare «%s»?" % nickname, details, "Elimina", func():
+		if GameState.delete_profile(index, id):
+			_refresh_profiles()
+		else:
+			toast("Profilo non eliminato. " + GameState.storage_error, 4.0, Palette.CORAL))
 
 
 func _refresh_profiles() -> void:

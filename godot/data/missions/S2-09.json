@@ -6,11 +6,11 @@
   "age_hint": "12-13 anni",
   "title": "Debug dei dati mancanti",
   "editor": "data",
-  "narrative": "Una lista di distanze include [4, 0, NULLO, 6]; l'algoritmo della media si interrompe.",
+  "narrative": "Le distanze sono 4, 0, NULLO e 6. NULLO indica una misura assente, non una distanza zero.",
   "coding_goal": "Separare validazione e calcolo su valori disponibili.",
   "math_objective": "Gestione del dato mancante, media e qualità dei dati.",
-  "success_text": "Media calcolata sui tre numeri 4,0,6 (=10/3) e allerta sull'assenza.",
-  "extension": "Confrontare con l'errore di interpretare NULLO come 0.",
+  "success_text": "Il programma ha contato tre misure e calcolato la loro media.",
+  "extension": "Su un elenco senza misure disponibili, lascia la media a NULLO. Spiega perché non bisogna dividere per zero.",
   "design_reference": "Ignorare NULLO con avviso; decidere esplicitamente se 0 è dato valido.",
   "grid": {
     "min_x": 0,
@@ -38,7 +38,7 @@
   "sensors": {},
   "timers": [],
   "allowed_ops": [],
-  "reference_program": "IMPOSTA somma = 0\nIMPOSTA conteggio = 0\nPER OGNI d IN distanze { SE d != NULLO ALLORA { somma = somma + d; conteggio = conteggio + 1 } }\nIMPOSTA media = somma / conteggio",
+  "reference_program": "IMPOSTA somma = 0\nIMPOSTA conteggio = 0\nPER OGNI d IN distanze { SE d != NULLO ALLORA { somma = somma + d; conteggio = conteggio + 1 } }\nIMPOSTA media = NULLO\nSE conteggio > 0 ALLORA { media = somma / conteggio }",
   "starter_program": "",
   "goal": {
     "vars": {
@@ -63,17 +63,36 @@
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "IMPOSTA somma = 0\nIMPOSTA conteggio = 0\nPER OGNI d IN distanze { SE d != NULLO ALLORA { somma = somma + d; conteggio = conteggio + 1 } }\nIMPOSTA media = somma / conteggio",
+      "program": "IMPOSTA somma = 0\nIMPOSTA conteggio = 0\nPER OGNI d IN distanze { SE d != NULLO ALLORA { somma = somma + d; conteggio = conteggio + 1 } }\nIMPOSTA media = NULLO\nSE conteggio > 0 ALLORA { media = somma / conteggio }",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
       "program": "IMPOSTA media = 2.5",
       "expect_success": false
+    },
+    {
+      "name": "all_values_missing",
+      "program": "IMPOSTA somma = 0\nIMPOSTA conteggio = 0\nPER OGNI d IN distanze { SE d != NULLO ALLORA { somma = somma + d; conteggio = conteggio + 1 } }\nIMPOSTA media = NULLO\nSE conteggio > 0 ALLORA { media = somma / conteggio }",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "distanze": [
+            null,
+            null
+          ]
+        },
+        "goal": {
+          "vars": {
+            "media": null,
+            "conteggio": 0
+          }
+        }
+      }
     }
   ],
   "optional_extensions": [
-    "Confrontare con l'errore di interpretare NULLO come 0."
+    "Su un elenco senza misure disponibili, lascia la media a NULLO. Spiega perché non bisogna dividere per zero."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -84,7 +103,7 @@
     "s2",
     "data"
   ],
-  "narration_line": "Debug dei dati mancanti. Una lista di distanze include [4, 0, NULLO, 6]; l'algoritmo della media si interrompe.",
+  "narration_line": "Debug dei dati mancanti. Le distanze sono 4, 0, NULLO e 6. NULLO indica una misura assente, non una distanza zero.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#a8dadc",

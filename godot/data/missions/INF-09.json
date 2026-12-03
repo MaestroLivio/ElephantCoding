@@ -6,11 +6,11 @@
   "age_hint": "4-6 anni",
   "title": "Le tre pietre",
   "editor": "icons",
-  "narrative": "Tre pietre numerate con pallini 1, 2, 3 disposte in linea; Nilo deve toccarle nell'ordine.",
+  "narrative": "Nilo incontra tre pietre lungo il sentiero. Toccale tutte e arriva in fondo.",
   "coding_goal": "Comporre sequenze di movimento e interazione.",
   "math_objective": "Ordinamento crescente fino a 3.",
-  "success_text": "Registro degli eventi [1,2,3] senza inversioni.",
-  "extension": "Riordinare le pietre senza cambiare il loro valore.",
+  "success_text": "Nilo è arrivato e ha attivato tutte e tre le pietre.",
+  "extension": "Nel replay, indica la prima, la seconda e la terza pietra che Nilo tocca. Prova a prevedere l’ordine prima di avviare.",
   "design_reference": "AVANTI → TOCCA, AVANTI → TOCCA, AVANTI → TOCCA.",
   "grid": {
     "min_x": 0,
@@ -105,7 +105,7 @@
     }
   ],
   "optional_extensions": [
-    "Riordinare le pietre senza cambiare il loro valore."
+    "Nel replay, indica la prima, la seconda e la terza pietra che Nilo tocca. Prova a prevedere l’ordine prima di avviare."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -116,7 +116,7 @@
     "inf",
     "icons"
   ],
-  "narration_line": "Le tre pietre. Tre pietre numerate con pallini 1, 2, 3 disposte in linea; Nilo deve toccarle nell'ordine.",
+  "narration_line": "Le tre pietre. Nilo incontra tre pietre lungo il sentiero. Toccale tutte e arriva in fondo.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#b1ccd8",

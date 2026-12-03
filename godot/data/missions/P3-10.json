@@ -6,10 +6,10 @@
   "age_hint": "8-9 anni",
   "title": "La carovana programmabile",
   "editor": "text",
-  "narrative": "Percorso con quattro carovane e una grande piazza; occorrono ripetizioni e tre azioni diverse.",
+  "narrative": "Raggiungi la porta, attivala e fai almeno tre saluti durante il percorso.",
   "coding_goal": "Comporre algoritmo autonomo testuale, lanciarlo, confrontarlo col replay.",
   "math_objective": "Multipli di 2, conteggio di eventi, scomposizione di problemi.",
-  "success_text": "Tre saluti, una porta attivata e meta raggiunta.",
+  "success_text": "Nilo è arrivato alla porta, l’ha attivata e ha salutato almeno tre volte.",
   "extension": "Ridurre il numero di righe mantenendo stessi eventi e posizione finale.",
   "design_reference": "Esempio «RIPETI x3 { AVANTI 2; SALUTA }; DESTRA; AVANTI 2; TOCCA».",
   "grid": {
@@ -52,7 +52,10 @@
     ],
     "activate_all": [
       "p3-10-activate-2_2"
-    ]
+    ],
+    "event_counts": {
+      "saluta": 3
+    }
   },
   "hints": [
     {
@@ -92,7 +95,7 @@
     "p3",
     "text"
   ],
-  "narration_line": "La carovana programmabile. Percorso con quattro carovane e una grande piazza; occorrono ripetizioni e tre azioni diverse.",
+  "narration_line": "La carovana programmabile. Raggiungi la porta, attivala e fai almeno tre saluti durante il percorso.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#a8dadc",

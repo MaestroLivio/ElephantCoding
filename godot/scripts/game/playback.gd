@@ -14,11 +14,12 @@ var index := 0
 var playing := false
 var speed := 2.6
 var builder: WorldBuilder
+var cells_moved := 0
+var immediate_motion := false
 var _accum := 0.0
 var _event_duration := 0.30
 
-var _turn_duration := 0.16
-var _applied_entities: Dictionary = {}
+var _previous_step := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -28,16 +29,16 @@ func _ready() -> void:
 func load_events(p_events: Array, p_builder: WorldBuilder) -> void:
 	events = p_events.duplicate(true)
 	index = 0
+	cells_moved = 0
 	playing = false
 	_accum = 0.0
 	builder = p_builder
-	_applied_entities.clear()
 	state_changed.emit(false, index, events.size())
 
 
 func play() -> void:
-	if index >= events.size():
-		reset()
+	if is_finished():
+		return
 	playing = true
 	_accum = 0.0
 	state_changed.emit(true, index, events.size())
@@ -55,34 +56,21 @@ func toggle() -> void:
 		play()
 
 
-func reset() -> void:
+func discard() -> void:
+	events = []
 	index = 0
+	cells_moved = 0
 	_accum = 0.0
 	playing = false
-	for id in _applied_entities:
-		if builder != null:
-			builder.set_entity_state(str(id), false)
-	_applied_entities.clear()
-	if builder != null and builder.nilo != null:
-		var spawn: Dictionary = builder.mission.get("spawn", {})
-		var cell = spawn.get("cell", [0, 0])
-		var heading: int = ["N", "E", "S", "W"].find(str(spawn.get("heading", "E")))
-		if heading < 0:
-			heading = 1
-		builder.nilo.teleport(builder.cell_to_world(Vector2i(int(cell[0]), int(cell[1])), 0.04), heading)
-		builder.draw_trace([])
-	state_changed.emit(false, 0, events.size())
+	builder = null
+	state_changed.emit(false, 0, 0)
 
 
 func step() -> bool:
 	if index >= events.size():
 		return false
-	_apply_event(events[index])
-	index += 1
-	state_changed.emit(false, index, events.size())
-	if index >= events.size():
-		playing = false
-		finished.emit()
+	playing = false
+	_advance()
 	return true
 
 
@@ -97,53 +85,50 @@ func _process(delta: float) -> void:
 	if _accum < 1.0:
 		return
 	_accum = 0.0
-	_apply_event(events[index])
+	_advance()
+
+
+func _advance() -> void:
+	var event: Dictionary = events[index]
 	index += 1
-	state_changed.emit(true, index, events.size())
-	if index >= events.size():
+	_apply_event(event)
+	var done := is_finished()
+	if done:
 		playing = false
-		state_changed.emit(false, index, events.size())
+	state_changed.emit(playing, index, events.size())
+	if done:
 		finished.emit()
 
 
 func _apply_event(ev: Dictionary) -> void:
 	match str(ev.get("kind", "")):
 		"start":
-			pass
+			var spawn: Array = ev.get("pos", [0, 0])
+			_previous_step = Vector2i(int(spawn[0]), int(spawn[1]))
 		"step":
+			var coordinates: Array = ev.get("cell", [0, 0])
+			var cell := Vector2i(int(coordinates[0]), int(coordinates[1]))
+			cells_moved += 1
 			if builder != null and builder.nilo != null:
-				var c = ev.get("cell", [0, 0])
 				var heading := int(ev.get("heading", 1))
 				# Fit the walk inside the playback beat so a fast replay never cuts
 				# a step in half: every command must be visible where it happens.
 				var beat: float = 0.9 / maxf(speed, 0.001)
-				builder.nilo.move_to_world(builder.cell_to_world(Vector2i(int(c[0]), int(c[1])), 0.04), heading, minf(_event_duration * 0.9, beat))
-			_draw_progress(ev)
+				builder.nilo.move_to_world(builder.cell_to_world(cell, 0.04), heading, minf(_event_duration * 0.9, beat), immediate_motion)
+				builder.append_trace_segment(_previous_step, cell)
+			_previous_step = cell
 		"turn":
 			if builder != null and builder.nilo != null:
-				builder.nilo.face_heading(int(ev.get("heading", 1)))
+				builder.nilo.face_heading(int(ev.get("heading", 1)), immediate_motion)
 		"raccogli", "attiva", "apri", "accendi", "suona", "foto", "scansiona", "lascia", "deposita":
 			var id := str(ev.get("entity", ""))
 			if id != "" and builder != null:
-				builder.set_entity_state(id, true)
-				_applied_entities[id] = true
-			if builder != null and builder.nilo != null:
+				builder.set_entity_state(id, true, not immediate_motion)
+			if builder != null and builder.nilo != null and not immediate_motion:
 				builder.nilo.celebrate()
 		"chiudi":
 			pass
 		"error":
-			if builder != null and builder.nilo != null:
+			if builder != null and builder.nilo != null and not immediate_motion:
 				builder.nilo.oops()
 	event_applied.emit(ev)
-
-
-func _draw_progress(_ev: Dictionary) -> void:
-	if builder == null:
-		return
-	var cells: Array = []
-	for i in range(0, index + 1):
-		var e: Dictionary = events[i]
-		if str(e.get("kind", "")) == "step":
-			cells.append(e.get("cell", [0, 0]))
-	if not cells.is_empty():
-		builder.draw_trace(cells)

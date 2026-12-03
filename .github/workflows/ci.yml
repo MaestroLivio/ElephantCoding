@@ -32,14 +32,29 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install Godot 4.7.2
         run: |
-          curl -fsSL -o godot.zip \
+          archive=Godot_v4.7.2-stable_linux.x86_64.zip
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
             https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
-          unzip -q godot.zip
-          sudo install -m 0755 Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
+          python3 tools/dist/release_metadata.py check-release-archive "$RUNNER_TEMP/$archive"
+          unzip -q "$RUNNER_TEMP/$archive" -d "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/Godot_v4.7.2-stable_linux.x86_64" /usr/local/bin/godot
           godot --version
-      - name: Import project
-        run: godot --headless --path godot --editor --quit
-      - name: Unit and mission tests
-        run: godot --headless --path godot --script res://tests/test_runner.gd
-      - name: UI smoke test
-        run: godot --headless --path godot --script res://tests/ui_smoke.gd
+      - name: Import and run Godot tests in an isolated profile
+        run: python3 tools/validation/run_godot_tests.py
+      - name: Build and verify Linux package on dispatch
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          archive=Godot_v4.7.2-stable_export_templates.tpz
+          curl -fsSL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/godotengine/godot/releases/download/4.7.2-stable/$archive"
+          python3 tools/dist/release_metadata.py check-release-archive "$RUNNER_TEMP/$archive"
+          templates="$HOME/.local/share/godot/export_templates/4.7.2.stable"
+          mkdir -p "$templates"
+          unzip -j "$RUNNER_TEMP/$archive" templates/linux_release.x86_64 templates/version.txt -d "$templates"
+          tools/dist/build_distributions.sh Linux
+      - name: Attach diagnostic Linux packages
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: elephantcoding-linux-diagnostic
+          path: dist/ElephantCoding-*-Linux/

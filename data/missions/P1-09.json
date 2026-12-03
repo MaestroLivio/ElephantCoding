@@ -6,12 +6,12 @@
   "age_hint": "6-7 anni",
   "title": "L'errore del gufo",
   "editor": "icons",
-  "narrative": "Un gufo consegna cinque tessere già inserite; una svolta è sbagliata e porta contro un recinto.",
-  "coding_goal": "Fare debugging sostituendo un'istruzione errata.",
+  "narrative": "Il gufo ha inserito sette tessere. Una svolta manda Nilo fuori dalla griglia: cambia solo quella.",
+  "coding_goal": "Trova la svolta sbagliata nel replay e sostituiscila.",
   "math_objective": "Posizioni ordinali e anticipazione.",
-  "success_text": "L'esecuzione corretta elimina la collisione.",
-  "extension": "Spiegare verbalmente perché la prima versione falliva.",
-  "design_reference": "Correggere DESTRA in SINISTRA nella posizione segnalata dal replay.",
+  "success_text": "Nilo è arrivato alla lanterna senza uscire dalla griglia.",
+  "extension": "Indica la tessera che hai cambiato e spiega dove mandava Nilo prima.",
+  "design_reference": "Il secondo comando è DESTRA. Sostituiscilo con SINISTRA e lascia ferme le altre sei tessere.",
   "grid": {
     "min_x": 0,
     "min_y": 0,
@@ -43,7 +43,7 @@
   "timers": [],
   "allowed_ops": [],
   "reference_program": "AVANTI 1\nSINISTRA\nAVANTI 1\nDESTRA\nAVANTI 1\nSINISTRA\nAVANTI 1",
-  "starter_program": "AVANTI 1\nDESTRA\nAVANTI 2\nSINISTRA\nAVANTI 1",
+  "starter_program": "AVANTI 1\nDESTRA\nAVANTI 1\nDESTRA\nAVANTI 1\nSINISTRA\nAVANTI 1",
   "goal": {
     "reach": [
       2,
@@ -72,12 +72,12 @@
     },
     {
       "name": "incomplete_fails",
-      "program": "AVANTI 1\nDESTRA\nAVANTI 2",
+      "program": "AVANTI 1\nDESTRA\nAVANTI 1\nDESTRA\nAVANTI 1\nSINISTRA\nAVANTI 1",
       "expect_success": false
     }
   ],
   "optional_extensions": [
-    "Spiegare verbalmente perché la prima versione falliva."
+    "Indica la tessera che hai cambiato e spiega dove mandava Nilo prima."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -88,7 +88,7 @@
     "p1",
     "icons"
   ],
-  "narration_line": "L'errore del gufo. Un gufo consegna cinque tessere già inserite; una svolta è sbagliata e porta contro un recinto.",
+  "narration_line": "L'errore del gufo. Il gufo ha inserito sette tessere. Una svolta manda Nilo fuori dalla griglia: cambia solo quella.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#9bdeac",

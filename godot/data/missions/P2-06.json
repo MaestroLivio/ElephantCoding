@@ -6,11 +6,11 @@
   "age_hint": "7-8 anni",
   "title": "La stringa più economica",
   "editor": "beads",
-  "narrative": "Due soluzioni per raggiungere una casella: una con sei perle e due svolte superflue, una con due perle.",
+  "narrative": "Raggiungi la cassa a due passi. Poi prova una seconda sequenza che termina nella stessa casella.",
   "coding_goal": "Scoprire equivalenza di risultato e preferenza per sequenze più brevi.",
   "math_objective": "Conteggio, sottrazione 6−2=4, efficienza.",
-  "success_text": "Entrambe le stringhe valide vengono simulate; badge efficienza alla più corta.",
-  "extension": "Provare a eliminare una perla qualsiasi e osservare la differenza.",
+  "success_text": "Nilo ha raggiunto la cassa.",
+  "extension": "Confronta una sequenza con due AVANTI e una con SINISTRA e DESTRA tra i due passi. Conta tessere, passi e svolte.",
   "design_reference": "Scegliere [↑ ↑] invece di [↱ ↰ ↑ ↑ ↱ ↰].",
   "grid": {
     "min_x": 0,
@@ -87,10 +87,15 @@
       "name": "incomplete_fails",
       "program": "DESTRA",
       "expect_success": false
+    },
+    {
+      "name": "longer_route_also_succeeds",
+      "program": "AVANTI 1\nSINISTRA\nDESTRA\nAVANTI 1",
+      "expect_success": true
     }
   ],
   "optional_extensions": [
-    "Provare a eliminare una perla qualsiasi e osservare la differenza."
+    "Confronta una sequenza con due AVANTI e una con SINISTRA e DESTRA tra i due passi. Conta tessere, passi e svolte."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -101,7 +106,7 @@
     "p2",
     "beads"
   ],
-  "narration_line": "La stringa più economica. Due soluzioni per raggiungere una casella: una con sei perle e due svolte superflue, una con due perle.",
+  "narration_line": "La stringa più economica. Raggiungi la cassa a due passi. Poi prova una seconda sequenza che termina nella stessa casella.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#c7b9ff",

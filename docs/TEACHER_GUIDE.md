@@ -1,5 +1,11 @@
 # Guida per l'insegnante
 
+> **Progetto in sviluppo iniziale.** ElephantCoding non è ancora un prodotto
+> finito e le versioni pubblicate sono sperimentali: scaricale, installale e
+> usale **a proprio rischio**. Possono contenere errori o perdere i dati
+> salvati, quindi esporta e conserva una copia dei profili prima di ogni
+> utilizzo in classe. Vedi [Stato del progetto](../README.md#stato-del-progetto).
+
 ## In tre minuti
 
 1. Avvia il gioco su PC, tablet o lavagna interattiva.
@@ -9,13 +15,15 @@
    dispositivo). I profili restano sul dispositivo.
 4. Al termine, esporta il JSON del profilo dall'area insegnante.
 
-Nessun account, nessuna connessione, nessun dato inviato in rete.
+Il gioco nativo non richiede account o connessione. La voce di sistema è
+facoltativa e usa il servizio configurato sul dispositivo. La build Web
+richiede un primo caricamento online prima di poter funzionare dalla cache.
 
 ## Profili
 
 - Il primo avvio crea il profilo **Esploratore**.
-- `CAMBIA` nel menu apre l'elenco: si può creare, selezionare, eliminare o
-  rinominare un profilo.
+- `CAMBIA` nel menu apre l'elenco: si può creare, selezionare o eliminare
+  un profilo.
 - Ogni profilo ha progressi, badge e creazioni separati.
 - Il limite è di 8 profili. Per classi più numerose si possono usare più
   dispositivi o esportare e azzerare i progressi tra i turni.
@@ -25,8 +33,9 @@ Nessun account, nessuna connessione, nessun dato inviato in rete.
 Alla voce **AREA INSEGNANTE** si trovano:
 
 - riepilogo del profilo attivo e progresso per mondo;
-- tabella delle 90 missioni con stato, tentativi, miglior numero di passi e
-  aiuti usati;
+- tabella per mondo e competenza, con stato, tentativi, istruzioni e aiuti.
+  La dicitura **Storico parziale** indica che mancano dati sull'ultima
+  riuscita. L'uso degli aiuti non riduce il riconoscimento;
 - preferenze di classe;
 - PIN locale facoltativo;
 - esportazione delle evidenze.
@@ -39,10 +48,13 @@ Alla voce **AREA INSEGNANTE** si trovano:
 | Suggerisci la soluzione | Mostra il pulsante `SOLUZIONE` nelle missioni. Usarlo per la dimostrazione, poi disattivarlo. |
 | Modalità classe | Attiva testi grandi, sottotitoli e controlli semplificati. |
 | Controlli grandi | Aumenta testo e bersagli touch. |
+| Suggerimenti di ripasso | Opzionale. Propone una missione già riuscita dopo tre giorni, se la data è disponibile. Nessun promemoria o blocco. |
 
-Altre preferenze sono in **Impostazioni**: voce, sottotitoli, sintesi vocale di
-riserva, contrasto rinforzato, animazioni ridotte, comandi touch, vista 3D
-predefinita, volume.
+In **Impostazioni** si possono attivare **Ricorda le bozze** e **Domande di
+riflessione**. Una bozza riapre il programma senza avviarlo. Le domande
+facoltative sono disponibili in `P1-01` e `P4-01`, che offrono anche una variante
+separata dai progressi. Nelle altre impostazioni trovi voce, sottotitoli,
+contrasto, animazioni, comandi touch, vista 3D e volume.
 
 ### PIN
 
@@ -51,14 +63,28 @@ di aprire l'area docente per caso. Non cifra i dati e non è una misura di
 sicurezza. Si imposta e si rimuove dall'area stessa. Se viene dimenticato, il
 file di salvataggio può essere rimosso manualmente (vedi sotto).
 
+### Schede personalizzate
+
+Seleziona il profilo che userà la scheda. Nell'area insegnante scegli
+**Prepara una scheda**, inserisci un titolo, una meta e un programma d'esempio.
+**Verifica** prova l'esempio sulla griglia. L'assegnazione è possibile solo
+quando l'esempio raggiunge la meta; dal menu del profilo si apre poi
+**Attività assegnata**. La scheda non cambia i progressi delle missioni originali.
+Da desktop puoi esportare e importare il solo modello della scheda in JSON,
+senza includere dati del profilo.
+
 ### Esportazione
 
-`ESPORTA` scrive un file JSON in `user://exports/`, apre la cartella e copia il
-percorso negli appunti. Il file contiene profilo, progressi, badge, creazioni e
-le impostazioni di accessibilità: è pensato per essere consegnato al docente o
-archiviato. Non contiene dati personali oltre al soprannome scelto.
+**Esporta profilo attivo** salva un JSON con nome del profilo, identificativo,
+progressi e badge. **Esporta copia del gruppo** include anche le creazioni e
+le bozze. PIN e preferenze del dispositivo sono esclusi da entrambe le copie.
+L'anteprima indica i dati inclusi prima di confermare. Su desktop il gioco
+mostra il percorso del file; nel browser richiede un download.
 
-L'importazione è disponibile in **Impostazioni → Importa progressi**.
+L'importazione è disponibile in **Impostazioni → Importa**. Lo stesso file
+non crea nuove copie dei profili già presenti e l'anteprima mostra quanti
+profili entrano nel limite. Le copie esportate non vengono cancellate dal gioco
+quando elimini un profilo.
 
 ## Dove sono salvati i dati
 
@@ -72,6 +98,8 @@ L'importazione è disponibile in **Impostazioni → Importa progressi**.
 Gli export finiscono nella sottocartella `exports/`.
 
 ## Scenari di lezione
+
+Vedi le [tre schede stampabili e la dimostrazione per LIM](SCHEDE_STAMPABILI.md).
 
 ### Infanzia (4-6 anni) — Savana delle Impronte
 Circle time con la lavagna. L'insegnante legge il pittogramma, un bambino lo
@@ -109,10 +137,15 @@ consegna successiva.
 
 ## Accessibilità
 
-- **Sottotitoli sempre visibili** (attivi per impostazione predefinita).
-- **Voce** registrata o sintesi del sistema; la voce può essere disattivata.
+- **Sottotitoli** attivi per impostazione predefinita.
+- **Voce di sistema** disattivata per impostazione predefinita. Il gioco può
+  usare una registrazione locale se disponibile.
+- **Campo testuale** descrive celle, obiettivo, direzione e ultima azione.
+- **Leggi il codice** mostra l'equivalente testuale delle tessere in `INF-01`,
+  `P1-01` e `P2-01`.
 - **Contrasto rinforzato** con shader a schermo intero.
-- **Riduci animazioni**: esecuzione istantanea, meno movimento.
+- **Riduci animazioni**: elimina le transizioni e le animazioni dei singoli
+  movimenti mantenendo il ritmo degli eventi.
 - **Controlli grandi** e layout scalabile.
 - Nessun timer obbligatorio; il gioco non punisce l'attesa.
 - Le missioni dichiarano note di accessibilità e usano obiettivi espliciti.
@@ -121,7 +154,7 @@ consegna successiva.
 
 | Sintomo | Soluzione |
 | --- | --- |
-| Nessuna voce | Verificare che `Voce narrante` sia attivo. Senza clip registrate serve una voce italiana del sistema; se manca, restano i sottotitoli. |
+| Nessuna voce | Verifica `Voce narrante`. Senza registrazione puoi abilitare `Voce di sistema` se è disponibile una voce italiana. |
 | Testi troppo piccoli | Impostazioni → Controlli grandi. Su lavagna aumentare la risoluzione o usare lo schermo intero (`F11`). |
 | La vista 3D è troppo vicina/lontana | Usare `+`/`-` o pizzicare; `CENTRA` nell'hub ripristina l'inquadratura. |
 | Un mondo risulta bloccato | Area insegnante → Mondi sempre accessibili, oppure completare il mondo precedente. |

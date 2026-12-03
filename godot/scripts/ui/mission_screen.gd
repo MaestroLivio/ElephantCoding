@@ -31,6 +31,9 @@ var _steps_label: Label
 var _goal_box: VBoxContainer
 var _hint_box: VBoxContainer
 var _hint_button: Button
+var _advice_button: Button
+var _advice_label: Label
+var _reflection: Label
 var _debug_label: Label
 var _camera_btn: Button
 var _camera_label: Label
@@ -40,7 +43,7 @@ var _zoom_buttons: Array[Button] = []
 var _subtitle_panel: PanelContainer
 var _subtitle_label: Label
 var _subtitle_token := 0
-var _success_overlay: Control
+var _success_dialog: AcceptDialog
 var _hint_level := 0
 var _press_pos := Vector2.ZERO
 var _dragging := false
@@ -51,16 +54,28 @@ var _right_open := true
 var _left_width := 520.0
 var _right_width := 340.0
 var _goal_state := 0  # -1 failed, 0 pending, 1 complete
+var _submitted_source := ""
+var _pending_profile: Dictionary = {}
+var _run_hint_level := 0
+var _visible_variables: Dictionary = {}
+var _visible_ticks := 0
+var _field_button: Button
+var _field_panel: PanelContainer
+var _field_state: Label
+var _field_is_text := false
+var _editing_profile: Dictionary = {}
+var _draft_baseline := ""
+var _starter_source := ""
+var _practice_only := false
+var _custom_activity := false
 
 
 func build() -> void:
 	mission_id = str(args.get("mission_id", ""))
-	mission = MissionRepository.mission(mission_id)
-	if mission.is_empty():
-		var all := MissionRepository.missions()
-		if not all.is_empty():
-			mission = all[0]
-			mission_id = str(mission.get("id", ""))
+	var variant_id := str(args.get("variant_id", ""))
+	_custom_activity = mission_id == preload("res://scripts/core/classroom_activity.gd").ID
+	_practice_only = _custom_activity or not variant_id.is_empty()
+	mission = app.find_mission(args)
 	world = MissionRepository.world(str(mission.get("world", args.get("world_id", ""))))
 	_camera_mode = maxi(0, ["fixed", "chase", "first"].find(str(GameState.get_setting("camera_mode", "fixed"))))
 	_graphic = str(mission.get("editor", "text")) in ["icons", "beads"]
@@ -70,20 +85,33 @@ func build() -> void:
 	_build_stage()
 	_update_layout()
 	editor.set_mission(mission)
+	_starter_source = editor.get_source()
+	_editing_profile = GameState.current_profile()
+	if not _practice_only and bool(GameState.get_setting("remember_drafts", false)):
+		var draft = GameState.draft_for(mission_id)
+		if draft is String:
+			editor.set_source(draft)
+	_draft_baseline = editor.get_source()
 	_refresh_goals({}, false)
 	_update_debug()
 	_populate_hints()
 	_set_status("Tocca un comando, poi GIOCA." if _graphic else "Pronto. Componi il programma e premi ESEGUI.", Palette.MUTED)
 	var narration := str(mission.get("narration_line", mission.get("narrative", "")))
-	if narration != "":
-		_show_subtitle(narration)
-		Narration.speak(mission_id.to_lower(), narration, 8.0)
 	Narration.subtitle.connect(_on_narration_subtitle)
+	if narration != "":
+		Narration.speak(mission_id.to_lower(), narration, 8.0)
 	if not get_viewport().size_changed.is_connected(_on_viewport_resized):
 		get_viewport().size_changed.connect(_on_viewport_resized)
 
 
 func leave() -> void:
+	if not _practice_only and bool(GameState.get_setting("remember_drafts", false)) and is_same(_editing_profile, GameState.current_profile()):
+		var source := editor.get_source()
+		if source != _draft_baseline and not GameState.remember_draft(mission_id, null if source == _starter_source else source):
+			toast("La bozza non è stata salvata. " + GameState.storage_error, 5.0, Palette.CORAL)
+	if playback != null:
+		playback.discard()
+	_pending_profile = {}
 	_subtitle_token += 1
 	if Narration.subtitle.is_connected(_on_narration_subtitle):
 		Narration.subtitle.disconnect(_on_narration_subtitle)
@@ -111,6 +139,9 @@ func _build_stage() -> void:
 	rig.set_mode(_camera_mode)
 	rig.zoom = 1.0
 	rig.current = true
+	if _field_is_text:
+		app.viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		_describe_field_state()
 
 
 func _rebuild_stage() -> void:
@@ -134,11 +165,13 @@ func _build_ui() -> void:
 	_build_top_bar()
 	_build_left_panel()
 	_build_right_panel()
+	_build_text_field()
 	_build_subtitle()
 
 	playback = Playback.new()
 	playback.name = "Playback"
-	playback.speed = 8.0 if bool(GameState.get_setting("reduce_motion", false)) else 3.0
+	playback.immediate_motion = bool(GameState.get_setting("reduce_motion", false))
+	playback.speed = 3.0
 	playback.event_applied.connect(_on_event)
 	playback.finished.connect(_on_playback_finished)
 	playback.state_changed.connect(_on_playback_state)
@@ -154,9 +187,9 @@ func _build_top_bar() -> void:
 	var h := Palette.hbox(8)
 	_top_bar.add_child(h)
 
-	var back := Palette.icon_button("chevron_left", "MONDO", Palette.CARD_LIGHT, 13, Vector2(116, 44), 18)
-	back.tooltip_text = "Torna al mondo"
-	back.pressed.connect(func(): go("hub", {"world_id": str(world.get("id", mission.get("world", "")))}))
+	var back := Palette.icon_button("chevron_left", "MENU" if _custom_activity else "MONDO", Palette.CARD_LIGHT, 13, Vector2(116, 44), 18)
+	back.tooltip_text = "Torna al menu" if _custom_activity else "Torna al mondo"
+	back.pressed.connect(_return_to_hub)
 	h.add_child(back)
 
 	_left_toggle = Palette.icon_button("code", "", Palette.CARD_LIGHT, 13, Vector2(44, 44), 20)
@@ -183,6 +216,10 @@ func _build_top_bar() -> void:
 	_right_toggle.pressed.connect(_toggle_right_panel)
 	h.add_child(_right_toggle)
 	_right_icon = _find_icon(_right_toggle)
+
+	_field_button = Palette.ghost_button("Campo testuale", 12)
+	_field_button.pressed.connect(func(): _set_text_field(not _field_is_text))
+	h.add_child(_field_button)
 
 	_camera_btn = Palette.icon_button("view", "FISSA", Palette.CARD_LIGHT, 12, Vector2(118, 44), 18)
 	_camera_btn.tooltip_text = "Cambia vista 3D"
@@ -221,6 +258,71 @@ func _build_top_bar() -> void:
 		solution.tooltip_text = "Carica la soluzione di riferimento"
 		solution.pressed.connect(_show_solution)
 		h.add_child(solution)
+
+
+func _build_text_field() -> void:
+	_field_panel = PanelContainer.new()
+	_field_panel.add_theme_stylebox_override("panel", _panel_style())
+	_field_panel.hide()
+	add_child(_field_panel)
+	var scroll := Palette.scroll()
+	scroll.follow_focus = true
+	_field_panel.add_child(scroll)
+	var body := Palette.vbox(10)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(body)
+	body.add_child(Palette.title("Campo testuale", 22))
+	_field_state = Palette.label("", 17, Palette.CREAM, true)
+	_field_state.focus_mode = Control.FOCUS_ALL
+	body.add_child(_field_state)
+	var grid: Dictionary = mission.grid
+	var lines := PackedStringArray(["Griglia: x da %d a %d, y da %d a %d." % [
+		grid.min_x, grid.max_x, grid.min_y, grid.max_y]])
+	for item in _goal_items():
+		lines.append(str(item.text))
+	for cell in mission.get("obstacles", []):
+		lines.append("Ostacolo in (%d, %d)." % [cell[0], cell[1]])
+	for entity in mission.get("entities", []):
+		lines.append("%s in (%d, %d)." % [entity.label, entity.cell[0], entity.cell[1]])
+	var description := Palette.label("\n".join(lines), 15, Palette.CREAM, true)
+	description.focus_mode = Control.FOCUS_ALL
+	body.add_child(description)
+
+
+func _set_text_field(enabled: bool) -> void:
+	_field_is_text = enabled
+	_field_panel.visible = enabled
+	_touch_area.visible = not enabled
+	_camera_btn.visible = not enabled
+	_field_button.text = "Campo 3D" if enabled else "Campo testuale"
+	app.viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED if enabled else SubViewport.UPDATE_ALWAYS
+	_update_layout()
+	if enabled:
+		var event := {}
+		if playback.index > 0:
+			event = playback.events[playback.index - 1]
+		_describe_field_state(event)
+		_field_state.grab_focus()
+
+
+func _describe_field_state(event := {}) -> void:
+	if not _field_is_text:
+		return
+	var cell: Array = event.get("pos", mission.spawn.cell)
+	var headings := ["nord", "est", "sud", "ovest"]
+	var direction := int(event.get("heading", CodingSimulator.DIR_NAMES.find(mission.spawn.heading)))
+	var detail := str(event.get("message", ""))
+	match str(event.get("kind", "")):
+		"step": detail = "Nilo avanza di una cella."
+		"turn": detail = "Nilo cambia direzione."
+		"variable_change": detail = "Cambia il valore di %s." % event.name
+		_:
+			if detail.is_empty() and event.has("label"):
+				detail = "Azione su %s." % event.label
+	_field_state.text = "Nilo: cella (%d, %d), verso %s.\nCelle percorse: %d." % [
+		cell[0], cell[1], headings[clampi(direction, 0, 3)], playback.cells_moved]
+	if not detail.is_empty():
+		_field_state.text += "\nUltimo evento: " + detail
 
 
 func _editor_label(editor: String) -> String:
@@ -331,6 +433,12 @@ func _build_right_panel() -> void:
 
 	box.add_child(Palette.label("OBIETTIVO", 10, Palette.MUTED))
 	box.add_child(Palette.label(str(mission.get("coding_goal", mission.get("narrative", ""))), 13, Palette.CREAM, true))
+	if _practice_only:
+		box.add_child(Palette.label("Prova libera: non cambia i progressi della missione.", 13, Palette.MUTED, true))
+	if _practice_only and not _custom_activity:
+		var original := Palette.ghost_button("Torna all’esempio", 13)
+		original.pressed.connect(func(): go_back("mission", {"world_id": mission.world, "mission_id": mission_id}))
+		box.add_child(original)
 	_goal_box = Palette.vbox(3)
 	box.add_child(_goal_box)
 
@@ -342,6 +450,20 @@ func _build_right_panel() -> void:
 	box.add_child(_hint_button)
 	_hint_box = Palette.vbox(3)
 	box.add_child(_hint_box)
+	_advice_button = Palette.ghost_button("Un controllo da provare", 13)
+	_advice_button.hide()
+	_advice_button.pressed.connect(func():
+		_advice_label.text = preload("res://scripts/core/mission_advice.gd").for_result(result)
+		_advice_label.show())
+	box.add_child(_advice_button)
+	_advice_label = Palette.label("", 14, Palette.CREAM, true)
+	_advice_label.hide()
+	box.add_child(_advice_label)
+
+	if mission_id in ["P1-01", "P4-01"] and bool(GameState.get_setting("reflection_prompts", false)):
+		_reflection = Palette.label("", 14, Palette.CREAM, true)
+		box.add_child(_reflection)
+		_update_reflection(false)
 
 	box.add_child(Palette.spacer(2))
 	box.add_child(Palette.label("DIAGNOSTICA", 10, Palette.MUTED))
@@ -435,7 +557,7 @@ func _update_layout() -> void:
 	_subtitle_panel.offset_bottom = -16
 
 	for b in _zoom_buttons:
-		b.visible = s.x >= 1060
+		b.visible = not _field_is_text and s.x >= 1060
 	if _steps_label != null:
 		_steps_label.visible = s.x >= 760
 	_update_panel_toggles()
@@ -455,8 +577,13 @@ func _safe_rect() -> Rect2:
 
 
 func _update_safe_rect() -> void:
+	var safe := _safe_rect()
 	if rig != null:
-		rig.safe_rect = _safe_rect()
+		rig.safe_rect = safe
+	if _field_panel != null:
+		_field_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+		_field_panel.position = safe.position * _screen_size()
+		_field_panel.size = safe.size * _screen_size()
 
 
 func _update_panel_toggles() -> void:
@@ -563,9 +690,12 @@ func _on_run() -> void:
 	if playback.playing:
 		playback.pause()
 		return
-	if not result.is_empty() and playback.index > 0 and not playback.is_finished():
+	if not playback.is_finished():
 		playback.play()
 		_set_status("Riprendo l'esecuzione…", Palette.CREAM)
+		return
+	if _can_replay():
+		_replay(true)
 		return
 	_execute(true)
 
@@ -573,45 +703,74 @@ func _on_run() -> void:
 func _on_step() -> void:
 	if playback == null:
 		return
-	if result.is_empty() or playback.is_finished():
-		_execute(false)
-		if result.is_empty():
-			return
-		if not playback.step() and playback.is_finished():
-			_on_playback_finished()
-	else:
-		playback.pause()
-		if not playback.step() and playback.is_finished():
-			_on_playback_finished()
+	if playback.is_finished():
+		if _can_replay():
+			_replay(false)
+		else:
+			_execute(false)
+	playback.step()
+
+
+func _can_replay() -> bool:
+	return not playback.events.is_empty() and _submitted_source == editor.get_source()
+
+
+func _replay(auto_play: bool) -> void:
+	_hide_success()
+	_pending_profile = {}
+	_start_presentation(auto_play)
 
 
 func _execute(auto_play: bool) -> void:
 	_hide_success()
+	_advice_button.hide()
+	_advice_label.hide()
+	_update_reflection(false)
+	playback.discard()
+	_pending_profile = {}
+	result = {}
 	var source := editor.get_source()
 	if source.strip_edges().is_empty():
+		_rebuild_stage()
+		_refresh_goals({}, false)
+		_update_debug()
 		toast("Tocca almeno un comando per Nilo." if _graphic else "Scrivi almeno un comando per Nilo.", 3.0, Palette.YELLOW)
 		_set_status("Il programma è vuoto.", Palette.YELLOW)
 		return
 	editor.clear_error()
-	_rebuild_stage()
-	playback.reset()
 	sim = CodingSimulator.new()
 	sim.setup(mission)
 	result = sim.run(source)
-	_refresh_goals(result.get("checks", {}), true)
-	_update_debug()
-	_set_status("Programma eseguito: osserva Nilo.", Palette.CREAM)
+	_submitted_source = source
 	if not result.parse_error.is_empty():
+		_rebuild_stage()
+		_refresh_goals({}, false)
+		_update_debug()
 		var line := int(result.parse_error.get("line", 0))
 		editor.show_error_line(line, str(result.parse_error.get("message", "Errore di sintassi.")))
 		_set_status("Errore di sintassi alla riga %d." % line, Palette.CORAL)
+		_advice_button.show()
 		Narration.speak("errore", "C'è un errore alla riga %d. Controlla il comando e riprova." % line, 4.0)
 		return
+	_pending_profile = {} if _practice_only else GameState.current_profile()
+	_run_hint_level = _hint_level
+	_start_presentation(auto_play)
+
+
+func _start_presentation(auto_play: bool) -> void:
+	_advice_button.hide()
+	_advice_label.hide()
+	_visible_variables = mission.get("initial_vars", {}).duplicate(true)
+	_visible_variables.merge(mission.get("sensors", {}), true)
+	_visible_ticks = 0
+	_rebuild_stage()
+	_refresh_goals({}, false)
 	var events: Array = result.get("events", [])
 	playback.load_events(events, builder)
+	_update_debug()
+	_set_status("Programma pronto: osserva Nilo.", Palette.CREAM)
 	if auto_play:
 		playback.play()
-		_set_run_button("pausa", "PAUSA")
 	else:
 		_set_run_button("play", "CONTINUA")
 	if events.is_empty():
@@ -620,9 +779,13 @@ func _execute(auto_play: bool) -> void:
 
 func _on_reset() -> void:
 	_hide_success()
+	_advice_button.hide()
+	_advice_label.hide()
+	_update_reflection(false)
 	result = {}
+	_pending_profile = {}
 	if playback != null:
-		playback.reset()
+		playback.discard()
 	_rebuild_stage()
 	editor.clear_error()
 	_refresh_goals({}, false)
@@ -640,17 +803,7 @@ func _on_playback_state(playing: bool, index: int, total: int) -> void:
 		else:
 			_set_run_button("play", "CONTINUA" if index > 0 else ("GIOCA" if _graphic else "ESEGUI"))
 	if _steps_label != null:
-		_steps_label.text = "passi %d" % _count_steps(index)
-
-
-func _count_steps(index: int) -> int:
-	if playback == null:
-		return 0
-	var n := 0
-	for i in range(mini(index, playback.events.size())):
-		if str(playback.events[i].get("kind", "")) == "step":
-			n += 1
-	return n
+		_steps_label.text = "celle %d" % playback.cells_moved
 
 
 func _on_playback_finished() -> void:
@@ -658,19 +811,23 @@ func _on_playback_finished() -> void:
 		return
 	var steps := int(result.get("steps", 0))
 	var success := bool(result.get("success", false))
+	_update_reflection(true)
 	_refresh_goals(result.get("checks", {}), true)
 	_update_debug()
-	GameState.record_attempt(mission_id, success, steps, _hint_level)
+	var can_store := not _pending_profile.is_empty() and is_same(_pending_profile, GameState.current_profile())
+	_pending_profile = {}
+	if can_store and not GameState.record_attempt(mission_id, success, steps, _run_hint_level, mission_id):
+		toast("Il tentativo non è stato salvato. " + GameState.storage_error, 5.0, Palette.CORAL)
 	if success:
 		editor.mark_success()
-		_set_status("Missione compiuta in %d passi!" % steps, Palette.GREEN)
+		_set_status("Missione compiuta! Celle percorse: %d." % playback.cells_moved, Palette.GREEN)
 		_set_run_button("ripeti", "RIPETI")
-		if builder != null and builder.nilo != null:
+		if builder != null and builder.nilo != null and not playback.immediate_motion:
 			builder.nilo.celebrate()
-		GameState.award_badge(mission_id)
 		Narration.speak(mission_id.to_lower() + "_ok", str(mission.get("success_text", "Missione compiuta!")), 6.0)
 		_show_success(steps)
 	else:
+		_advice_button.show()
 		var reason := str(result.get("failure_reason", "Obiettivo non raggiunto."))
 		_set_status(reason, Palette.CORAL)
 		toast(reason, 5.0, Palette.CORAL)
@@ -684,17 +841,32 @@ func _on_playback_finished() -> void:
 
 func _on_event(ev: Dictionary) -> void:
 	var kind := str(ev.get("kind", ""))
+	_describe_field_state(ev)
+	_visible_ticks = int(ev.get("tick", _visible_ticks))
+	_visible_variables.merge(ev.get("vars_changed", {}), true)
 	if kind == "variable_change":
-		_update_debug()
+		_visible_variables[str(ev.get("name", ""))] = ev.get("value")
 	elif kind == "no_effect":
 		var msg := str(ev.get("message", ""))
 		if msg != "":
 			_set_status(msg, Palette.YELLOW)
+	_update_debug()
 
 
 # ---------------------------------------------------------------------------
 # Goals, hints, debug
 # ---------------------------------------------------------------------------
+func _update_reflection(finished: bool) -> void:
+	if _reflection == null:
+		return
+	if mission_id == "P1-01":
+		_reflection.text = "Prevedi: dove si fermerà Nilo? Poi prova il programma." if not finished \
+			else "Spiega: quale tessera ti dice quante celle percorre? Cambiala e prova ancora."
+	else:
+		_reflection.text = "Prevedi: in quale cella arriverà Nilo? Poi verifica usando Passo." if not finished \
+			else "Spiega: quale coordinata cambia per prima? Modifica un valore e confronta i percorsi."
+
+
 func _refresh_goals(checks: Dictionary, has_result: bool) -> void:
 	if _goal_box == null:
 		return
@@ -813,24 +985,23 @@ func _update_hint_button() -> void:
 func _update_debug() -> void:
 	if _debug_label == null:
 		return
-	if result.is_empty():
+	if result.is_empty() or not result.get("parse_error", {}).is_empty():
 		_debug_label.text = "Nessuna esecuzione. Premi %s per vedere le variabili." % ("GIOCA" if _graphic else "ESEGUI")
 		return
-	var state: Dictionary = result.get("state", {})
-	var vars: Dictionary = state.get("vars", {})
+	var vars: Dictionary = result.state.vars if playback.is_finished() else _visible_variables
 	var lines: Array = []
 	var count := 0
 	for k in vars:
 		if count >= 9:
 			lines.append("…")
 			break
-		var v = vars[k]
-		if v is Array:
-			lines.append("%s = [%s]" % [str(k), ", ".join(v.map(func(x): return str(x)))])
-		else:
-			lines.append("%s = %s" % [str(k), str(v)])
+		var value := str(vars[k])
+		lines.append("%s = %s" % [str(k), value.left(96) + "…" if value.length() > 96 else value])
 		count += 1
-	lines.append("passi: %d · tick: %d" % [int(result.get("steps", 0)), int(result.get("ticks", 0))])
+	if playback.is_finished():
+		lines.append("Istruzioni eseguite: %d · Tick: %d" % [int(result.get("steps", 0)), int(result.get("ticks", 0))])
+	else:
+		lines.append("Evento: %d di %d · Tick: %d" % [playback.index, playback.events.size(), _visible_ticks])
 	_debug_label.text = "\n".join(lines)
 
 
@@ -848,76 +1019,47 @@ func _show_solution() -> void:
 # ---------------------------------------------------------------------------
 func _show_success(steps: int) -> void:
 	_hide_success()
-	_success_overlay = Control.new()
-	_success_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_success_overlay)
-
-	var dim := ColorRect.new()
-	dim.color = Color(0.03, 0.05, 0.09, 0.72)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	_success_overlay.add_child(dim)
-
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", Palette.style(Palette.CARD, 26, Palette.GREEN, 3))
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.offset_left = -370
-	panel.offset_right = 370
-	panel.offset_top = -250
-	panel.offset_bottom = 250
-	_success_overlay.add_child(panel)
-
-	var box := Palette.vbox(14)
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(box)
-	var stars := 3 - mini(2, _hint_level)
-	var star_text := "★".repeat(stars) + "☆".repeat(3 - stars)
-	var star_label := Palette.label(star_text, 40, Palette.YELLOW)
-	star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(star_label)
-	var title := Palette.title("MISSIONE COMPIUTA!", 34)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
-	var sub := Palette.label(str(mission.get("success_text", "")), 17, Palette.CREAM, true)
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(sub)
-	var stats := Palette.label("Passi simulati: %d · Aiuti usati: %d" % [steps, _hint_level], 14, Palette.MUTED)
-	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(stats)
-
-	var next_id := _next_mission_id()
-	var actions := Palette.hbox(10)
-	box.add_child(actions)
-	var again := Palette.ghost_button("RIPETI", 16)
-	again.custom_minimum_size = Vector2(0, 56)
-	again.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	again.pressed.connect(func():
-		_hide_success()
-		_on_reset())
-	actions.add_child(again)
-
-	if next_id != "":
-		var nxt := Palette.button("PROSSIMA MISSIONE", Palette.GREEN, 17)
-		nxt.custom_minimum_size = Vector2(0, 56)
-		nxt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		nxt.pressed.connect(func(): go("mission", {"world_id": str(mission.get("world", "")), "mission_id": next_id}))
-		actions.add_child(nxt)
-
-	var hub := Palette.ghost_button("TORNA AL MONDO", 15)
-	hub.custom_minimum_size = Vector2(0, 56)
-	hub.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hub.pressed.connect(func(): go("hub", {"world_id": str(mission.get("world", ""))}))
-	actions.add_child(hub)
-
+	var dialog := AcceptDialog.new()
+	_success_dialog = dialog
+	dialog.title = "Missione compiuta!"
+	dialog.exclusive = true
+	dialog.ok_button_text = "Torna al programma"
+	dialog.dialog_autowrap = true
+	dialog.dialog_text = "%s\n\nCelle percorse: %d · Istruzioni eseguite: %d" % [
+		str(mission.get("success_text", "")), playback.cells_moved, steps]
 	var bonus := str(mission.get("extension", ""))
 	if bonus != "":
-		box.add_child(Palette.label("Prova anche: " + bonus, 13, Palette.MUTED, true))
+		dialog.dialog_text += "\n\nProva anche: " + bonus
+	var next_id := _next_mission_id()
+	dialog.add_button("Rivedi", true, "replay")
+	dialog.add_button("Menu" if _custom_activity else "Mondo", true, "hub")
+	if not _practice_only and not next_id.is_empty():
+		dialog.add_button("Prossima", true, "next")
+	if not mission.get("variants", []).is_empty():
+		dialog.add_button("Prova una variante", true, "practice")
+	dialog.custom_action.connect(_on_success_action.bind(next_id))
+	dialog.confirmed.connect(_hide_success)
+	dialog.canceled.connect(_hide_success)
+	add_child(dialog)
+	dialog.popup_centered(Vector2i(610, 245))
+
+
+func _on_success_action(action: StringName, next_id: String) -> void:
+	_hide_success()
+	match action:
+		&"replay": _replay(true)
+		&"hub": _return_to_hub()
+		&"next": go("mission", {"world_id": mission.world, "mission_id": next_id})
+		&"practice": go("mission", {"world_id": mission.world, "mission_id": mission_id, "variant_id": mission.variants[0].id})
 
 
 func _hide_success() -> void:
-	if _success_overlay != null:
-		_success_overlay.queue_free()
-		_success_overlay = null
+	if _success_dialog == null:
+		return
+	_success_dialog.hide()
+	_success_dialog.queue_free()
+	_success_dialog = null
+	_run_btn.grab_focus()
 
 
 func _next_mission_id() -> String:
@@ -926,6 +1068,13 @@ func _next_mission_id() -> String:
 	if index >= 0 and index + 1 < ids.size():
 		return str(ids[index + 1])
 	return ""
+
+
+func _return_to_hub() -> void:
+	if _custom_activity:
+		go_back("menu")
+		return
+	go_back("hub", {"world_id": str(mission.get("world", "")), "focus_mission_id": mission_id})
 
 
 # ---------------------------------------------------------------------------
@@ -1002,7 +1151,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_F7:
 				_on_reset()
 			KEY_ESCAPE:
-				go("hub", {"world_id": str(mission.get("world", ""))})
+				_return_to_hub()
 
 
 func _on_narration_subtitle(text: String, seconds: float) -> void:

@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "base_commit": "d19b1db9626c60c35f385eb050f305f850dd0290",
+  "branch": "improvements/elephantcoding",
+  "platform_targets": ["macOS universal", "Windows x64", "Linux x64", "Web", "Android arm64"],
+  "criteria_source": "BACKLOG.json",
+  "milestones": [
+    {"id": 0, "title": "Baseline isolata", "items": ["QA-001"]},
+    {"id": 1, "title": "Blocchi P0", "items": ["SAVE-001", "PRIV-001", "ACC-001", "CNT-003", "CNT-004", "CNT-005", "CNT-006", "CNT-007", "LIC-001", "DIST-001"]},
+    {"id": 2, "title": "Nucleo, profili e navigazione", "items": ["DSL-001", "DSL-002", "RUN-001", "SAVE-002", "PRIV-002", "PRIV-003", "UX-002", "ARC-001", "PERF-002", "DID-004", "PERF-001"]},
+    {"id": 3, "title": "Didattica, interazione e accesso", "items": ["DID-001", "DID-002", "DID-003", "ACC-002", "ACC-003", "INC-001", "INC-002", "CNT-001", "CNT-002", "GAME-001", "UI-001", "UX-001", "COMP-001", "COMP-002"]},
+    {"id": 4, "title": "Docente, adattamento e authoring", "items": ["ADP-001", "ADP-002", "TEACH-001", "TEACH-002", "TEACH-003", "AI-001"]},
+    {"id": 5, "title": "Validazione, documentazione e release", "items": ["DOC-001"]}
+  ]
+}

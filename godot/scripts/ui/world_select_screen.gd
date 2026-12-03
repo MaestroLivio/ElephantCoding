@@ -16,6 +16,7 @@ const WORLD_TINT := {
 }
 
 var worlds: Array = []
+var _initial_button: Button
 
 
 func build() -> void:
@@ -58,8 +59,9 @@ func _build_ui() -> void:
 	header.add_child(h)
 	var back := Palette.ghost_button("← MENU", 17)
 	back.custom_minimum_size = Vector2(132, 56)
-	back.pressed.connect(func(): go("menu"))
+	back.pressed.connect(func(): go_back("menu"))
 	h.add_child(back)
+	_initial_button = back
 
 	var titles := Palette.vbox(2)
 	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -77,6 +79,7 @@ func _build_ui() -> void:
 	h.add_child(profile)
 
 	var scroll := Palette.scroll()
+	scroll.follow_focus = true
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.offset_left = 36
 	scroll.offset_right = -36
@@ -100,6 +103,7 @@ func _build_ui() -> void:
 		var idx := i
 		var world: Dictionary = worlds[i]
 		grid.add_child(_world_card(world, idx))
+	_initial_button.grab_focus.call_deferred()
 
 
 func _world_card(world: Dictionary, index: int) -> PanelContainer:
@@ -151,6 +155,15 @@ func _world_card(world: Dictionary, index: int) -> PanelContainer:
 	var enter := Palette.button("ENTRA NEL MONDO" if unlocked else "COMPLETA IL MONDO PRECEDENTE", tint if unlocked else Palette.CARD_LIGHT, 16)
 	enter.custom_minimum_size = Vector2(0, 48)
 	enter.disabled = not unlocked
+	if not unlocked:
+		enter.focus_mode = Control.FOCUS_NONE
+	enter.accessibility_name = "Entra nel mondo: " + title.text if unlocked else title.text + ": bloccato"
+	var outline := Palette.INK if tint.get_luminance() > 0.26 else Palette.WHITE
+	var ring := Palette.style(Color.TRANSPARENT, 14, outline, 4)
+	ring.shadow_size = 0
+	enter.add_theme_stylebox_override("focus", ring)
+	if unlocked and (index == 0 or world.get("id", "") == args.get("world_id", "")):
+		_initial_button = enter
 	enter.pressed.connect(func():
 		if unlocked:
 			go("hub", {"world_id": world.get("id", "")}))

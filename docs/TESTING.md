@@ -14,20 +14,15 @@ python3 tools/content/sync_data.py --check
 # Manifest e voice pack
 python3 tools/audio/build_voice_pack.py --check
 
-# 272 asserzioni su parser, simulatore e 90 missioni
-godot --headless --path godot --script res://tests/test_runner.gd
-
-# Smoke test dell'interfaccia: tutte le schermate + tre missioni end-to-end
-godot --headless --path godot --script res://tests/ui_smoke.gd
-
-# Importazione e parse di tutti gli script
-godot --headless --path godot --editor --quit
+# Importazione e suite in un progetto temporaneo, con profili separati
+python3 tools/validation/run_godot_tests.py
 
 # Screenshot di tutte le schermate (richiede un display)
-godot --path godot --script res://tests/screenshots.gd
+python3 tools/validation/run_godot_tests.py --resolution 1280x720 --screenshots build/screenshots
 ```
 
-Su macOS il binario è in `/Applications/Godot.app/Contents/MacOS/Godot`.
+Su macOS impostare `GODOT_BIN=/Applications/Godot.app/Contents/MacOS/Godot`
+se il binario non è nel `PATH`.
 
 ## Che cosa coprono i test
 
@@ -41,7 +36,7 @@ Su macOS il binario è in `/Applications/Godot.app/Contents/MacOS/Godot`.
   (`reference_succeeds`, `incomplete_fails`), determinismo.
 - Determinismo: la stessa esecuzione produce gli stessi eventi.
 
-Output atteso: `PASS: 272 FAIL: 0`.
+Output atteso: `FAIL: 0`. Il conteggio dipende dalle fixture del catalogo.
 
 ### `tests/ui_smoke.gd`
 
@@ -55,8 +50,17 @@ Output atteso: `PASS: 272 FAIL: 0`.
 - Pannelli minimizzabili: la chiusura del programma allarga il `safe_rect` della
   telecamera e la riapertura lo ripristina.
 - Serializzazione dei blocchi: cicli e rotazioni.
+- Replay senza tentativi duplicati, campo testuale senza render 3D, stato
+  mostrato all'evento corretto, ritorno alla scheda e riapertura di una bozza.
 
 Output atteso: `UI SMOKE: 0 failures`.
+
+### Tastiera e profili
+
+`keyboard_editor_test.gd` naviga e modifica tessere con eventi di tastiera.
+`profile_storage_test.gd` usa profili sintetici per export individuale,
+import ripetuto, scrittura interrotta, recupero, rifiuto di schemi futuri e
+cancellazione delle copie interne.
 
 ### Validazione Python
 
@@ -89,15 +93,16 @@ una consegna verificare:
 
 ## CI
 
-`.github/workflows/ci.yml` esegue su ogni push e pull request:
+`.github/workflows/ci.yml` esegue su push a `main` e pull request:
 
 1. validazione dei contenuti;
 2. controllo di sincronizzazione dei dati;
 3. controllo del voice pack;
-4. test headless e smoke test UI con Godot 4.7.2 scaricato dal sito ufficiale.
+4. suite isolate con Godot 4.7.2 scaricato dal sito ufficiale e verificato con SHA-256.
 
-Il workflow è incluso nel repository ed è stato eseguito con successo al primo
-push su GitHub Actions (controlli contenuti e test Godot).
+L'avvio manuale del workflow costruisce anche il pacchetto Linux e avvia le
+copie estratte del portabile e del DEB in modalità di verifica. La modalità
+non apre né salva profili reali e controlla catalogo, licenze e una missione.
 
 ## Export
 

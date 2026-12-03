@@ -10,7 +10,7 @@
   "coding_goal": "Applicare filtraggio con vincolo e scelta ottima.",
   "math_objective": "Ottimizzazione vincolata, coppie ordinate.",
   "success_text": "Il motore seleziona A (8,4), non B fuori vincolo.",
-  "extension": "Cambiare budget a 7 e verificare la nuova scelta B.",
+  "extension": "Prova un budget che ammette una rotta al limite e un budget che non ammette alcuna rotta.",
   "design_reference": "«filtra consumo<=5; poi scegli distanza minima» su dati A,B,C.",
   "grid": {
     "min_x": 0,
@@ -85,7 +85,7 @@
     }
   ],
   "optional_extensions": [
-    "Cambiare budget a 7 e verificare la nuova scelta B."
+    "Prova un budget che ammette una rotta al limite e un budget che non ammette alcuna rotta."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

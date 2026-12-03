@@ -9,8 +9,8 @@
   "narrative": "Vertici A(1,1), B(5,1), C(4,4), D(2,4); disegnare la figura visitando ogni vertice.",
   "coding_goal": "Programmazione di coordinate come rappresentazione di un poligono.",
   "math_objective": "Vertici, segmenti, poligoni e contorno.",
-  "success_text": "Compare un contorno chiuso senza attraversamenti indesiderati.",
-  "extension": "Modificare C e osservare come cambia la figura.",
+  "success_text": "Nilo ha visitato i quattro vertici nell’ordine proposto ed è tornato ad A.",
+  "extension": "Cambia C nel laboratorio e confronta il nuovo contorno con quello di partenza.",
   "design_reference": "«TRACCIA (1,1); TRACCIA (5,1); TRACCIA (4,4); TRACCIA (2,4); CHIUDI».",
   "grid": {
     "min_x": 0,
@@ -49,6 +49,24 @@
       1,
       1
     ],
+    "visit_order": [
+      [
+        1,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        4,
+        4
+      ],
+      [
+        2,
+        4
+      ]
+    ],
     "trace_closed": true
   },
   "hints": [
@@ -78,7 +96,7 @@
     }
   ],
   "optional_extensions": [
-    "Modificare C e osservare come cambia la figura."
+    "Cambia C nel laboratorio e confronta il nuovo contorno con quello di partenza."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

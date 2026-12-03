@@ -11,6 +11,8 @@ var _joystick: TouchJoystick
 var _touch_area: Control
 var _press_position := Vector2.ZERO
 var _camera_label: Label
+var _mission_scroll: ScrollContainer
+var _mission_cards: Dictionary = {}
 
 
 func build() -> void:
@@ -21,8 +23,6 @@ func build() -> void:
 		if not all.is_empty():
 			world = all[0]
 	missions = MissionRepository.world_missions(str(world.get("id", "")))
-	if missions.is_empty():
-		missions = MissionRepository.missions().slice(0, 10)
 	_build_stage()
 	_build_ui()
 	if not mission_ids().is_empty():
@@ -34,6 +34,21 @@ func mission_ids() -> Array:
 	for m in missions:
 		out.append(str(m.get("id", "")))
 	return out
+
+
+func navigation_state() -> Dictionary:
+	var focused := get_viewport().gui_get_focus_owner()
+	return {"scroll": _mission_scroll.scroll_horizontal, "mission": _mission_cards.find_key(focused)}
+
+
+func restore_navigation_state(state: Dictionary) -> void:
+	if state.is_empty():
+		return
+	await get_tree().process_frame
+	var card := _mission_cards.get(state.get("mission")) as Button
+	if card != null:
+		card.grab_focus()
+	_mission_scroll.scroll_horizontal = int(state.get("scroll", 0))
 
 
 func _build_stage() -> void:
@@ -79,7 +94,7 @@ func _build_ui() -> void:
 	header.add_child(h)
 	var back := Palette.ghost_button("← MONDI", 17)
 	back.custom_minimum_size = Vector2(130, 54)
-	back.pressed.connect(func(): go("worlds"))
+	back.pressed.connect(func(): go_back("worlds", {"world_id": str(world.get("id", ""))}))
 	h.add_child(back)
 
 	var titles := Palette.vbox(1)
@@ -123,17 +138,37 @@ func _build_ui() -> void:
 	strip_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sv.add_child(strip_head)
 	strip_head.add_child(Palette.label("MISSIONI DEL MONDO", 13, Palette.MUTED))
-	strip_head.add_child(Palette.label("Tocca una porta o una scheda per iniziare", 12, Palette.MUTED))
+	var suggestion := preload("res://scripts/core/learning_evidence.gd").suggest(ids,
+		GameState.current_profile().get("progress", {}),
+		bool(GameState.get_setting("review_suggestions", false)), int(Time.get_unix_time_from_system()))
+	var advice := "Tocca una scheda oppure usa Tab e Invio."
+	if not suggestion.is_empty():
+		advice = "Suggerimento %s · %s" % [suggestion.id, suggestion.reason]
+	strip_head.add_child(Palette.label(advice, 12, Palette.MUTED, true))
 
+	var scroll := Palette.scroll()
+	_mission_scroll = scroll
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.custom_minimum_size.y = 110
+	sv.add_child(scroll)
 	var cards := Palette.hbox(10)
 	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sv.add_child(cards)
+	scroll.add_child(cards)
 	var first_incomplete := -1
 	for i in range(missions.size()):
 		if not GameState.is_complete(str(missions[i].get("id", ""))) and first_incomplete < 0:
 			first_incomplete = i
+	var initial: Button = back
+	var requested := str(args.get("focus_mission_id", ""))
 	for i in range(missions.size()):
-		cards.add_child(_mission_card(missions[i], i == first_incomplete))
+		var card := _mission_card(missions[i], i == first_incomplete)
+		_mission_cards[str(missions[i].id)] = card
+		cards.add_child(card)
+		if i == 0 or str(missions[i].get("id", "")) == requested:
+			initial = card
+	initial.grab_focus.call_deferred()
 
 	_joystick = TouchJoystick.new()
 	_joystick.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
@@ -154,23 +189,35 @@ func WORLD_TINT() -> Color:
 	}.get(code, Palette.TEAL)
 
 
-func _mission_card(mission: Dictionary, current: bool) -> PanelContainer:
+func _mission_card(mission: Dictionary, current: bool) -> Button:
 	var id := str(mission.get("id", ""))
 	var complete: bool = GameState.is_complete(id)
 	var tint := Palette.GREEN if complete else (Palette.YELLOW if current else Palette.CARD_LIGHT)
-	var card := PanelContainer.new()
+	var card := Button.new()
 	card.custom_minimum_size = Vector2(136, 92)
-	card.add_theme_stylebox_override("panel", Palette.style(Color(0.10, 0.17, 0.27) if not complete else Color(0.12, 0.26, 0.20), 14, tint, 2))
-	card.mouse_filter = Control.MOUSE_FILTER_STOP
-	card.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			_open_mission(id)
-		elif event is InputEventScreenTouch and event.pressed:
-			_open_mission(id))
+	card.focus_mode = Control.FOCUS_ALL
+	var mission_title := str(mission.get("title", ""))
+	card.accessibility_name = id + " · " + mission_title
+	card.tooltip_text = card.accessibility_name
+	if complete:
+		card.accessibility_description = "Missione completata"
+	var bg := Color(0.12, 0.26, 0.20) if complete else Color(0.10, 0.17, 0.27)
+	card.add_theme_stylebox_override("normal", Palette.style(bg, 14, tint, 2))
+	card.add_theme_stylebox_override("hover", Palette.style(bg.lightened(0.10), 14, tint, 2))
+	card.add_theme_stylebox_override("pressed", Palette.style(bg.darkened(0.25), 14, tint, 2))
+	var ring := Palette.style(Color.TRANSPARENT, 14, Palette.WHITE, 4)
+	ring.shadow_size = 0
+	card.add_theme_stylebox_override("focus", ring)
+	card.pressed.connect(func(): _open_mission(id))
 
 	var box := Palette.vbox(3)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	box.offset_left = 12
+	box.offset_right = -12
+	box.offset_top = 8
+	box.offset_bottom = -8
 	var top := Palette.hbox(4)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(top)
@@ -181,7 +228,7 @@ func _mission_card(mission: Dictionary, current: bool) -> PanelContainer:
 	top.add_child(grow)
 	if complete:
 		top.add_child(Palette.label("✓", 16, Palette.GREEN))
-	var title := Palette.label(str(mission.get("title", "")), 14, Palette.CREAM, true)
+	var title := Palette.label(mission_title, 14, Palette.CREAM, true)
 	title.max_lines_visible = 3
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.custom_minimum_size = Vector2(0, 54)

@@ -6,21 +6,21 @@
   "age_hint": "7-8 anni",
   "title": "Perle che girano",
   "editor": "beads",
-  "narrative": "Una pista a L; perle blu rappresentano svolte, verdi passi e l'estremità del filo è marcata INIZIO.",
-  "coding_goal": "Associare codice cromatico, simbolo e azione mantenendo la direzionalità.",
+  "narrative": "La pista a L parte al centro. Leggi il filo dall’inizio: riconosci i passi e le svolte dai loro simboli.",
+  "coding_goal": "Raggiungi la meta seguendo la pista a L: avanza e cambia direzione al gomito.",
   "math_objective": "Ordinamento e geometria intuitiva delle svolte.",
-  "success_text": "Percorso a L realizzato con quattro perle valide.",
+  "success_text": "Nilo ha seguito la pista a L e ha raggiunto la meta a destra.",
   "extension": "Invertire il verso fisico del filo e osservare l'errore.",
   "design_reference": "Stringa [↑ ↱ ↑ ↑] con legenda sempre accessibile.",
   "grid": {
     "min_x": 0,
     "min_y": 0,
-    "max_x": 9,
-    "max_y": 7
+    "max_x": 4,
+    "max_y": 2
   },
   "spawn": {
     "cell": [
-      0,
+      2,
       0
     ],
     "heading": "N"
@@ -31,7 +31,7 @@
       "id": "p202-target",
       "kind": "target",
       "cell": [
-        2,
+        4,
         1
       ],
       "label": "Pista a L",
@@ -46,8 +46,22 @@
   "starter_program": "",
   "goal": {
     "reach": [
-      2,
+      4,
       1
+    ],
+    "visit_order": [
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        4,
+        1
+      ]
     ]
   },
   "hints": [
@@ -88,7 +102,7 @@
     "p2",
     "beads"
   ],
-  "narration_line": "Perle che girano. Una pista a L; perle blu rappresentano svolte, verdi passi e l'estremità del filo è marcata INIZIO.",
+  "narration_line": "Perle che girano. La pista a L parte al centro. Leggi il filo dall’inizio: riconosci i passi e le svolte dai loro simboli.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#c7b9ff",

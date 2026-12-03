@@ -52,8 +52,8 @@ func build() -> void:
 
 	box.add_child(_section("VOCE E SOTTOTITOLI"))
 	box.add_child(_toggle_row("Voce narrante", "voice", "Riproduce la voce registrata o la sintesi del sistema."))
-	box.add_child(_toggle_row("Sottotitoli sempre visibili", "subtitles", "Utile in aule rumorose e per chi preferisce leggere."))
-	box.add_child(_toggle_row("Sintesi vocale di riserva", "tts_fallback", "Se manca un clip audio, usa la voce italiana del dispositivo."))
+	box.add_child(_toggle_row("Sottotitoli", "subtitles", "Mostra il testo della narrazione sullo schermo."))
+	box.add_child(_toggle_row("Voce di sistema", "tts_fallback", "Se manca una registrazione, affida il testo alla voce italiana del dispositivo. Dipende dalle impostazioni del sistema."))
 	box.add_child(_volume_row())
 
 	box.add_child(_section("ACCESSIBILITÀ"))
@@ -66,6 +66,8 @@ func build() -> void:
 	box.add_child(_section("CLASSE E PERCORSO"))
 	box.add_child(_toggle_row("Modalità classe", "classroom_mode", "Interfaccia semplificata per la lavagna interattiva."))
 	box.add_child(_toggle_row("Mondi sempre accessibili", "free_worlds", "Se disattivato, i mondi si sbloccano in ordine."))
+	box.add_child(_toggle_row("Ricorda le bozze", "remember_drafts", "Salva il programma nel profilo locale quando lasci una missione. Al rientro non parte da solo."))
+	box.add_child(_toggle_row("Domande di riflessione", "reflection_prompts", "Aggiunge una traccia facoltativa in P1-01 e P4-01."))
 	box.add_child(_toggle_row("Comandi touch", "touch_controls", "Mostra joystick e pulsanti camera nelle scene 3D."))
 
 	box.add_child(_section("DATI DEL PROFILO"))
@@ -83,11 +85,20 @@ func build() -> void:
 	var reset_btn := Palette.ghost_button("AZZERA", 15)
 	reset_btn.custom_minimum_size = Vector2(140, 50)
 	reset_btn.add_theme_color_override("font_color", Palette.CORAL)
-	reset_btn.pressed.connect(func(): _confirm.popup_centered())
+	reset_btn.pressed.connect(_confirm_reset)
 	data_row.add_child(reset_btn)
 
-	_toast_line = Palette.label("", 13, Palette.MUTED)
+	_toast_line = Palette.label("", 13, Palette.MUTED, true)
 	box.add_child(_toast_line)
+	var folder := Palette.ghost_button("APRI CARTELLA ESPORTAZIONI", 14)
+	folder.custom_minimum_size = Vector2(0, 44)
+	folder.pressed.connect(_open_exports)
+	if not OS.has_feature("web"):
+		box.add_child(folder)
+	else:
+		folder.free()
+	box.add_child(Palette.label("Su dispositivi condivisi usa account del sistema separati o limita l'accesso alla cartella dell'app. Il PIN docente non protegge i file.", 13, Palette.MUTED, true))
+	box.add_child(Palette.label(GameState.COPY_WARNING, 13, Palette.MUTED, true))
 	box.add_child(Palette.label("Licenza dell'app: CC BY 4.0. Vedi Crediti e licenze per le note di terze parti.", 12, Palette.MUTED, true))
 	box.add_child(Palette.spacer(10))
 
@@ -95,17 +106,13 @@ func build() -> void:
 	_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 	_dialog.access = FileDialog.ACCESS_FILESYSTEM
 	_dialog.filters = PackedStringArray(["*.json ; Profili ElephantCoding"])
-	_dialog.title = "Importa un profilo"
+	_dialog.title = "Scegli un file di profili"
 	_dialog.file_selected.connect(_import)
 	add_child(_dialog)
 
 	_confirm = ConfirmationDialog.new()
-	_confirm.title = "Azzerare i progressi?"
-	_confirm.dialog_text = "Verranno cancellati progressi, creazioni e badge del profilo attivo. L'operazione non si può annullare."
-	_confirm.confirmed.connect(func():
-		GameState.reset_progress()
-		_toast_line.text = "Progressi azzerati per " + GameState.current_nickname() + "."
-		_toast_line.add_theme_color_override("font_color", Palette.YELLOW))
+	_confirm.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_confirm.cancel_button_text = "Annulla"
 	add_child(_confirm)
 
 
@@ -133,13 +140,15 @@ func _toggle_row(title: String, key: String, hint: String) -> PanelContainer:
 	v.add_child(Palette.label(hint, 12, Palette.MUTED, true))
 	var toggle := CheckButton.new()
 	toggle.button_pressed = bool(GameState.get_setting(key, false))
+	toggle.accessibility_name = title
+	toggle.accessibility_description = hint
 	toggle.custom_minimum_size = Vector2(74, 52)
 	toggle.focus_mode = Control.FOCUS_ALL
 	toggle.toggled.connect(func(on: bool):
-		GameState.set_setting(key, on)
-		if key == "classroom_mode" and on:
-			GameState.set_setting("large_controls", true)
-			GameState.set_setting("subtitles", true))
+		var saved: bool = GameState.set_setting(key, on)
+		if saved and key == "classroom_mode" and on:
+			saved = GameState.set_setting("large_controls", true) and GameState.set_setting("subtitles", true)
+		_on_setting_result(saved))
 	h.add_child(toggle)
 	return row
 
@@ -162,7 +171,7 @@ func _volume_row() -> PanelContainer:
 	var value_label := Palette.label("%d%%" % int(slider.value * 100.0), 14, Palette.MUTED)
 	value_label.custom_minimum_size = Vector2(56, 0)
 	slider.value_changed.connect(func(v: float):
-		GameState.set_setting("volume", v)
+		_on_setting_result(GameState.set_setting("volume", v))
 		value_label.text = "%d%%" % int(v * 100.0))
 	h.add_child(slider)
 	h.add_child(value_label)
@@ -188,28 +197,74 @@ func _camera_row() -> PanelContainer:
 	var current := str(GameState.get_setting("camera_mode", "fixed"))
 	option.select(maxi(0, ["fixed", "chase", "first"].find(current)))
 	option.item_selected.connect(func(index: int):
-		GameState.set_setting("camera_mode", ["fixed", "chase", "first"][index]))
+		_on_setting_result(GameState.set_setting("camera_mode", ["fixed", "chase", "first"][index])))
 	h.add_child(option)
 	return row
 
 
 func _export() -> void:
-	var path: String = GameState.export_progress()
-	if path.is_empty():
-		_toast_line.text = "Esportazione non riuscita."
-		_toast_line.add_theme_color_override("font_color", Palette.CORAL)
-		return
-	var abs_path := ProjectSettings.globalize_path(path)
-	_toast_line.text = "Esportato in: " + abs_path
-	_toast_line.add_theme_color_override("font_color", Palette.GREEN)
-	DisplayServer.clipboard_set(abs_path)
-	OS.shell_open(ProjectSettings.globalize_path("user://exports"))
+	var id: String = GameState.current_profile_id()
+	_show_confirmation("Esportare i progressi?", GameState.export_preview() + " Nessun appunto.\n\n" + GameState.COPY_WARNING, "Esporta", func():
+		var path: String = GameState.export_progress(false, id)
+		if path.is_empty():
+			_show_status("Esportazione non riuscita. Controlla i dati locali e lo spazio disponibile.", false)
+		else:
+			_show_status(GameState.export_receipt(path), true))
+
+
+func _confirm_reset() -> void:
+	var id: String = GameState.current_profile_id()
+	_show_confirmation("Azzerare «%s»?" % GameState.current_nickname(), GameState.RESET_WARNING + "\n\n" + GameState.COPY_WARNING, "Azzera", func():
+		if GameState.reset_progress(id):
+			_show_status("Progressi azzerati per " + GameState.current_nickname() + ".", true)
+		else:
+			_show_status("Progressi non azzerati. " + GameState.storage_error, false))
+
+
+func _open_exports() -> void:
+	var path := ProjectSettings.globalize_path(GameState.export_dir)
+	if not DirAccess.dir_exists_absolute(path):
+		_show_status("Non c'è ancora una cartella delle esportazioni.", false)
+	elif OS.shell_open(path) != OK:
+		_show_status("Apri la cartella dal gestore dei file: " + path, false)
 
 
 func _import(path: String) -> void:
-	if GameState.import_progress(path):
-		_toast_line.text = "Profilo importato: " + path.get_file()
-		_toast_line.add_theme_color_override("font_color", Palette.GREEN)
-	else:
-		_toast_line.text = "File non valido o profili pieni."
-		_toast_line.add_theme_color_override("font_color", Palette.CORAL)
+	var preview: Dictionary = GameState.preview_import(path)
+	if preview.status != "ok":
+		_show_status("Versione del file più recente: aggiorna il gioco." if preview.status == "future" else "File illeggibile o formato non valido. Scegli un file di profili ElephantCoding.", false)
+		return
+	var summary := "%d da aggiungere · %d con identità già presente · %d oltre il limite di %d." % [preview.added, preview.duplicates, preview.full, GameState.MAX_PROFILES]
+	if preview.added == 0:
+		_show_status("Nessun profilo aggiunto. " + summary, false)
+		return
+	var names := ", ".join(PackedStringArray(preview.names))
+	_show_confirmation("Importare nuovi profili?", "%s\n\nDa aggiungere: %s.\nI profili già presenti non vengono uniti né sostituiti. Il profilo attivo non cambia." % [summary, names], "Importa", func():
+		var result: Dictionary = GameState.import_progress_result(path, preview.token)
+		if result.status == "ok" and result.added > 0:
+			_show_status("%d aggiunti · %d già presenti · %d esclusi per il limite di %d." % [result.added, result.duplicates, result.full, GameState.MAX_PROFILES], true)
+		elif result.status == "save_failed":
+			_show_status("Nessun profilo aggiunto. " + GameState.storage_error, false)
+		else:
+			_show_status("Il file o i profili sono cambiati. Seleziona di nuovo il file per vedere la nuova anteprima.", false))
+
+
+func _show_confirmation(title: String, description: String, action: String, callback: Callable) -> void:
+	for connection in _confirm.confirmed.get_connections():
+		_confirm.confirmed.disconnect(connection.callable)
+	_confirm.title = title
+	_confirm.dialog_text = description
+	_confirm.ok_button_text = action
+	_confirm.confirmed.connect(callback, CONNECT_ONE_SHOT)
+	_confirm.popup_centered(Vector2i(530, 185))
+	_confirm.get_cancel_button().grab_focus()
+
+
+func _show_status(message: String, success: bool) -> void:
+	_toast_line.text = message
+	_toast_line.add_theme_color_override("font_color", Palette.GREEN if success else Palette.CORAL)
+
+
+func _on_setting_result(saved: bool) -> void:
+	if not saved and is_instance_valid(_toast_line):
+		_show_status("Preferenza non salvata. " + GameState.storage_error, false)

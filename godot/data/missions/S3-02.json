@@ -4,13 +4,13 @@
   "world": "metropoli",
   "school_level": "S3",
   "age_hint": "13-14 anni",
-  "title": "Il traffico a eventi",
+  "title": "Un passaggio ogni due tick",
   "editor": "systems",
-  "narrative": "Due robot attraversano incrocio; il semaforo emette eventi a tick deterministici.",
-  "coding_goal": "Gestire eventi e priorità senza affidarsi a tempi reali non riproducibili.",
+  "narrative": "In dieci tick, il modello permette un passaggio solo ai tick pari.",
+  "coding_goal": "Conta i passaggi in base a un calendario periodico.",
   "math_objective": "Sequenze temporali e logica delle priorità.",
-  "success_text": "Mai due robot nel centro simultaneamente; traccia riproducibile.",
-  "extension": "Cambiare il calendario del semaforo e ripetere i test.",
+  "success_text": "Il programma conta cinque passaggi nei dieci tick.",
+  "extension": "Su carta, aggiungi due richieste nello stesso tick. Per modellare una collisione, che cosa occorre sapere oltre al numero del tick?",
   "design_reference": "«QUANDO semaforo_verde { ACCODA attraversamento }» e coda eventi.",
   "grid": {
     "min_x": 0,
@@ -66,7 +66,7 @@
     }
   ],
   "optional_extensions": [
-    "Cambiare il calendario del semaforo e ripetere i test."
+    "Su carta, aggiungi due richieste nello stesso tick. Per modellare una collisione, che cosa occorre sapere oltre al numero del tick?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -77,7 +77,7 @@
     "s3",
     "systems"
   ],
-  "narration_line": "Il traffico a eventi. Due robot attraversano incrocio; il semaforo emette eventi a tick deterministici.",
+  "narration_line": "Un passaggio ogni due tick. In dieci tick, il modello permette un passaggio solo ai tick pari.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#22223b",

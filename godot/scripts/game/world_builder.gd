@@ -14,6 +14,7 @@ var grid: Dictionary = {}
 var theme: Dictionary = {}
 var entity_nodes: Dictionary = {}
 var trace_mesh: ImmediateMesh
+var _trace_vertices: PackedVector3Array = []
 var trace_node: MeshInstance3D
 var center := Vector2.ZERO
 var bounds := Rect2()
@@ -160,7 +161,7 @@ func build_mission(m: Dictionary) -> Dictionary:
 			var tile := _box(root, Vector3(CELL * 0.98, 0.12, CELL * 0.98), cell_to_world(Vector2i(x, y), -0.06), col)
 			tile.name = "Tile_%d_%d" % [x, y]
 	# grid lines
-	var line_col: Color = accent.lerp(Color.WHITE, 0.3)
+	var line_col := Color("#263349") if ground.get_luminance() > 0.22 else Color("#cbd5e1")
 	var w: int = max_x - min_x + 1
 	var h: int = max_y - min_y + 1
 	for i in range(w + 1):
@@ -192,7 +193,7 @@ func build_mission(m: Dictionary) -> Dictionary:
 	# start marker
 	var spawn_c = m.get("spawn", {}).get("cell", [0, 0])
 	var spawn_cell := Vector2i(int(spawn_c[0]), int(spawn_c[1]))
-	var start_ring := _cylinder(root, CELL * 0.40, 0.04, cell_to_world(spawn_cell, 0.02), Palette.TEAL, 1.4)
+	var start_ring := _cylinder(root, CELL * 0.37, 0.04, cell_to_world(spawn_cell, 0.02), Palette.TEAL, 0.15)
 	start_ring.name = "StartRing"
 
 	# trace
@@ -222,8 +223,9 @@ func build_mission(m: Dictionary) -> Dictionary:
 	if m.get("goal", {}).has("reach"):
 		var rc = m.goal.reach
 		var rp := cell_to_world(Vector2i(int(rc[0]), int(rc[1])), 0.025)
-		var ring := _cylinder(root, CELL * 0.38, 0.035, rp, Palette.YELLOW, 1.8)
+		var ring := _cylinder(root, CELL * 0.39, 0.035, rp, Palette.YELLOW, 0.2)
 		ring.name = "GoalRing"
+		_label(root, "META", rp + Vector3(0, 1.63, 0), Palette.CREAM, 44, 0.007)
 
 	return {"root": root, "nilo": nilo, "bounds": bounds, "cell_size": CELL, "entity_nodes": entity_nodes, "builder": self}
 
@@ -430,14 +432,15 @@ func build_hub(world: Dictionary, missions: Array) -> Dictionary:
 	return {"root": root, "nilo": nilo, "portals": portals, "bounds": Rect2(-8, -5.5, 16, 11)}
 
 
-func set_entity_state(entity_id: String, active: bool) -> void:
+func set_entity_state(entity_id: String, active: bool, animate := true) -> void:
 	if not entity_nodes.has(entity_id):
 		return
 	var node: Node3D = entity_nodes[entity_id]
 	if active:
-		var tw = root.create_tween()
-		tw.tween_property(node, "scale", Vector3(1.18, 1.18, 1.18), 0.12)
-		tw.tween_property(node, "scale", Vector3.ONE, 0.18)
+		if animate:
+			var tw := root.create_tween()
+			tw.tween_property(node, "scale", Vector3(1.18, 1.18, 1.18), 0.12)
+			tw.tween_property(node, "scale", Vector3.ONE, 0.18)
 		for child in node.get_children():
 			if child is MeshInstance3D and child.material_override is StandardMaterial3D:
 				var mat: StandardMaterial3D = child.material_override
@@ -446,15 +449,23 @@ func set_entity_state(entity_id: String, active: bool) -> void:
 				mat.emission_energy_multiplier = 0.55
 
 
-func draw_trace(cells: Array) -> void:
+func append_trace_segment(from: Vector2i, to: Vector2i) -> void:
 	if trace_mesh == null:
 		return
+	# Completed chunks never need to be rebuilt; only up to 64 segments in the
+	# most recent chunk change as the playback cursor moves.
+	if _trace_vertices.size() >= 128:
+		trace_mesh = ImmediateMesh.new()
+		var chunk := MeshInstance3D.new()
+		chunk.mesh = trace_mesh
+		chunk.material_override = trace_node.material_override
+		trace_node.add_child(chunk)
+		_trace_vertices.clear()
+	_trace_vertices.append(cell_to_world(from, 0.14))
+	_trace_vertices.append(cell_to_world(to, 0.14))
 	trace_mesh.clear_surfaces()
-	if cells.size() < 2:
-		return
-	trace_mesh.surface_begin(Mesh.PRIMITIVE_LINE_STRIP)
-	for c in cells:
-		var p := cell_to_world(Vector2i(int(c[0]), int(c[1])), 0.14)
+	trace_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+	for vertex in _trace_vertices:
 		trace_mesh.surface_set_color(Palette.YELLOW)
-		trace_mesh.surface_add_vertex(p)
+		trace_mesh.surface_add_vertex(vertex)
 	trace_mesh.surface_end()

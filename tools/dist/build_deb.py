@@ -110,10 +110,42 @@ def build(root: Path, out: Path, version: str, arch: str, epoch: int) -> None:
     print(f"wrote {out}")
 
 
+def verify(package: Path, notices: Path, version: str) -> None:
+    expected = ("debian-binary", "control.tar.gz", "data.tar.gz")
+    members = {}
+    with package.open("rb") as stream:
+        if stream.read(len(AR_MAGIC)) != AR_MAGIC:
+            raise ValueError("invalid Debian archive header")
+        for name in expected:
+            header = stream.read(60)
+            if len(header) != 60 or header[:16].decode("ascii").strip() != name or header[58:] != b"`\n":
+                raise ValueError(f"invalid Debian member: {name}")
+            length = int(header[48:58].decode("ascii"))
+            members[name] = stream.read(length)
+            if len(members[name]) != length or (length % 2 and stream.read(1) != b"\n"):
+                raise ValueError(f"truncated Debian member: {name}")
+        if stream.read(1) or members["debian-binary"] != b"2.0\n":
+            raise ValueError("unexpected Debian format or trailing data")
+    with tarfile.open(fileobj=io.BytesIO(members["control.tar.gz"]), mode="r:gz") as control:
+        content = control.extractfile("./control").read().decode()
+        if f"Version: {version}\n" not in content or "Architecture: amd64\n" not in content:
+            raise ValueError("wrong Debian version or architecture")
+    with tarfile.open(fileobj=io.BytesIO(members["data.tar.gz"]), mode="r:gz") as data:
+        for path in notices.iterdir():
+            member = data.extractfile(f"./usr/share/doc/elephantcoding/{path.name}")
+            if member.read() != path.read_bytes():
+                raise ValueError(f"Debian notice differs: {path.name}")
+        for name in ("./opt/elephantcoding/ElephantCoding", "./usr/bin/elephantcoding"):
+            if data.getmember(name).mode != 0o755:
+                raise ValueError(f"Debian executable is missing the execute bit: {name}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", required=True, type=Path, help="staged filesystem root")
-    parser.add_argument("--out", required=True, type=Path, help="output .deb")
+    parser.add_argument("--root", type=Path, help="staged filesystem root")
+    parser.add_argument("--out", type=Path, help="output .deb")
+    parser.add_argument("--verify", type=Path, help="verify an existing .deb")
+    parser.add_argument("--notices", type=Path, help="expected notices for --verify")
     parser.add_argument("--version", required=True)
     parser.add_argument("--arch", default="amd64")
     parser.add_argument(
@@ -122,7 +154,12 @@ def main() -> None:
         default=int(os.environ.get("SOURCE_DATE_EPOCH", str(int(time.time())))),
     )
     args = parser.parse_args()
-    build(args.root, args.out, args.version, args.arch, args.source_date_epoch)
+    if args.verify and args.notices and not (args.root or args.out):
+        verify(args.verify, args.notices, args.version)
+    elif args.root and args.out and not (args.verify or args.notices):
+        build(args.root, args.out, args.version, args.arch, args.source_date_epoch)
+    else:
+        parser.error("use --root and --out to build, or --verify and --notices to verify")
 
 
 if __name__ == "__main__":

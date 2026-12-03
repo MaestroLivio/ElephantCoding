@@ -21,12 +21,16 @@ var screen_layer: Control
 var overlay_layer: Control
 var current: AppScreen
 var current_name := ""
-var screen_history: Array = []
+var screen_history: Array[Dictionary] = []
+var _current_args: Dictionary = {}
+var _pending_route: Dictionary = {}
+var _transitioning := false
 
 var _toast: PanelContainer
 var _toast_label: Label
 var _toast_tween: Tween
 var _fade: ColorRect
+var _fade_tween: Tween
 var _contrast: ColorRect
 
 
@@ -38,6 +42,28 @@ func _ready() -> void:
 	_apply_theme()
 	GameState.settings_changed.connect(_on_settings_changed)
 	show_screen("menu")
+	var issues := MissionRepository.issues()
+	if not issues.is_empty():
+		show_toast("Contenuto non caricato: " + issues[0], 7.0, Palette.CORAL)
+	if GameState.PACKAGE_CHECK in OS.get_cmdline_user_args():
+		_check_package()
+
+
+func _check_package() -> void:
+	var mission := MissionRepository.mission("P1-01")
+	var simulator := CodingSimulator.new()
+	simulator.setup(mission)
+	var valid: bool = current_name == "menu" and MissionRepository.data_root() == "res://data" \
+		and MissionRepository.issues().is_empty() \
+		and MissionRepository.missions().size() >= 90 and MissionRepository.worlds().size() >= 9 \
+		and simulator.run(str(mission.get("reference_program", ""))).success
+	for file in ["LICENSE", "Godot-LICENSE.txt", "Godot-COPYRIGHT.txt", "BUILD_SOURCE.json"]:
+		valid = valid and not FileAccess.get_file_as_string("res://licenses/" + file).is_empty()
+	if valid:
+		print("ELEPHANTCODING PACKAGE CHECK OK")
+	else:
+		printerr("ElephantCoding: package contains missing or invalid content.")
+	get_tree().quit(0 if valid else 1)
 
 
 func _build_shell() -> void:
@@ -53,10 +79,9 @@ func _build_shell() -> void:
 	viewport.own_world_3d = true
 	viewport.transparent_bg = false
 	viewport.handle_input_locally = false
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	viewport.size = Vector2i(1600, 900)
 	viewport.msaa_3d = Viewport.MSAA_2X
-	viewport.msaa_2d = Viewport.MSAA_2X
 	viewport.positional_shadow_atlas_size = 2048
 	stage_container.add_child(viewport)
 
@@ -128,9 +153,11 @@ func set_stage(node: Node3D) -> void:
 	if viewport == null:
 		return
 	for c in viewport.get_children():
+		viewport.remove_child(c)
 		c.queue_free()
 	if node != null:
 		viewport.add_child(node)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if node != null else SubViewport.UPDATE_DISABLED
 
 
 func clear_stage() -> void:
@@ -141,14 +168,52 @@ func show_screen(screen_name: String, p_args: Dictionary = {}) -> void:
 	if not SCREEN_SCRIPTS.has(screen_name):
 		push_error("Schermata sconosciuta: " + screen_name)
 		return
+	if screen_name == "mission":
+		var id := str(p_args.get("mission_id", ""))
+		var mission := find_mission(p_args)
+		if mission.is_empty() or str(p_args.get("world_id", mission.get("world", ""))) != str(mission.world):
+			show_toast("Missione non disponibile: " + id, 4.5, Palette.CORAL)
+			return
+	_request_screen(screen_name, p_args, true)
+
+
+func find_mission(route: Dictionary) -> Dictionary:
+	var id := str(route.get("mission_id", ""))
+	const Activity = preload("res://scripts/core/classroom_activity.gd")
+	if id == Activity.ID:
+		var checked := Activity.validate(GameState.classroom_assignment())
+		return Activity.mission(checked.data) if checked.error.is_empty() else {}
+	return MissionRepository.mission(id, str(route.get("variant_id", "")))
+
+
+func _request_screen(screen_name: String, p_args: Dictionary, remember: bool, view := {}) -> void:
+	_pending_route = {"name": screen_name, "args": p_args.duplicate(true), "remember": remember, "view": view}
+	if _transitioning:
+		return
+	_transitioning = true
+	if current != null:
+		await _fade_out()
+	while not _pending_route.is_empty():
+		var route := _pending_route
+		_pending_route = {}
+		_mount_screen(str(route.name), route.args, bool(route.remember), route.view)
+	_transitioning = false
+	_fade_in()
+
+
+func _mount_screen(screen_name: String, p_args: Dictionary, remember: bool, view: Dictionary) -> void:
 	if current != null:
 		current.leave()
-		screen_history.append(current_name)
+		if remember and (current_name != screen_name or _current_args != p_args):
+			screen_history.append({"name": current_name, "args": _current_args, "view": current.navigation_state()})
+			if screen_history.size() > 32:
+				screen_history.pop_front()
+		screen_layer.remove_child(current)
 		current.queue_free()
 		current = null
 	clear_stage()
-	await _fade_out()
 	current_name = screen_name
+	_current_args = p_args
 	var script: Script = SCREEN_SCRIPTS[screen_name]
 	var screen: AppScreen = script.new()
 	screen.name = "Screen_" + screen_name
@@ -158,14 +223,23 @@ func show_screen(screen_name: String, p_args: Dictionary = {}) -> void:
 	current = screen
 	screen.build()
 	screen.enter()
-	_fade_in()
+	screen.restore_navigation_state(view)
 
 
-func go_back(fallback := "menu") -> void:
-	var target := fallback
-	if not screen_history.is_empty():
-		target = screen_history.pop_back()
-	show_screen(target)
+func go_back(destination := "menu", fallback_args := {}) -> void:
+	if _transitioning:
+		return
+	var route: Dictionary = {"name": destination, "args": fallback_args, "view": {}}
+	for i in range(screen_history.size() - 1, -1, -1):
+		var previous := screen_history[i]
+		if previous.name != destination:
+			continue
+		if destination == "hub" and previous.args.get("world_id") != fallback_args.get("world_id"):
+			continue
+		route = previous
+		screen_history.resize(i)
+		break
+	_request_screen(str(route.name), route.args, false, route.view)
 
 
 func _on_navigate(screen_name: String, p_args: Dictionary) -> void:
@@ -188,18 +262,26 @@ func show_toast(message: String, seconds := 3.2, tint: Color = Palette.CREAM) ->
 func _fade_out() -> void:
 	if _fade == null:
 		return
+	if _fade_tween != null and _fade_tween.is_valid():
+		_fade_tween.kill()
+	if bool(GameState.get_setting("reduce_motion", false)):
+		return
 	_fade.mouse_filter = Control.MOUSE_FILTER_STOP
-	var tw := create_tween()
-	tw.tween_property(_fade, "color:a", 1.0, 0.12)
-	await tw.finished
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade, "color:a", 1.0, 0.12)
+	await _fade_tween.finished
 
 
 func _fade_in() -> void:
 	if _fade == null:
 		return
-	var tw := create_tween()
-	tw.tween_property(_fade, "color:a", 0.0, 0.20)
-	tw.tween_callback(func(): _fade.mouse_filter = Control.MOUSE_FILTER_IGNORE)
+	if bool(GameState.get_setting("reduce_motion", false)) or is_zero_approx(_fade.color.a):
+		_fade.color.a = 0.0
+		_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade, "color:a", 0.0, 0.20)
+	_fade_tween.tween_callback(func(): _fade.mouse_filter = Control.MOUSE_FILTER_IGNORE)
 
 
 func _apply_theme() -> void:

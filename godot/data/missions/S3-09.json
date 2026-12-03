@@ -6,12 +6,12 @@
   "age_hint": "13-14 anni",
   "title": "La biblioteca dei moduli",
   "editor": "systems",
-  "narrative": "Un progetto esteso contiene navigazione, inventario e sensori, inizialmente intrecciati.",
-  "coding_goal": "Rifattorizzare in moduli e dichiarare API e dipendenze.",
-  "math_objective": "Astrazione, interfacce, composizione.",
-  "success_text": "Suite di regressione invariata e moduli riutilizzabili.",
-  "extension": "Scrivere breve documentazione per il prossimo sviluppatore.",
-  "design_reference": "navigation.find_path(); inventory.take(); sensors.read(), senza cicli di import.",
+  "narrative": "La lista dipendenze indica quali moduli usa ciascun modulo. Una catena che ritorna al modulo iniziale è un ciclo.",
+  "coding_goal": "Determina se c’è un ciclo di dipendenze. Considera anche tre o più moduli e gruppi staccati.",
+  "math_objective": "Grafi diretti, raggiungibilità circolare e dipendenze.",
+  "success_text": "Il programma ha classificato correttamente il grafo di dipendenze dato.",
+  "extension": "Prova A→B→C→A. Togli C→A e confronta. Perché il controllo delle dipendenze non è un test di regressione?",
+  "design_reference": "Togli ripetutamente ogni modulo che non dipende più da moduli rimasti. Se nessuno è rimovibile ma la lista non è vuota, c’è un ciclo.",
   "grid": {
     "min_x": 0,
     "min_y": 0,
@@ -27,17 +27,26 @@
   },
   "obstacles": [],
   "entities": [],
-  "initial_vars": {},
+  "initial_vars": {
+    "dipendenze": [
+      [
+        1,
+        2
+      ],
+      [
+        2
+      ],
+      []
+    ]
+  },
   "sensors": {},
   "timers": [],
   "allowed_ops": [],
-  "reference_program": "IMPOSTA moduli = 3\nIMPOSTA dipendenze_circolari = 0\nIMPOSTA regressione_ok = VERO",
+  "reference_program": "IMPOSTA restanti = []\nSE NON VUOTA(dipendenze) ALLORA {\n  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }\n}\nIMPOSTA cambiato = VERO\nFINCHÉ cambiato E NON VUOTA(restanti) {\n  IMPOSTA prossimi = []\n  PER OGNI modulo IN restanti {\n    IMPOSTA bloccato = FALSO\n    PER OGNI richiesto IN dipendenze[modulo] {\n      PER OGNI candidato IN restanti {\n        SE candidato == richiesto ALLORA { bloccato = VERO }\n      }\n    }\n    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }\n  }\n  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)\n  restanti = prossimi\n}\nIMPOSTA ciclo_presente = NON VUOTA(restanti)",
   "starter_program": "",
   "goal": {
     "vars": {
-      "moduli": 3,
-      "dipendenze_circolari": 0,
-      "regressione_ok": true
+      "ciclo_presente": false
     }
   },
   "hints": [
@@ -57,17 +66,137 @@
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "IMPOSTA moduli = 3\nIMPOSTA dipendenze_circolari = 0\nIMPOSTA regressione_ok = VERO",
+      "program": "IMPOSTA restanti = []\nSE NON VUOTA(dipendenze) ALLORA {\n  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }\n}\nIMPOSTA cambiato = VERO\nFINCHÉ cambiato E NON VUOTA(restanti) {\n  IMPOSTA prossimi = []\n  PER OGNI modulo IN restanti {\n    IMPOSTA bloccato = FALSO\n    PER OGNI richiesto IN dipendenze[modulo] {\n      PER OGNI candidato IN restanti {\n        SE candidato == richiesto ALLORA { bloccato = VERO }\n      }\n    }\n    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }\n  }\n  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)\n  restanti = prossimi\n}\nIMPOSTA ciclo_presente = NON VUOTA(restanti)",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
-      "program": "IMPOSTA moduli = 1",
+      "program": "IMPOSTA ciclo_presente = VERO",
       "expect_success": false
+    },
+    {
+      "name": "self_cycle",
+      "program": "IMPOSTA restanti = []\nSE NON VUOTA(dipendenze) ALLORA {\n  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }\n}\nIMPOSTA cambiato = VERO\nFINCHÉ cambiato E NON VUOTA(restanti) {\n  IMPOSTA prossimi = []\n  PER OGNI modulo IN restanti {\n    IMPOSTA bloccato = FALSO\n    PER OGNI richiesto IN dipendenze[modulo] {\n      PER OGNI candidato IN restanti {\n        SE candidato == richiesto ALLORA { bloccato = VERO }\n      }\n    }\n    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }\n  }\n  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)\n  restanti = prossimi\n}\nIMPOSTA ciclo_presente = NON VUOTA(restanti)",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "dipendenze": [
+            [
+              0
+            ]
+          ]
+        },
+        "goal": {
+          "vars": {
+            "ciclo_presente": true
+          }
+        }
+      }
+    },
+    {
+      "name": "two_module_cycle",
+      "program": "IMPOSTA restanti = []\nSE NON VUOTA(dipendenze) ALLORA {\n  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }\n}\nIMPOSTA cambiato = VERO\nFINCHÉ cambiato E NON VUOTA(restanti) {\n  IMPOSTA prossimi = []\n  PER OGNI modulo IN restanti {\n    IMPOSTA bloccato = FALSO\n    PER OGNI richiesto IN dipendenze[modulo] {\n      PER OGNI candidato IN restanti {\n        SE candidato == richiesto ALLORA { bloccato = VERO }\n      }\n    }\n    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }\n  }\n  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)\n  restanti = prossimi\n}\nIMPOSTA ciclo_presente = NON VUOTA(restanti)",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "dipendenze": [
+            [
+              1
+            ],
+            [
+              0
+            ]
+          ]
+        },
+        "goal": {
+          "vars": {
+            "ciclo_presente": true
+          }
+        }
+      }
+    },
+    {
+      "name": "three_module_cycle",
+      "program": "IMPOSTA restanti = []\nSE NON VUOTA(dipendenze) ALLORA {\n  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }\n}\nIMPOSTA cambiato = VERO\nFINCHÉ cambiato E NON VUOTA(restanti) {\n  IMPOSTA prossimi = []\n  PER OGNI modulo IN restanti {\n    IMPOSTA bloccato = FALSO\n    PER OGNI richiesto IN dipendenze[modulo] {\n      PER OGNI candidato IN restanti {\n        SE candidato == richiesto ALLORA { bloccato = VERO }\n      }\n    }\n    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }\n  }\n  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)\n  restanti = prossimi\n}\nIMPOSTA ciclo_presente = NON VUOTA(restanti)",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "dipendenze": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              0
+            ]
+          ]
+        },
+        "goal": {
+          "vars": {
+            "ciclo_presente": true
+          }
+        }
+      }
+    },
+    {
+      "name": "disconnected_cycle_with_acyclic_branch",
+      "program": "IMPOSTA restanti = []\nSE NON VUOTA(dipendenze) ALLORA {\n  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }\n}\nIMPOSTA cambiato = VERO\nFINCHÉ cambiato E NON VUOTA(restanti) {\n  IMPOSTA prossimi = []\n  PER OGNI modulo IN restanti {\n    IMPOSTA bloccato = FALSO\n    PER OGNI richiesto IN dipendenze[modulo] {\n      PER OGNI candidato IN restanti {\n        SE candidato == richiesto ALLORA { bloccato = VERO }\n      }\n    }\n    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }\n  }\n  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)\n  restanti = prossimi\n}\nIMPOSTA ciclo_presente = NON VUOTA(restanti)",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "dipendenze": [
+            [
+              1
+            ],
+            [],
+            [
+              3
+            ],
+            [
+              4
+            ],
+            [
+              2
+            ]
+          ]
+        },
+        "goal": {
+          "vars": {
+            "ciclo_presente": true
+          }
+        }
+      }
+    },
+    {
+      "name": "three_module_cycle_false_negative",
+      "program": "IMPOSTA ciclo_presente = FALSO",
+      "expect_success": false,
+      "override": {
+        "initial_vars": {
+          "dipendenze": [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              0
+            ]
+          ]
+        },
+        "goal": {
+          "vars": {
+            "ciclo_presente": true
+          }
+        }
+      }
     }
   ],
   "optional_extensions": [
-    "Scrivere breve documentazione per il prossimo sviluppatore."
+    "Prova A→B→C→A. Togli C→A e confronta. Perché il controllo delle dipendenze non è un test di regressione?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -78,7 +207,7 @@
     "s3",
     "systems"
   ],
-  "narration_line": "La biblioteca dei moduli. Un progetto esteso contiene navigazione, inventario e sensori, inizialmente intrecciati.",
+  "narration_line": "La biblioteca dei moduli. La lista dipendenze indica quali moduli usa ciascun modulo. Una catena che ritorna al modulo iniziale è un ciclo.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#22223b",

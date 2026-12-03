@@ -9,8 +9,8 @@
   "narrative": "Ponte accessibile se batteria > 20, altrimenti si torna alla ricarica.",
   "coding_goal": "Combinare confronto e scelta tra due azioni.",
   "math_objective": "Disuguaglianze con numeri interi.",
-  "success_text": "Batteria=21 attraversa; batteria=20 ricarica.",
-  "extension": "Spiegare la differenza tra > e >=.",
+  "success_text": "Con la batteria a 21 Nilo è arrivato sul ponte.",
+  "extension": "Prevedi che cosa accade con batteria a 20. Confronta i risultati di > e >= alla soglia.",
   "design_reference": "«SE batteria > 20 ALLORA ATTRAVERSA ALTRIMENTI RICARICA».",
   "grid": {
     "min_x": -6,
@@ -78,10 +78,32 @@
       "name": "incomplete_fails",
       "program": "DESTRA",
       "expect_success": false
+    },
+    {
+      "name": "threshold_recharges_without_crossing",
+      "program": "SE batteria > 20 ALLORA { AVANTI 1 } ALTRIMENTI { RICARICA }",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "batteria": 20
+        },
+        "sensors": {
+          "batteria": 20
+        },
+        "goal": {
+          "reach": [
+            0,
+            0
+          ],
+          "event_counts": {
+            "ricarica": 1
+          }
+        }
+      }
     }
   ],
   "optional_extensions": [
-    "Spiegare la differenza tra > e >=."
+    "Prevedi che cosa accade con batteria a 20. Confronta i risultati di > e >= alla soglia."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

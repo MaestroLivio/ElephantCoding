@@ -95,5 +95,48 @@
     "ground": "#6bbf59",
     "accent": "#f4a261",
     "prop": "tree"
-  }
+  },
+  "variants": [
+    {
+      "id": "pratica",
+      "title": "Tre passi nel giardino",
+      "narrative": "La meta è vicina. Completa la sequenza perché Nilo percorra tre celle.",
+      "coding_goal": "La meta è vicina. Completa la sequenza perché Nilo percorra tre celle.",
+      "narration_line": "La meta è vicina. Completa la sequenza perché Nilo percorra tre celle.",
+      "success_text": "Hai raggiunto la nuova meta. Confronta il percorso con quello di partenza.",
+      "extension": "",
+      "goal": {
+        "reach": [
+          3,
+          0
+        ]
+      },
+      "entities": [
+        {
+          "id": "pratica-meta",
+          "kind": "target",
+          "cell": [
+            3,
+            0
+          ],
+          "label": "Nuova meta",
+          "glyph": "M"
+        }
+      ],
+      "starter_program": "AVANTI\nAVANTI",
+      "reference_program": "AVANTI 3",
+      "tests": [
+        {
+          "name": "partial_program_fails",
+          "program": "AVANTI\nAVANTI",
+          "expect_success": false
+        },
+        {
+          "name": "another_solution_succeeds",
+          "program": "AVANTI 2\nAVANTI",
+          "expect_success": true
+        }
+      ]
+    }
+  ]
 }

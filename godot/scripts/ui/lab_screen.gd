@@ -15,6 +15,8 @@ var _camera_mode := 0
 var _preset := "prato"
 var _touch_area: Control
 var _run_btn: Button
+var _submitted_source := ""
+var _pending_profile: Dictionary = {}
 
 
 func build() -> void:
@@ -23,6 +25,12 @@ func build() -> void:
 	_build_ui()
 	editor.set_mission(mission)
 	Narration.speak("officina", "Benvenuto nell'officina dei robot. Scrivi un programma libero: Nilo lo eseguirà sulla griglia.", 7.0)
+
+
+func leave() -> void:
+	playback.discard()
+	_pending_profile = {}
+	Narration.stop()
 
 
 func _build_mission() -> void:
@@ -71,7 +79,7 @@ func _build_stage() -> void:
 	rig.fov = 32.0
 	rig.safe_rect = Rect2(0.379, 0.111, 0.392, 0.778)
 	rig.setup_for_bounds(out.get("bounds", Rect2(-5, -4, 10, 8)), builder.nilo)
-	rig.mode = _camera_mode
+	rig.set_mode(_camera_mode)
 	rig.current = true
 
 
@@ -160,7 +168,7 @@ func _build_ui() -> void:
 	_run_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_run_btn.pressed.connect(_on_run)
 	actions.add_child(_run_btn)
-	var reset := Palette.ghost_button("PULISCI", 15)
+	var reset := Palette.ghost_button("AZZERA CAMPO", 15)
 	reset.custom_minimum_size = Vector2(120, 62)
 	reset.pressed.connect(_on_reset)
 	actions.add_child(reset)
@@ -214,6 +222,7 @@ func _build_ui() -> void:
 	rb.add_child(Palette.label("Disegna un quadrato con TRACCIA, riempi una riga di oggetti con RIPETI, oppure costruisci una procedura che accende tutte le porte.", 13, Palette.CREAM, true))
 
 	playback = Playback.new()
+	playback.immediate_motion = bool(GameState.get_setting("reduce_motion", false))
 	playback.speed = 3.0
 	playback.finished.connect(_on_finished)
 	playback.state_changed.connect(_on_playback_state)
@@ -221,59 +230,82 @@ func _build_ui() -> void:
 
 
 func _set_preset(name: String) -> void:
+	var source := editor.get_source()
 	_preset = name
+	playback.discard()
+	_pending_profile = {}
 	_build_mission()
 	result = {}
 	_build_stage()
 	editor.set_mission(mission)
+	editor.set_source(source)
 	_status.text = "Preset «%s» caricato." % name
 	_status.add_theme_color_override("font_color", Palette.MUTED)
 
 
 func _on_run() -> void:
-	if playback != null and playback.playing:
+	if playback.playing:
 		playback.pause()
+		return
+	if not playback.is_finished():
+		playback.play()
 		return
 	var source := editor.get_source()
 	if source.strip_edges().is_empty():
 		toast("Scrivi almeno un comando.", 2.6, Palette.YELLOW)
 		return
+	if not playback.events.is_empty() and source == _submitted_source:
+		_show_run()
+		return
 	editor.clear_error()
-	result = {}
-	_build_stage()
-	playback.reset()
+	playback.discard()
+	_pending_profile = {}
 	sim = CodingSimulator.new()
 	sim.setup(mission)
 	result = sim.run(source)
 	if not result.parse_error.is_empty():
+		_build_stage()
 		var line := int(result.parse_error.get("line", 0))
 		editor.show_error_line(line, str(result.parse_error.get("message", "")))
 		_status.text = "Errore di sintassi alla riga %d." % line
 		_status.add_theme_color_override("font_color", Palette.CORAL)
 		return
+	_submitted_source = source
+	_pending_profile = GameState.current_profile()
+	_show_run()
+
+
+func _show_run() -> void:
+	_build_stage()
 	playback.load_events(result.get("events", []), builder)
-	playback.play()
 	_status.text = "Esecuzione in corso…"
 	_status.add_theme_color_override("font_color", Palette.CREAM)
+	if playback.is_finished():
+		_on_finished()
+	else:
+		playback.play()
 
 
 func _on_reset() -> void:
 	result = {}
-	if playback != null:
-		playback.reset()
+	_pending_profile = {}
+	playback.discard()
 	_build_stage()
 	editor.clear_error()
-	_status.text = "Area pulita. Scrivi un nuovo programma."
+	_status.text = "Campo ripristinato. Il programma è rimasto nell'editor."
 	_status.add_theme_color_override("font_color", Palette.MUTED)
 
 
 func _on_finished() -> void:
 	if result.is_empty():
 		return
+	var can_store := not _pending_profile.is_empty() and is_same(_pending_profile, GameState.current_profile())
+	_pending_profile = {}
 	if bool(result.get("success", false)) or str(result.get("error", "")) == "":
 		_status.text = "Esecuzione conclusa senza errori. Prova a cambiare preset!"
 		_status.add_theme_color_override("font_color", Palette.GREEN)
-		GameState.add_creation({"type": "lab", "preset": _preset, "source": editor.get_source(), "at": Time.get_datetime_string_from_system(true)})
+		if can_store and not GameState.add_creation({"type": "lab", "preset": _preset, "source": _submitted_source, "at": Time.get_datetime_string_from_system(true)}):
+			toast("Il programma non è stato salvato. " + GameState.storage_error, 5.0, Palette.CORAL)
 	else:
 		_status.text = str(result.get("failure_reason", "Errore di esecuzione."))
 		_status.add_theme_color_override("font_color", Palette.CORAL)
@@ -287,7 +319,7 @@ func _on_playback_state(playing: bool, index: int, total: int) -> void:
 	elif total > 0 and index >= total:
 		_run_btn.text = "RIPETI"
 	else:
-		_run_btn.text = "ESEGUI"
+		_run_btn.text = "CONTINUA" if total > 0 else "ESEGUI"
 
 
 func _on_stage_touch(event: InputEvent) -> void:

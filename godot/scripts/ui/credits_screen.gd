@@ -3,7 +3,7 @@ extends AppScreen
 ## Credits, license and attribution. Deliberately explicit about what is
 ## original, what comes from Godot and what is not bundled.
 
-const CREDITS_TEXT := """ELEPHANTCODING · v0.1.1
+const CREDITS_TEXT := """ELEPHANTCODING · v%s
 Un gioco educativo originale per imparare a programmare con Nilo.
 
 CONTENUTI ORIGINALI
@@ -88,9 +88,19 @@ func build() -> void:
 	var box := Palette.vbox(12)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
-	var text := Palette.label(CREDITS_TEXT, 14, Palette.CREAM, true)
-	text.custom_minimum_size = Vector2(0, 900)
+	var version := str(ProjectSettings.get_setting("application/config/version"))
+	var text := Palette.label(CREDITS_TEXT % version, 14, Palette.CREAM, true)
 	box.add_child(text)
+	for entry in [
+		["Licenza ElephantCoding", "LICENSE"],
+		["Licenza Godot", "Godot-LICENSE.txt"],
+		["Licenze dei componenti e dei font di Godot", "Godot-COPYRIGHT.txt"],
+	]:
+		var path: String = "res://licenses/" + entry[1]
+		if FileAccess.file_exists(path):
+			var button := Palette.ghost_button(entry[0], 16)
+			button.pressed.connect(_show_notice.bind(entry[0], path))
+			box.add_child(button)
 
 	var footer := Palette.hbox(10)
 	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -101,3 +111,20 @@ func build() -> void:
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(footer)
 	footer.add_child(Palette.label("Il progetto è pensato per scuole e ambienti immersivi. Nessun account, nessuna pubblicità, nessun tracciamento.", 12, Palette.MUTED))
+
+
+func _show_notice(heading: String, path: String) -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = heading
+	dialog.ok_button_text = "Chiudi"
+	dialog.exclusive = true
+	var notice := TextEdit.new()
+	notice.editable = false
+	notice.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	notice.text = FileAccess.get_file_as_string(path)
+	dialog.add_child(notice)
+	add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered_ratio(0.75)
+	notice.grab_focus()

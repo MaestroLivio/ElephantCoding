@@ -6,11 +6,11 @@
   "age_hint": "10-11 anni",
   "title": "Il parco autosufficiente",
   "editor": "pseudocode",
-  "narrative": "Scenario finale con deposito, cancello, sensore, raccolta e punti in quattro quadranti.",
-  "coding_goal": "Integrare coordinate, variabili, SE, ciclo, procedura e validazione.",
+  "narrative": "Raggiungi tre punti, raccogli le provviste e tieni il conto delle consegne.",
+  "coding_goal": "Riusa una procedura di raccolta alle tre tappe, incrementando il contatore.",
   "math_objective": "Piano cartesiano, conteggio, confronti e astrazione.",
-  "success_text": "Tre consegne complete, nessuna collisione, energia mai negativa.",
-  "extension": "Realizzare una seconda soluzione e documentarne i vantaggi.",
+  "success_text": "Nilo ha raccolto le tre provviste e il contatore consegne vale 3.",
+  "extension": "Nel laboratorio, prova a dare alla procedura la coordinata come parametro. Quali istruzioni restano uguali?",
   "design_reference": "Definire «PROCEDURA consegna», usare «SE energia >= 3», raggiungere i waypoint e aggiornare un contatore.",
   "grid": {
     "min_x": -6,
@@ -108,7 +108,7 @@
     }
   ],
   "optional_extensions": [
-    "Realizzare una seconda soluzione e documentarne i vantaggi."
+    "Nel laboratorio, prova a dare alla procedura la coordinata come parametro. Quali istruzioni restano uguali?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -119,7 +119,7 @@
     "p5",
     "pseudocode"
   ],
-  "narration_line": "Il parco autosufficiente. Scenario finale con deposito, cancello, sensore, raccolta e punti in quattro quadranti.",
+  "narration_line": "Il parco autosufficiente. Raggiungi tre punti, raccogli le provviste e tieni il conto delle consegne.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#cdb4db",

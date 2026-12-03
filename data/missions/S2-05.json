@@ -4,14 +4,14 @@
   "world": "arcipelago",
   "school_level": "S2",
   "age_hint": "12-13 anni",
-  "title": "Il labirinto a celle",
+  "title": "Il labirinto a celle: righe e colonne",
   "editor": "data",
-  "narrative": "Griglia 6×6 con muri dichiarati in una matrice booleana; trovare meta mediante tentativi informati.",
-  "coding_goal": "Usare matrice, controllo dei vicini e memoria delle celle visitate.",
-  "math_objective": "Grafi su griglia, coordinate, adiacenza ortogonale.",
-  "success_text": "Raggiungimento meta senza visitare celle bloccate; visite registrate.",
-  "extension": "Confrontare percorso trovato e lunghezza minima verificata dal motore.",
-  "design_reference": "Algoritmo di ricerca semplificato con coda di frontiera fornita dall'interfaccia.",
+  "narrative": "La matrice muri descrive la griglia. VERO indica un muro; FALSO una cella libera. Leggila dalla sonda marcata.",
+  "coding_goal": "Per la sonda, indica se sopra e sotto sono libere e conta i vicini liberi nei quattro sensi.",
+  "math_objective": "Matrice booleana, distinzione fra riga e colonna e adiacenza ortogonale.",
+  "success_text": "Il conteggio dei vicini liberi e le risposte per sopra e sotto sono corretti.",
+  "extension": "Prova la stessa regola su una sonda al bordo. Perché è importante controllare i limiti prima di leggere la matrice?",
+  "design_reference": "Leggi muri[y][x]: la riga y parte dal basso, la colonna x da sinistra. Una cella fuori griglia non è libera.",
   "grid": {
     "min_x": 0,
     "min_y": 0,
@@ -45,82 +45,219 @@
   ],
   "entities": [
     {
-      "id": "s205-target",
+      "id": "s205-probe",
       "kind": "target",
       "cell": [
-        5,
-        4
+        2,
+        1
       ],
-      "label": "Meta",
-      "glyph": "M"
+      "label": "Cella da osservare",
+      "glyph": "?"
     }
   ],
-  "initial_vars": {},
-  "sensors": {},
-  "timers": [],
-  "allowed_ops": [],
-  "reference_program": "VAI A (1,0)\nVAI A (1,1)\nVAI A (3,1)\nVAI A (3,2)\nVAI A (5,2)\nVAI A (5,4)",
-  "starter_program": "",
-  "goal": {
-    "reach": [
-      5,
-      4
+  "initial_vars": {
+    "muri": [
+      [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        true,
+        false,
+        true,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
     ],
-    "visit_order": [
+    "sonda": [
+      2,
+      1
+    ],
+    "direzioni": [
       [
         1,
         0
       ],
       [
-        1,
+        -1,
+        0
+      ],
+      [
+        0,
         1
       ],
       [
-        3,
-        1
-      ],
-      [
-        3,
-        2
-      ],
-      [
-        5,
-        2
-      ],
-      [
-        5,
-        4
+        0,
+        -1
       ]
     ]
+  },
+  "sensors": {},
+  "timers": [],
+  "allowed_ops": [],
+  "reference_program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA sopra_libera = libera(sonda.x, sonda.y + 1)\nIMPOSTA sotto_libera = libera(sonda.x, sonda.y - 1)\nIMPOSTA numero_vicini = 0\nPER OGNI delta IN direzioni {\n  SE libera(sonda.x + delta.x, sonda.y + delta.y) ALLORA { numero_vicini = numero_vicini + 1 }\n}",
+  "starter_program": "",
+  "goal": {
+    "vars": {
+      "sopra_libera": true,
+      "sotto_libera": false,
+      "numero_vicini": 3
+    }
   },
   "hints": [
     {
       "level": 1,
-      "text": "Osserva la meta e la direzione in cui guarda Nilo: AVANTI è sempre rispetto al suo muso."
+      "text": "Leggi l'obiettivo matematico e individua quali dati hai già nella scena."
     },
     {
       "level": 2,
-      "text": "Ripeti il percorso con il passo-passo e cerca la prima istruzione in cui la traccia si allontana dalla meta."
+      "text": "Controlla una variabile alla volta: esegui, osserva il pannello e correggi la prima differenza."
     },
     {
       "level": 3,
-      "text": "Scomponi il percorso: prima raggiungi la prima svolta, poi conta le caselle e completa la sequenza."
+      "text": "Scrivi prima il caso più semplice, verificalo, poi aggiungi condizioni e cicli."
     }
   ],
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "VAI A (1,0)\nVAI A (1,1)\nVAI A (3,1)\nVAI A (3,2)\nVAI A (5,2)\nVAI A (5,4)",
+      "program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA sopra_libera = libera(sonda.x, sonda.y + 1)\nIMPOSTA sotto_libera = libera(sonda.x, sonda.y - 1)\nIMPOSTA numero_vicini = 0\nPER OGNI delta IN direzioni {\n  SE libera(sonda.x + delta.x, sonda.y + delta.y) ALLORA { numero_vicini = numero_vicini + 1 }\n}",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
-      "program": "VAI A (5,0)",
+      "program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[x][y]\n}\nIMPOSTA sopra_libera = libera(sonda.x, sonda.y + 1)\nIMPOSTA sotto_libera = libera(sonda.x, sonda.y - 1)\nIMPOSTA numero_vicini = 0\nPER OGNI delta IN direzioni {\n  SE libera(sonda.x + delta.x, sonda.y + delta.y) ALLORA { numero_vicini = numero_vicini + 1 }\n}",
       "expect_success": false
+    },
+    {
+      "name": "matrix_edge_probe",
+      "program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA sopra_libera = libera(sonda.x, sonda.y + 1)\nIMPOSTA sotto_libera = libera(sonda.x, sonda.y - 1)\nIMPOSTA numero_vicini = 0\nPER OGNI delta IN direzioni {\n  SE libera(sonda.x + delta.x, sonda.y + delta.y) ALLORA { numero_vicini = numero_vicini + 1 }\n}",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "muri": [
+            [
+              false,
+              false,
+              true,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "sonda": [
+            0,
+            0
+          ],
+          "direzioni": [
+            [
+              1,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        },
+        "goal": {
+          "vars": {
+            "sopra_libera": true,
+            "sotto_libera": false,
+            "numero_vicini": 2
+          }
+        },
+        "entities": []
+      }
     }
   ],
   "optional_extensions": [
-    "Confrontare percorso trovato e lunghezza minima verificata dal motore."
+    "Prova la stessa regola su una sonda al bordo. Perché è importante controllare i limiti prima di leggere la matrice?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -131,7 +268,7 @@
     "s2",
     "data"
   ],
-  "narration_line": "Il labirinto a celle. Griglia 6×6 con muri dichiarati in una matrice booleana; trovare meta mediante tentativi informati.",
+  "narration_line": "Il labirinto a celle: righe e colonne. La matrice muri descrive la griglia. VERO indica un muro; FALSO una cella libera. Leggila dalla sonda marcata.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#a8dadc",

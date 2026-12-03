@@ -2,8 +2,10 @@
 
 Il blocco di compilazione del simulatore è risolto. Le prove isolate su macOS
 con Godot 4.7.2 danno `410 PASS / 0 FAIL`, smoke UI, tastiera e profili con
-zero errori. Il gate di pubblicazione non è superato: restano verifiche
-ed interventi incompleti.
+zero errori. La release `0.2.0` è stata pubblicata il 3 dicembre 2026 su
+richiesta dell'autore **senza firma commerciale e senza revisione docente**;
+restano le verifiche di campo e i due interventi bloccati (`PERF-002` e
+`AI-001`).
 
 Selezione autorizzata: 43. Registrare risultati e commit; i criteri completi restano in [BACKLOG.json](BACKLOG.json).
 

@@ -1,12 +1,13 @@
-# ElephantCoding — esito del candidato del 3 dicembre 2026
+# ElephantCoding — release 0.2.0 del 3 dicembre 2026
 
-**Il candidato compila e le prove locali sono verdi. Il gate di pubblicazione
-non è superato.** Nessun push, tag o release è stato creato. Il candidato usa
-ancora la versione `0.1.1` e non corrisponde al tag pubblico omonimo.
+**Release pubblicata su richiesta esplicita dell'autore senza firma commerciale
+e senza revisione docente.** Il gate ordinario non è stato applicato: i collaudi
+elencati sotto restano non eseguiti e sono accettati come rischio. Il tag
+`v0.1.1` e la sua release non sono stati modificati.
 
-- Branch: `improvements/elephantcoding`.
-- Sorgente dei pacchetti: `878bc9ff279279cddf8e9c1321108ef7ab31a4ae`.
-- Artefatti locali: `dist/ElephantCoding-0.1.1-878bc9ff2792-macOS+Windows+Linux+Web+Android/`.
+- Branch: `improvements/elephantcoding`; tag di release `v0.2.0`.
+- Artefatti: cartella `dist/ElephantCoding-0.2.0-*` con otto pacchetti,
+  `SHA256SUMS.txt` e `build-provenance.json`, allegati alla release.
 - [Stato dei 43 interventi](docs/improvement-plan/IMPLEMENTATION_CHECKLIST.md)
   · [Scorecard prima](docs/improvement-plan/SCORECARD_BEFORE.json)
   · [Scorecard dopo](docs/improvement-plan/SCORECARD_AFTER.json).
@@ -41,21 +42,28 @@ ancora la versione `0.1.1` e non corrisponde al tag pubblico omonimo.
 | Windows / Linux | Payload NSIS estratto con 7-Zip e confrontato con ZIP portabile e licenza NSIS; tar e DEB ispezionati. Installazione, avvio nativo e aggiornamento ancora da provare. |
 | Integrità | Otto pacchetti e `build-provenance.json`: nove checksum SHA-256 validi. |
 
-## Condizioni ancora aperte
+## Pubblicazione
 
-1. Firma Developer ID e notarizzazione macOS, firma Authenticode Windows e
-   chiave di distribuzione Android. Le firme locali usate qui sono diagnostiche.
-2. Installazione, aggiornamento, avvio interattivo e disinstallazione sui
-   sistemi target. La CI di questo candidato non è stata eseguita sul remoto.
-3. Collaudi con dispositivi scolastici 4/6 GB, LIM, Android reale, lettori
-   di schermo e ingrandimento al 200%; profilo p95 prima/dopo su replay lunghi.
-4. Revisione in aula dei contenuti e della pertinenza dei suggerimenti.
-   Per `AI-001` mancano un modello offline con diritti di redistribuzione
-   verificati e la revisione docente.
-5. **Versione e pubblicazione:** il candidato locale conserva `0.1.1` ma ha
-   contenuto diverso dalla release `v0.1.1`; non va pubblicato con lo stesso
-   numero. Al superamento del gate: incrementare a `0.2.0`, aggiornare
-   `project.godot`, i quattro preset, i documenti e ricostruire; poi push del
-   branch, CI, tag e release con checksum. Restano inoltre residui applicativi
-   tracciati nella checklist, fra cui la separazione del modello dell'editor e
-   l'esposizione delle singole mutazioni di lista nel debugger.
+- Versione `0.2.0`; `versionCode 3` per Android; tag `v0.2.0` sul commit di
+  release, senza toccare `v0.1.0` e `v0.1.1`.
+- Release GitHub con gli otto artefatti, `SHA256SUMS.txt` e
+  `build-provenance.json`; checksum SHA-256 verificati prima dell'allegato.
+- Aggiornamento dai profili esistenti previsto; backup comunque consigliato
+  perché la build non è firmata e non è stata provata in aula.
+
+## Condizioni accettate o ancora aperte
+
+1. **Firma — accettata come rischio.** macOS non è notarizzato, Windows non ha
+   Authenticode e l'APK usa la chiave di debug. Gatekeeper e SmartScreen
+   possono bloccare l'avvio; le firme locali sono diagnostiche.
+2. **Revisione docente — accettata come rischio.** Contenuti, consegne e
+   suggerimenti non sono stati validati in aula.
+3. **Collaudi non eseguiti:** installazione, aggiornamento e disinstallazione
+   nativa su Windows e Linux; tablet Android fisico, LIM, dispositivi 4/6 GB,
+   lettori di schermo e ingrandimento al 200%; profilo p95 su replay lunghi.
+4. **`AI-001` escluso.** Resta un esperimento editoriale e richiede un modello
+   offline con diritti di ridistribuzione verificati; la sola rinuncia alla
+   revisione docente non risolve la licenza.
+5. **Residui applicativi** tracciati nella checklist, fra cui la separazione
+   del modello dell'editor e l'esposizione delle singole mutazioni di lista nel
+   debugger.

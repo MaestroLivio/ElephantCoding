@@ -86,9 +86,9 @@ il web, più `build-provenance.json` e `SHA256SUMS.txt`. Istruzioni, requisiti e
 [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
 Le build verificate di questa versione sono pubblicate nella
-[release v0.1.1](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.1.1).
+[release v0.2.0](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.2.0).
 
-Gli artefatti pubblicati in `v0.1.1` non hanno una firma commerciale. Se il
+Gli artefatti pubblicati in `v0.2.0` non hanno una firma commerciale. Se il
 dispositivo ne blocca l’avvio, usa una build con firma accettata dal sistema.
 Dettagli in [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
@@ -246,26 +246,37 @@ Sul branch di sviluppo, le prove isolate con Godot 4.7.2 verificano le 90
 missioni, la tastiera, il campo testuale, il salvataggio e l'importazione di
 profili sintetici. Vedi la [checklist di implementazione](docs/improvement-plan/IMPLEMENTATION_CHECKLIST.md).
 
-Per la versione pubblicata `v0.1.1`, erano stati verificati:
+Per la versione pubblicata `v0.2.0`, sono stati verificati:
 
-- 90 missioni e 9 mondi validati strutturalmente.
-- `PASS: 272 FAIL: 0` nel test runner headless.
-- Smoke test UI con 0 errori (tutte le schermate, P1-01, S1-01 e P4-01
-  eseguiti attraverso l'interfaccia).
-- Importazione headless senza errori di script.
-- Screenshot di tutte le schermate riviste manualmente.
+- 90 missioni e 9 mondi validati strutturalmente; dati runtime sincronizzati e
+  manifest voce valido.
+- `PASS: 410 FAIL: 0` nel test runner headless.
+- Smoke test UI, tastiera e profili con 0 errori, su salvataggi sintetici
+  separati.
 - Esportazioni Linux, macOS (universal), Windows, Android arm64 e Web
-  completate. I PCK di macOS, Windows, Linux e Web caricano 90 missioni e 9
-  mondi; l'app macOS è firmata ad-hoc e avviata da ZIP e DMG; la build Web si
-  avvia in Chromium; l'APK Android è firmato e verificato con `apksigner`.
-  Dettagli in [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
-- CI GitHub Actions verde al primo push: controlli contenuti e test Godot.
+  completate. Otto artefatti, `SHA256SUMS.txt` e `build-provenance.json` con
+  checksum SHA-256 validi.
+- App macOS firmata ad-hoc, avviata da ZIP con la verifica interna; DMG
+  verificato e montato in sola lettura.
+- Build Web avviata in Chromium e ricaricata con il server locale
+  irraggiungibile, grazie alla cache del service worker.
+- APK Android installato in emulatore API 35: menu completo in orizzontale e
+  processo attivo dopo 120 s. Nessuna prova su tablet fisico.
+- Installer NSIS estratto e confrontato con lo ZIP portatile e le licenze;
+  struttura del `.deb` controllata. Dettagli in
+  [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
 Non ancora verificato:
 
+- Firma commerciale e notarizzazione macOS, firma Authenticode Windows e chiave
+  di release Android: gli artefatti sono diagnostici e possono essere bloccati
+  da Gatekeeper o SmartScreen.
 - Installer Windows e pacchetti Linux eseguiti sui rispettivi sistemi
   operativi (struttura verificata, non installazione reale).
-- APK Android installato su un dispositivo fisico o su una lavagna interattiva.
+- APK Android su un dispositivo fisico o su una lavagna interattiva; lettori di
+  schermo, ingrandimento al 200% e dispositivi scolastici da 4/6 GB.
+- Revisione dei contenuti in aula e pertinenza dei suggerimenti; `AI-001` non è
+  incluso perché manca un modello con diritti di ridistribuzione verificati.
 - iOS non è incluso: richiede certificato e provisioning profile Apple.
 - Voice pack registrato: il manifest e la pipeline sono pronti, ma nessun clip
   di terze parti è incluso o verificato.

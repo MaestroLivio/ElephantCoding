@@ -2,13 +2,13 @@
   "schema": 1,
   "product": "ElephantCoding",
   "date": "2026-12-03",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "commit": "878bc9ff279279cddf8e9c1321108ef7ab31a4ae",
-  "scope": "Candidato diagnostico sul branch improvements/elephantcoding, senza nuova release.",
+  "scope": "Release v0.2.0 pubblicata senza firma commerciale e senza revisione docente; il commit indica il codice misurato prima dell'incremento di versione.",
   "method": {
     "scale": "Stessa rubrica ancorata 0–100 di SCORECARD_BEFORE.json. Nessuna media globale.",
     "comparison": "Valori aggiornati solo dove cambia un riscontro. Il punteggio storico era in parte fondato sul working tree originale, distinto dal branch candidato. Nessuna equivalenza implicita tra risultati locali e collaudo scolastico.",
-    "limitations": "Nessun test con alunni, VoiceOver, LIM o hardware scolastico 4/6 GB. Le firme e la matrice di installazione non soddisfano il gate."
+    "limitations": "Nessun test con alunni, VoiceOver, LIM o hardware scolastico 4/6 GB. Le firme e la matrice di installazione non soddisfano il gate ordinario, non applicato su richiesta dell'autore."
   },
   "dimensions": [
     {"id":"pedagogia","dimension":"Qualità pedagogica","before":69,"score":74,"confidence":"media","evidence":"Esercizi corretti, due varianti e domande facoltative. Trasferimento reale non osservato."},

@@ -7,7 +7,7 @@
 > dispositivo di scuola. Vedi [Stato del progetto](../README.md#stato-del-progetto).
 
 Le build di questa versione sono allegate alla
-[release v0.1.1](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.1.1).
+[release v0.2.0](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.2.0).
 
 Le build distributive si generano da macOS con:
 
@@ -93,14 +93,14 @@ blocco di Gatekeeper resta.
 
 | Piattaforma | File | Note |
 | --- | --- | --- |
-| macOS | `ElephantCoding-0.1.1-macOS-universal.dmg` | Installer con app e collegamento ad Applicazioni |
-| macOS | `ElephantCoding-0.1.1-macOS-universal.zip` | App portabile |
-| Windows | `ElephantCoding-0.1.1-Windows-x86_64-Setup.exe` | Installer NSIS per utente, senza admin |
-| Windows | `ElephantCoding-0.1.1-Windows-x86_64-portable.zip` | Eseguibile portabile |
-| Linux | `ElephantCoding-0.1.1-Linux-x86_64.deb` | Pacchetto Debian/Ubuntu |
-| Linux | `ElephantCoding-0.1.1-Linux-x86_64.tar.gz` | Archivio portabile con `install.sh` |
-| Android | `ElephantCoding-0.1.1-Android-arm64-debug.apk` | Sideload, firmato con chiave di debug |
-| Web | `ElephantCoding-0.1.1-Web.zip` | Sito statico, nessun server applicativo |
+| macOS | `ElephantCoding-0.2.0-macOS-universal.dmg` | Installer con app e collegamento ad Applicazioni |
+| macOS | `ElephantCoding-0.2.0-macOS-universal.zip` | App portabile |
+| Windows | `ElephantCoding-0.2.0-Windows-x86_64-Setup.exe` | Installer NSIS per utente, senza admin |
+| Windows | `ElephantCoding-0.2.0-Windows-x86_64-portable.zip` | Eseguibile portabile |
+| Linux | `ElephantCoding-0.2.0-Linux-x86_64.deb` | Pacchetto Debian/Ubuntu |
+| Linux | `ElephantCoding-0.2.0-Linux-x86_64.tar.gz` | Archivio portabile con `install.sh` |
+| Android | `ElephantCoding-0.2.0-Android-arm64-debug.apk` | Sideload, firmato con chiave di debug |
+| Web | `ElephantCoding-0.2.0-Web.zip` | Sito statico, nessun server applicativo |
 | Tutti | `SHA256SUMS.txt` | Checksum SHA-256 |
 
 ## Installazione
@@ -114,7 +114,7 @@ su macOS usare una build firmata e notarizzata (vedi *Firma e notarizzazione*).
 
 ### Windows
 
-Eseguire `ElephantCoding-0.1.1-Windows-x86_64-Setup.exe`. L'installer non
+Eseguire `ElephantCoding-0.2.0-Windows-x86_64-Setup.exe`. L'installer non
 richiede privilegi di amministratore, installa in
 `%LOCALAPPDATA%\Programs\ElephantCoding`, crea i collegamenti nel menu Start e
 sul desktop e registra la voce di disinstallazione. In alternativa scompattare
@@ -126,9 +126,9 @@ l’installer usare `EC_WINDOWS_PFX`.
 ### Linux
 
 ```bash
-sudo dpkg -i ElephantCoding-0.1.1-Linux-x86_64.deb
+sudo dpkg -i ElephantCoding-0.2.0-Linux-x86_64.deb
 # oppure, senza root:
-tar -xzf ElephantCoding-0.1.1-Linux-x86_64.tar.gz
+tar -xzf ElephantCoding-0.2.0-Linux-x86_64.tar.gz
 cd ElephantCoding && ./install.sh
 ```
 
@@ -142,7 +142,7 @@ L'APK è una build **debug** firmata con la chiave di debug di Godot, pensata
 per il sideload su tablet e telefoni (Android 6+), non per Google Play:
 
 ```bash
-adb install ElephantCoding-0.1.1-Android-arm64-debug.apk
+adb install ElephantCoding-0.2.0-Android-arm64-debug.apk
 ```
 
 Per pubblicare sullo store servono una chiave di release e un AAB firmato
@@ -173,27 +173,30 @@ potresti perdere i profili locali.
 
 ## Verifiche eseguite
 
-Su questa macchina (macOS, Godot 4.7.2), per la versione **0.1.1**:
+Su questa macchina (macOS, Godot 4.7.2), per la versione **0.2.0**:
 
 - verifiche di contenuto e test verdi prima della build: 90 missioni e 9 mondi,
-  dati sincronizzati, `PASS: 272 FAIL: 0`, `UI SMOKE: 0 failures`;
+  dati sincronizzati, voce valida, `PASS: 410 FAIL: 0`, smoke UI, tastiera e
+  profili con 0 errori;
 - tutte le esportazioni completate senza errori e gli 8 artefatti più
-  `SHA256SUMS.txt` rigenerati in `dist/` con la versione 0.1.1;
-- coerenza di versione su tutti gli artefatti: `Info.plist` macOS 0.1.1,
-  `versionCode 2` / `versionName 0.1.1` dell'APK, `Version: 0.1.1` nel
-  control del `.deb`, stringa `0.1.1` nei PCK Linux e Web;
+  `SHA256SUMS.txt` e `build-provenance.json` rigenerati in `dist/` con la
+  versione 0.2.0; nove checksum SHA-256 validi;
+- coerenza di versione su tutti gli artefatti: `Info.plist` macOS 0.2.0,
+  `versionCode 3` / `versionName 0.2.0` dell'APK, `Version: 0.2.0` nel
+  control del `.deb`, stringa `0.2.0` nei PCK Linux e Web;
 - app macOS firmata ad-hoc, verificata con `codesign --verify --deep --strict`
-  e avviata con `--headless --quit`; DMG montato in sola lettura e controllato
-  (app + collegamento ad Applicazioni);
+  e avviata da ZIP con la verifica interna; DMG verificato e montato in sola
+  lettura (app, collegamento ad Applicazioni e avvisi);
 - ZIP web servito in locale e aperto in Chromium: menu caricato, versione
-  0.1.1 e profilo “0 / 90 missioni” (solo avvisi attesi su MSAA 2D e voce);
-- PCK Linux caricato con `--main-pack` da una cartella esterna al repository;
-- installer Windows generato da NSIS e riconosciuto come self-extracting
-  archive; non eseguito su Windows;
+  0.2.0, prima visita completata e ricarica riuscita con il server
+  irraggiungibile grazie alla cache del service worker;
+- installer Windows estratto con 7-Zip e confrontato con lo ZIP portatile e la
+  licenza NSIS; non eseguito su Windows;
 - pacchetto `.deb` controllato nella struttura (control, data, dipendenze);
   non installato su una macchina Linux;
 - APK Android firmato e verificato con `apksigner`, package
-  `org.elephantcoding.nilo`, `minSdk 24`; non installato su un dispositivo.
+  `org.elephantcoding.nilo`, `minSdk 24`; installato in emulatore API 35, menu
+  completo in orizzontale e processo attivo a 120 s; nessun tablet fisico.
 
 ### Ricostruzione del 28 ottobre 2026
 
@@ -217,7 +220,7 @@ camera, orientamento, tavolozza e colori della savana:
 
 ## Limiti noti
 
-- Gli artefatti pubblicati in `v0.1.1` non sono notarizzati né firmati con un
+- Gli artefatti pubblicati in `v0.2.0` non sono notarizzati né firmati con un
   certificato commerciale. La pipeline di firma e notarizzazione usa le
   variabili `EC_*` indicate sopra.
 - L'installer Windows e i pacchetti Linux non sono stati provati sui rispettivi

@@ -11,6 +11,8 @@ var _joystick: TouchJoystick
 var _touch_area: Control
 var _press_position := Vector2.ZERO
 var _camera_label: Label
+var _mission_scroll: ScrollContainer
+var _mission_cards: Dictionary = {}
 
 
 func build() -> void:
@@ -21,8 +23,6 @@ func build() -> void:
 		if not all.is_empty():
 			world = all[0]
 	missions = MissionRepository.world_missions(str(world.get("id", "")))
-	if missions.is_empty():
-		missions = MissionRepository.missions().slice(0, 10)
 	_build_stage()
 	_build_ui()
 	if not mission_ids().is_empty():
@@ -34,6 +34,21 @@ func mission_ids() -> Array:
 	for m in missions:
 		out.append(str(m.get("id", "")))
 	return out
+
+
+func navigation_state() -> Dictionary:
+	var focused := get_viewport().gui_get_focus_owner()
+	return {"scroll": _mission_scroll.scroll_horizontal, "mission": _mission_cards.find_key(focused)}
+
+
+func restore_navigation_state(state: Dictionary) -> void:
+	if state.is_empty():
+		return
+	await get_tree().process_frame
+	var card := _mission_cards.get(state.get("mission")) as Button
+	if card != null:
+		card.grab_focus()
+	_mission_scroll.scroll_horizontal = int(state.get("scroll", 0))
 
 
 func _build_stage() -> void:
@@ -79,7 +94,7 @@ func _build_ui() -> void:
 	header.add_child(h)
 	var back := Palette.ghost_button("← MONDI", 17)
 	back.custom_minimum_size = Vector2(130, 54)
-	back.pressed.connect(func(): go("worlds", {"world_id": str(world.get("id", ""))}))
+	back.pressed.connect(func(): go_back("worlds", {"world_id": str(world.get("id", ""))}))
 	h.add_child(back)
 
 	var titles := Palette.vbox(1)
@@ -126,6 +141,7 @@ func _build_ui() -> void:
 	strip_head.add_child(Palette.label("Scegli una missione: tocca una scheda oppure usa Tab e Invio.", 12, Palette.MUTED))
 
 	var scroll := Palette.scroll()
+	_mission_scroll = scroll
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.follow_focus = true
@@ -142,6 +158,7 @@ func _build_ui() -> void:
 	var requested := str(args.get("focus_mission_id", ""))
 	for i in range(missions.size()):
 		var card := _mission_card(missions[i], i == first_incomplete)
+		_mission_cards[str(missions[i].id)] = card
 		cards.add_child(card)
 		if i == 0 or str(missions[i].get("id", "")) == requested:
 			initial = card

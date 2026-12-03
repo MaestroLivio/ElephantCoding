@@ -66,9 +66,22 @@ func _run() -> void:
 
 	scr.editor._switch_tab("text")
 	scr.editor.set_source("AVANTI 4")
+	var game_state := root.get_node("GameState")
 	scr._execute(false)
+	scr._on_run()
+	_check(scr.playback.playing and scr.playback.index == 0, "Play resumes a prepared run")
+	scr._on_run()
+	_check(not scr.playback.playing and scr.playback.index == 0, "Pause keeps the next event")
 	_step_playback(scr)
 	_check(bool(scr.result.get("success", false)), "P1-01 executes through the UI")
+	_check(scr.playback.cells_moved == 4 and scr.result.steps == 1, "four cells and one instruction are counted separately")
+	var attempts: int = game_state.progress_for("P1-01").attempts
+	scr._replay(false)
+	_step_playback(scr)
+	_check(game_state.progress_for("P1-01").attempts == attempts, "replay does not record another attempt")
+	scr.editor.set_source("@")
+	scr._execute(false)
+	_check(scr.playback.events.is_empty() and not scr.result.parse_error.is_empty(), "syntax error discards earlier playback")
 
 	# Block editor round-trip.
 	scr.editor._switch_tab("blocks")
@@ -88,10 +101,13 @@ func _run() -> void:
 		_finish()
 		return
 	scr = main.current
+	scr._set_text_field(true)
+	_check(scr._field_state.text.contains("cella (0, 0)"), "text field exposes the initial cell")
 	_check(_press_tile(scr.editor, "AVANTI"), "graphic tray exposes AVANTI")
 	scr._execute(false)
 	_step_playback(scr)
 	_check(bool(scr.result.get("success", false)), "INF-01 succeeds with the graphic tray only")
+	_check(scr._field_state.text.contains("cella (1, 0)"), "INF-01 can use the text field without 3D")
 
 	main.show_screen("mission", {"world_id": "cittadella", "mission_id": "S1-01"})
 	if not await _wait_screen("mission", "S1-01"):
@@ -110,10 +126,32 @@ func _run() -> void:
 		return
 	scr = main.current
 	scr.editor._switch_tab("text")
-	scr.editor.set_source("VAI A (2,1)")
+	scr._set_text_field(true)
+	scr.editor.set_source("IMPOSTA prova = 4\nVAI A (2,1)")
 	scr._execute(false)
+	scr._on_step()
+	_check(not scr._debug_label.text.contains("prova ="), "debugger does not reveal a future assignment")
+	scr._on_step()
+	_check(scr._debug_label.text.contains("prova = 4"), "debugger shows the assignment after its event")
 	_step_playback(scr)
 	_check(bool(scr.result.get("success", false)), "P4-01 coordinate program succeeds")
+	_check(scr._field_state.text.contains("cella (2, 1)"), "P4-01 exposes final coordinates in text")
+	scr._hide_success()
+	main.show_screen("mission", {"world_id": "isola", "mission_id": "missing"})
+	_check(main.current == scr, "unknown mission never opens another mission")
+
+	main.show_screen("hub", {"world_id": "giardino"})
+	if await _wait_screen("hub"):
+		var hub = main.current
+		hub._mission_cards["P1-09"].grab_focus()
+		await process_frame
+		hub._open_mission("P1-09")
+		if await _wait_screen("mission", "P1-09"):
+			main.current._return_to_hub()
+			if await _wait_screen("hub"):
+				await process_frame
+				_check(root.gui_get_focus_owner() == main.current._mission_cards["P1-09"], "back returns to the selected mission card")
+				_check(main.screen_layer.get_child_count() == 1 and main.viewport.get_child_count() == 1, "one screen and stage after returning")
 
 	_finish()
 

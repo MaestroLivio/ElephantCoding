@@ -33,8 +33,20 @@ func leave() -> void:
 	pass
 
 
+func navigation_state() -> Dictionary:
+	return {}
+
+
+func restore_navigation_state(_state: Dictionary) -> void:
+	pass
+
+
 func go(screen_name: String, p_args: Dictionary = {}) -> void:
 	navigate.emit(screen_name, p_args)
+
+
+func go_back(screen_name: String, fallback_args := {}) -> void:
+	app.go_back(screen_name, fallback_args)
 
 
 func use_stage(node: Node3D) -> void:

@@ -169,7 +169,9 @@ def inspect_zip(path, prefix, notice_dir):
 def describe_nsis(args):
     compiler = Path(shutil.which(args.compiler) or args.compiler)
     version = command(str(compiler), "-VERSION")
-    if not version.startswith(("v3.", "3.")):
+    header = command(str(compiler), "-HDRINFO")
+    packed = re.search(r"\bNSIS_PACKEDVERSION=0x([0-9a-f]+)", header, re.I)
+    if not packed or int(packed[1], 16) >> 24 != 3:
         raise ValueError(f"expected NSIS 3, found {version}")
     notice = args.output / "NSIS-COPYING.txt"
     if not args.copying.is_file() or not args.copying.stat().st_size:
@@ -177,7 +179,8 @@ def describe_nsis(args):
     shutil.copyfile(args.copying, notice)
     write_json(args.report, {
         "signature": "Authenticode" if args.signed else "unsigned",
-        "nsis": {"version": version, "compiler_sha256": sha(compiler), "notices_sha256": sha(notice)},
+        "nsis": {"version": version, "packed_version": packed[1], "compiler_sha256": sha(compiler),
+                 "notices_sha256": sha(notice)},
         "checks": ["portable ZIP and notices", "NSIS compiler produced the installer"],
         "pending": ["installer payload extraction and hash comparison", "native install, upgrade, launch and uninstall"],
     })

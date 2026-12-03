@@ -59,7 +59,7 @@ func _build_ui() -> void:
 	header.add_child(h)
 	var back := Palette.ghost_button("← MENU", 17)
 	back.custom_minimum_size = Vector2(132, 56)
-	back.pressed.connect(func(): go("menu"))
+	back.pressed.connect(func(): go_back("menu"))
 	h.add_child(back)
 	_initial_button = back
 

@@ -566,7 +566,7 @@ func _do_action(action: String, target, scope: Dictionary, depth: int) -> Dictio
 		"RICARICA":
 			vars["batteria"] = 100
 			vars["ricarica"] = true
-			_emit({"kind": "ricarica", "value": 100})
+			_emit({"kind": "ricarica", "value": 100, "vars_changed": {"batteria": 100, "ricarica": true}})
 		"SEGNALA":
 			_emit({"kind": "segnala", "cell": [cell.x, cell.y]})
 		"CHIUDI":
@@ -591,7 +591,7 @@ func _do_amount_action(action: String, amount_node, scope: Dictionary, depth: in
 			if not diagnostic.is_empty() or _checked_number(total) == null:
 				return {"error": true}
 			vars["acqua"] = total
-			_emit({"kind": "versa", "amount": amount, "value": vars["acqua"]})
+			_emit({"kind": "versa", "amount": amount, "value": total, "vars_changed": {"acqua": total}})
 		"ASPETTA":
 			if amount < 0:
 				_fail("ASPETTA richiede un numero di tick non negativo.", "invalid_count")
@@ -667,8 +667,12 @@ func _advance_tick() -> bool:
 				if not diagnostic.is_empty() or _checked_number(value) == null:
 					return false
 				changes[name] = value
+	if not changes.is_empty() and not _can_emit():
+		return false
 	vars.merge(changes, true)
 	ticks = next_tick
+	if not changes.is_empty():
+		_emit({"kind": "timer", "vars_changed": changes})
 	return true
 
 
@@ -1098,7 +1102,8 @@ func _evaluate_goal() -> void:
 					failure_reason = "La variabile «%s» vale %s, ma dovrebbe valere %s." % [k, _describe(vars.get(k)), _describe(goal.vars[k])]
 	if goal.has("min_vars"):
 		for k2 in goal.min_vars:
-			var ok3 = _num(vars.get(k2)) >= _num(goal.min_vars[k2])
+			var actual = vars.get(k2)
+			var ok3 = (actual is int or actual is float) and actual >= goal.min_vars[k2]
 			checks["min_" + k2] = ok3
 			if not ok3:
 				success = false

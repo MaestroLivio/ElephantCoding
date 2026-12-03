@@ -122,6 +122,11 @@ self.addEventListener(
 					}
 				}
 				let cached = await cache.match(event.request);
+				if (cached == null && isNavigate) {
+					// A directory URL such as /ElephantCoding/ is served as index.html
+					// online but is not a cache key, so fall back to the cached entry.
+					cached = await cache.match('index.html');
+				}
 				if (cached != null) {
 					if (ENSURE_CROSSORIGIN_ISOLATION_HEADERS) {
 						cached = ensureCrossOriginIsolationHeaders(cached);

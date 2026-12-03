@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "product": "ElephantCoding",
+  "date": "2026-12-03",
+  "version": "0.1.1",
+  "commit": "4d14916bf3e0de957a460c9d154f1a62c90fd490",
+  "scope": "Candidato diagnostico sul branch improvements/elephantcoding, senza nuova release.",
+  "method": {
+    "scale": "Stessa rubrica ancorata 0–100 di SCORECARD_BEFORE.json. Nessuna media globale.",
+    "comparison": "Valori aggiornati solo dove cambia un riscontro. Il punteggio storico era in parte fondato sul working tree originale, distinto dal branch candidato. Nessuna equivalenza implicita tra risultati locali e collaudo scolastico.",
+    "limitations": "Nessun test con alunni, VoiceOver, LIM o hardware scolastico 4/6 GB. Le firme e la matrice di installazione non soddisfano il gate."
+  },
+  "dimensions": [
+    {"id":"pedagogia","dimension":"Qualità pedagogica","before":69,"score":74,"confidence":"media","evidence":"Esercizi corretti, due varianti e domande facoltative. Trasferimento reale non osservato."},
+    {"id":"metodologia","dimension":"Qualità metodologica","before":64,"score":70,"confidence":"media","evidence":"Riproduzione per eventi, pilot P1/P4, tre schede di classe; non collaudati con docenti."},
+    {"id":"eta","dimension":"Adeguatezza alla fascia d’età","before":61,"score":61,"confidence":"bassa","evidence":"Restano da verificare lettura, comprensione e prerequisiti con le fasce dichiarate."},
+    {"id":"varieta","dimension":"Varietà delle attività","before":75,"score":79,"confidence":"media","evidence":"90 missioni, due pratiche parallele, Officina e scheda personalizzabile."},
+    {"id":"contenuti","dimension":"Qualità dei contenuti","before":58,"score":76,"confidence":"alta per le fixture","evidence":"Starter correggibili, simmetria, matrice, ricostruzione BFS e cicli verificati automaticamente."},
+    {"id":"personalizzazione","dimension":"Personalizzazione","before":48,"score":68,"confidence":"media","evidence":"Bozze facoltative, ripasso senza obbligo, assegnazione locale e campo testuale."},
+    {"id":"inclusione","dimension":"Inclusione","before":51,"score":66,"confidence":"media","evidence":"Aiuti senza penalità, testo alternativo al campo e opzioni voce separate; validazione in aula assente."},
+    {"id":"accessibilita","dimension":"Accessibilità","before":36,"score":62,"confidence":"media","evidence":"Input da tastiera verificato, campo testuale e dialogo modale; AT e scala 200% da provare."},
+    {"id":"grafica","dimension":"Qualità grafica","before":71,"score":75,"confidence":"media","evidence":"Marker META, griglia più leggibile e screenshot macOS. Contrasti non misurati sui dispositivi target."},
+    {"id":"ux","dimension":"Esperienza utente","before":60,"score":74,"confidence":"media","evidence":"Ritorno alla scheda, annullamento tessere, bozze, errori con riga e stato per evento."},
+    {"id":"motivazione","dimension":"Motivazione","before":62,"score":66,"confidence":"bassa","evidence":"Riconoscimento senza penalità e suggerimenti ignorabili. Effetto motivazionale non misurato."},
+    {"id":"feedback","dimension":"Qualità del feedback","before":55,"score":72,"confidence":"media","evidence":"Conteggi distinti, valori temporali, consigli per diagnostica e campo testuale. Nessuna revisione indipendente dei consigli."},
+    {"id":"docente","dimension":"Strumenti per il docente","before":55,"score":71,"confidence":"media","evidence":"Evidenze distinte, schede stampabili, demo in memoria e assegnazione di una scheda locale."},
+    {"id":"architettura","dimension":"Architettura","before":71,"score":75,"confidence":"media","evidence":"Lifecycle schermate, validazione catalogo e confini di salvataggio migliorati; modello editor nella UI."},
+    {"id":"prestazioni","dimension":"Prestazioni","before":null,"score":null,"confidence":"non valutata","evidence":"Traccia incrementale e viewport disattivata quando inutile; mancano confronti p95 e dispositivi 4/6 GB."},
+    {"id":"stabilita","dimension":"Stabilità","before":65,"score":78,"confidence":"media","evidence":"410 verifiche, tre suite UI/profili senza errori, fixture per errori e recupero; test multipiattaforma incompleti."},
+    {"id":"sicurezza","dimension":"Sicurezza e privacy","before":53,"score":74,"confidence":"media","evidence":"Export minimizzato, cancellazione e recupero, profili sintetici, voce facoltativa e provenienza firmabile dei binari."},
+    {"id":"manutenibilita","dimension":"Manutenibilità","before":64,"score":74,"confidence":"media","evidence":"Runner con profili separati, fixture di contenuto, build da commit, manifest e checksum."},
+    {"id":"estensibilita","dimension":"Estensibilità","before":62,"score":69,"confidence":"media","evidence":"Varianti dichiarative e schede isolate; supporto a nuovi tipi di editor e modello separato ancora parziale."},
+    {"id":"distribuzione","dimension":"Distribuzione","before":58,"score":72,"confidence":"media","evidence":"Mac, Windows, Linux, Web e APK diagnostici; manifest d’origine e Web offline. Mancano firme ufficiali e collaudo nativo completo."}
+  ]
+}

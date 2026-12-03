@@ -154,6 +154,7 @@ func _run() -> void:
 				_check(main.screen_layer.get_child_count() == 1 and main.viewport.get_child_count() == 1, "one screen and stage after returning")
 	await _test_draft(game_state)
 	await _test_classroom_assignment(game_state)
+	await _test_lab_snapshot(game_state)
 
 	_finish()
 
@@ -184,6 +185,17 @@ func _test_classroom_assignment(game_state: Node) -> void:
 	_check(game_state.assign_classroom_activity(sheet), "teacher assigns a validated activity")
 	game_state.load_state()
 	_check(game_state.classroom_assignment().get("title") == sheet.title, "assignment survives reload")
+	var dialog = load("res://scripts/ui/classroom_activity_dialog.gd").new()
+	root.add_child(dialog)
+	var exported := "user://scheda-test.json"
+	dialog._file.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+	dialog._file_selected(exported)
+	dialog._title_edit.text = "Non importata"
+	dialog._file.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+	dialog._file_selected(exported)
+	_check(dialog._title_edit.text == sheet.title and dialog._example.text == sheet.example,
+		"classroom template survives export and import without profile fields")
+	dialog.queue_free()
 	main.show_screen("mission", {"mission_id": Activity.ID})
 	if await _wait_screen("mission", Activity.ID):
 		var practice = main.current
@@ -192,6 +204,34 @@ func _test_classroom_assignment(game_state: Node) -> void:
 		_step_playback(practice)
 		_check(practice.result.success and game_state.progress_for(Activity.ID).attempts == 0,
 			"assigned activity is playable without changing curriculum progress")
+
+
+func _test_lab_snapshot(game_state: Node) -> void:
+	main.show_screen("lab")
+	if not await _wait_screen("lab"):
+		return
+	var lab = main.current
+	lab.editor.set_source("AVANTI")
+	lab._on_run()
+	lab.editor.set_source("DESTRA")
+	_step_playback(lab)
+	var original: Dictionary = game_state.current_profile()
+	_check(not original.creations.is_empty() and original.creations.back().source == "AVANTI",
+		"lab stores the submitted source even if the editor changes during replay")
+
+	var count: int = original.creations.size()
+	lab.editor.set_source("AVANTI 2")
+	lab._on_run()
+	_check(game_state.new_profile("Profilo di verifica"), "switches to a second synthetic profile")
+	_step_playback(lab)
+	_check(original.creations.size() == count and game_state.current_profile().creations.is_empty(),
+		"changing profiles during a replay does not write to either profile")
+
+	lab.editor.set_source("AVANTI 3")
+	lab._on_run()
+	main.show_screen("menu")
+	if await _wait_screen("menu"):
+		_check(game_state.current_profile().creations.is_empty(), "leaving before playback completes does not record a lab creation")
 
 
 func _wait_screen(screen_name: String, mission_id := "") -> bool:

@@ -1,6 +1,28 @@
 # Prestazioni e compatibilità scolastica — baseline
 
-## Misure eseguite
+## Misure del candidato del 3 dicembre 2026
+
+Commit `4d14916bf3e0`; Mac14,15 con 8 GiB. La prova del pacchetto ZIP estratto
+su macOS avvia il binario, carica il menu, il catalogo e le licenze, esegue
+il riferimento di `P1-01` e chiude. Tre misure headless con `/usr/bin/time -l`:
+
+| Prova | Durata processo | RSS massimo |
+|---|---:|---:|
+| 1 | 1,68 s | 129,38 MiB |
+| 2 | 0,34 s | 125,33 MiB |
+| 3 | 0,33 s | 125,41 MiB |
+
+La prova non attiva la grafica e non è comparabile con i frame della baseline;
+non misura un p95 né il tempo fino al menu interattivo. I dispositivi 4/6 GiB,
+i replay lunghi e la LIM non sono ancora collaudati.
+
+Lo ZIP Web è circa 10,3 MiB; il WASM non compresso resta circa 37,7 MiB.
+Chromium su loopback ha caricato il WASM e il PCK nella cache al primo avvio
+e avviato di nuovo il gioco con il server irraggiungibile. L'aggiornamento
+della cache è stato provato sostituendo l'HTML e la versione del service worker
+in un export di prova. Non è una misura su rete scolastica.
+
+## Misure eseguite prima degli interventi
 
 Mac14,15 Apple M2, 8 GB RAM, macOS 27.2.1, Godot 4.7.2 Compatibility (OpenGL su Metal). Copia di lavoro con profilo sintetico verificato e viewport 1280×720. Misure indicative, non un benchmark di stabilità:
 

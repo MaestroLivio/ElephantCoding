@@ -242,7 +242,11 @@ versioni pubblicate vanno provate a proprio rischio (vedi l'avvertenza in cima
 a questo documento). I dati seguenti descrivono solo ciò che è stato verificato
 su una singola macchina di sviluppo e non sostituiscono un collaudo in aula.
 
-Verificato su questa macchina con Godot 4.7.2:
+Sul branch di sviluppo, le prove isolate con Godot 4.7.2 verificano le 90
+missioni, la tastiera, il campo testuale, il salvataggio e l'importazione di
+profili sintetici. Vedi la [checklist di implementazione](docs/improvement-plan/IMPLEMENTATION_CHECKLIST.md).
+
+Per la versione pubblicata `v0.1.1`, erano stati verificati:
 
 - 90 missioni e 9 mondi validati strutturalmente.
 - `PASS: 272 FAIL: 0` nel test runner headless.

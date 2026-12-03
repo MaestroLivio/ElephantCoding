@@ -3,7 +3,7 @@
   "product": "ElephantCoding",
   "date": "2026-12-03",
   "version": "0.1.1",
-  "commit": "4d14916bf3e0de957a460c9d154f1a62c90fd490",
+  "commit": "878bc9ff279279cddf8e9c1321108ef7ab31a4ae",
   "scope": "Candidato diagnostico sul branch improvements/elephantcoding, senza nuova release.",
   "method": {
     "scale": "Stessa rubrica ancorata 0–100 di SCORECARD_BEFORE.json. Nessuna media globale.",

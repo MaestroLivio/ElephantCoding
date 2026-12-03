@@ -44,7 +44,7 @@ Selezione autorizzata: 43. Registrare risultati e commit; i criteri completi res
 | UI-001 | Verifica parziale | `world_builder.gd`, screenshot macOS | Linee più leggibili, marker META con testo e traccia dalla partenza. Mancano confronti visivi su tutti i dispositivi. |
 | UX-001 | Verificato localmente | editor, bozze locali, suite UI/tastiera | Undo annulla l’ultima modifica; riapertura opzionale senza esecuzione. |
 | COMP-001 | Verifica parziale | preset Web e ZIP PWA | Primo avvio, offline e aggiornamento verificati in Chromium locale; altri browser/reti da collaudare. |
-| COMP-002 | Verifica parziale | screenshot macOS, emulatore Android | Finestra richiesta 1024×768 e APK avviato su emulatore; touch su hardware Android e LIM da provare. |
+| COMP-002 | Verifica parziale | screenshot macOS, emulatore Android | Finestra 1024×768 e APK arm64 su emulatore API 35 con menu completo in orizzontale; touch su hardware Android e LIM da provare. |
 | ADP-001 | Verificato localmente | `learning_evidence.gd`, hub | Suggerimento con motivo, libero da ignorare; vecchi dati non inferiscono padronanza. |
 | ADP-002 | Verificato localmente | `learning_evidence.gd`, area docente | Ripasso facoltativo, soglia 3 giorni, storico senza data escluso. |
 | TEACH-001 | Verifica parziale | `teacher_screen.gd`, `learning_evidence.gd` | Raggruppamento per competenza del mondo, ultima riuscita e storico parziale; verifica docente ancora aperta. |

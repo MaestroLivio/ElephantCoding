@@ -87,6 +87,8 @@ il web, più `build-provenance.json` e `SHA256SUMS.txt`. Istruzioni, requisiti e
 
 Le build verificate di questa versione sono pubblicate nella
 [release v0.2.0](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.2.0).
+La build Web è disponibile anche online su GitHub Pages:
+<https://maestrolivio.github.io/ElephantCoding/>.
 
 Gli artefatti pubblicati in `v0.2.0` non hanno una firma commerciale. Se il
 dispositivo ne blocca l’avvio, usa una build con firma accettata dal sistema.

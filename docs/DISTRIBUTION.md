@@ -171,6 +171,12 @@ indirizzo. Dopo l'aggiornamento, chiudi tutte le schede del gioco e riaprilo
 con la rete attiva. Non cancellare i dati del sito per forzare l'aggiornamento:
 potresti perdere i profili locali.
 
+Il sito GitHub Pages <https://maestrolivio.github.io/ElephantCoding/> parte dallo
+ZIP `0.2.0` con una correzione al service worker generato: gli indirizzi di
+cartella come `/ElephantCoding/` usano `index.html` dalla cache, così anche la
+radice è utilizzabile senza rete. Lo ZIP allegato conserva il worker originale
+di Godot; aprendo `index.html` l'uso offline è disponibile comunque.
+
 ## Verifiche eseguite
 
 Su questa macchina (macOS, Godot 4.7.2), per la versione **0.2.0**:

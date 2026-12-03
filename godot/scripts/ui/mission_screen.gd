@@ -31,6 +31,9 @@ var _steps_label: Label
 var _goal_box: VBoxContainer
 var _hint_box: VBoxContainer
 var _hint_button: Button
+var _advice_button: Button
+var _advice_label: Label
+var _reflection: Label
 var _debug_label: Label
 var _camera_btn: Button
 var _camera_label: Label
@@ -60,11 +63,19 @@ var _field_button: Button
 var _field_panel: PanelContainer
 var _field_state: Label
 var _field_is_text := false
+var _editing_profile: Dictionary = {}
+var _draft_baseline := ""
+var _starter_source := ""
+var _practice_only := false
+var _custom_activity := false
 
 
 func build() -> void:
 	mission_id = str(args.get("mission_id", ""))
-	mission = MissionRepository.mission(mission_id)
+	var variant_id := str(args.get("variant_id", ""))
+	_custom_activity = mission_id == preload("res://scripts/core/classroom_activity.gd").ID
+	_practice_only = _custom_activity or not variant_id.is_empty()
+	mission = app.find_mission(args)
 	world = MissionRepository.world(str(mission.get("world", args.get("world_id", ""))))
 	_camera_mode = maxi(0, ["fixed", "chase", "first"].find(str(GameState.get_setting("camera_mode", "fixed"))))
 	_graphic = str(mission.get("editor", "text")) in ["icons", "beads"]
@@ -74,20 +85,30 @@ func build() -> void:
 	_build_stage()
 	_update_layout()
 	editor.set_mission(mission)
+	_starter_source = editor.get_source()
+	_editing_profile = GameState.current_profile()
+	if not _practice_only and bool(GameState.get_setting("remember_drafts", false)):
+		var draft = GameState.draft_for(mission_id)
+		if draft is String:
+			editor.set_source(draft)
+	_draft_baseline = editor.get_source()
 	_refresh_goals({}, false)
 	_update_debug()
 	_populate_hints()
 	_set_status("Tocca un comando, poi GIOCA." if _graphic else "Pronto. Componi il programma e premi ESEGUI.", Palette.MUTED)
 	var narration := str(mission.get("narration_line", mission.get("narrative", "")))
-	if narration != "":
-		_show_subtitle(narration)
-		Narration.speak(mission_id.to_lower(), narration, 8.0)
 	Narration.subtitle.connect(_on_narration_subtitle)
+	if narration != "":
+		Narration.speak(mission_id.to_lower(), narration, 8.0)
 	if not get_viewport().size_changed.is_connected(_on_viewport_resized):
 		get_viewport().size_changed.connect(_on_viewport_resized)
 
 
 func leave() -> void:
+	if not _practice_only and bool(GameState.get_setting("remember_drafts", false)) and is_same(_editing_profile, GameState.current_profile()):
+		var source := editor.get_source()
+		if source != _draft_baseline and not GameState.remember_draft(mission_id, null if source == _starter_source else source):
+			toast("La bozza non è stata salvata. " + GameState.storage_error, 5.0, Palette.CORAL)
 	if playback != null:
 		playback.discard()
 	_pending_profile = {}
@@ -166,8 +187,8 @@ func _build_top_bar() -> void:
 	var h := Palette.hbox(8)
 	_top_bar.add_child(h)
 
-	var back := Palette.icon_button("chevron_left", "MONDO", Palette.CARD_LIGHT, 13, Vector2(116, 44), 18)
-	back.tooltip_text = "Torna al mondo"
+	var back := Palette.icon_button("chevron_left", "MENU" if _custom_activity else "MONDO", Palette.CARD_LIGHT, 13, Vector2(116, 44), 18)
+	back.tooltip_text = "Torna al menu" if _custom_activity else "Torna al mondo"
 	back.pressed.connect(_return_to_hub)
 	h.add_child(back)
 
@@ -412,6 +433,12 @@ func _build_right_panel() -> void:
 
 	box.add_child(Palette.label("OBIETTIVO", 10, Palette.MUTED))
 	box.add_child(Palette.label(str(mission.get("coding_goal", mission.get("narrative", ""))), 13, Palette.CREAM, true))
+	if _practice_only:
+		box.add_child(Palette.label("Prova libera: non cambia i progressi della missione.", 13, Palette.MUTED, true))
+	if _practice_only and not _custom_activity:
+		var original := Palette.ghost_button("Torna all’esempio", 13)
+		original.pressed.connect(func(): go_back("mission", {"world_id": mission.world, "mission_id": mission_id}))
+		box.add_child(original)
 	_goal_box = Palette.vbox(3)
 	box.add_child(_goal_box)
 
@@ -423,6 +450,20 @@ func _build_right_panel() -> void:
 	box.add_child(_hint_button)
 	_hint_box = Palette.vbox(3)
 	box.add_child(_hint_box)
+	_advice_button = Palette.ghost_button("Un controllo da provare", 13)
+	_advice_button.hide()
+	_advice_button.pressed.connect(func():
+		_advice_label.text = preload("res://scripts/core/mission_advice.gd").for_result(result)
+		_advice_label.show())
+	box.add_child(_advice_button)
+	_advice_label = Palette.label("", 14, Palette.CREAM, true)
+	_advice_label.hide()
+	box.add_child(_advice_label)
+
+	if mission_id in ["P1-01", "P4-01"] and bool(GameState.get_setting("reflection_prompts", false)):
+		_reflection = Palette.label("", 14, Palette.CREAM, true)
+		box.add_child(_reflection)
+		_update_reflection(false)
 
 	box.add_child(Palette.spacer(2))
 	box.add_child(Palette.label("DIAGNOSTICA", 10, Palette.MUTED))
@@ -682,6 +723,9 @@ func _replay(auto_play: bool) -> void:
 
 func _execute(auto_play: bool) -> void:
 	_hide_success()
+	_advice_button.hide()
+	_advice_label.hide()
+	_update_reflection(false)
 	playback.discard()
 	_pending_profile = {}
 	result = {}
@@ -705,14 +749,17 @@ func _execute(auto_play: bool) -> void:
 		var line := int(result.parse_error.get("line", 0))
 		editor.show_error_line(line, str(result.parse_error.get("message", "Errore di sintassi.")))
 		_set_status("Errore di sintassi alla riga %d." % line, Palette.CORAL)
+		_advice_button.show()
 		Narration.speak("errore", "C'è un errore alla riga %d. Controlla il comando e riprova." % line, 4.0)
 		return
-	_pending_profile = GameState.current_profile()
+	_pending_profile = {} if _practice_only else GameState.current_profile()
 	_run_hint_level = _hint_level
 	_start_presentation(auto_play)
 
 
 func _start_presentation(auto_play: bool) -> void:
+	_advice_button.hide()
+	_advice_label.hide()
 	_visible_variables = mission.get("initial_vars", {}).duplicate(true)
 	_visible_variables.merge(mission.get("sensors", {}), true)
 	_visible_ticks = 0
@@ -732,6 +779,9 @@ func _start_presentation(auto_play: bool) -> void:
 
 func _on_reset() -> void:
 	_hide_success()
+	_advice_button.hide()
+	_advice_label.hide()
+	_update_reflection(false)
 	result = {}
 	_pending_profile = {}
 	if playback != null:
@@ -761,6 +811,7 @@ func _on_playback_finished() -> void:
 		return
 	var steps := int(result.get("steps", 0))
 	var success := bool(result.get("success", false))
+	_update_reflection(true)
 	_refresh_goals(result.get("checks", {}), true)
 	_update_debug()
 	var can_store := not _pending_profile.is_empty() and is_same(_pending_profile, GameState.current_profile())
@@ -776,6 +827,7 @@ func _on_playback_finished() -> void:
 		Narration.speak(mission_id.to_lower() + "_ok", str(mission.get("success_text", "Missione compiuta!")), 6.0)
 		_show_success(steps)
 	else:
+		_advice_button.show()
 		var reason := str(result.get("failure_reason", "Obiettivo non raggiunto."))
 		_set_status(reason, Palette.CORAL)
 		toast(reason, 5.0, Palette.CORAL)
@@ -804,6 +856,17 @@ func _on_event(ev: Dictionary) -> void:
 # ---------------------------------------------------------------------------
 # Goals, hints, debug
 # ---------------------------------------------------------------------------
+func _update_reflection(finished: bool) -> void:
+	if _reflection == null:
+		return
+	if mission_id == "P1-01":
+		_reflection.text = "Prevedi: dove si fermerà Nilo? Poi prova il programma." if not finished \
+			else "Spiega: quale tessera ti dice quante celle percorre? Cambiala e prova ancora."
+	else:
+		_reflection.text = "Prevedi: in quale cella arriverà Nilo? Poi verifica usando Passo." if not finished \
+			else "Spiega: quale coordinata cambia per prima? Modifica un valore e confronta i percorsi."
+
+
 func _refresh_goals(checks: Dictionary, has_result: bool) -> void:
 	if _goal_box == null:
 		return
@@ -969,9 +1032,11 @@ func _show_success(steps: int) -> void:
 		dialog.dialog_text += "\n\nProva anche: " + bonus
 	var next_id := _next_mission_id()
 	dialog.add_button("Rivedi", true, "replay")
-	dialog.add_button("Mondo", true, "hub")
-	if not next_id.is_empty():
+	dialog.add_button("Menu" if _custom_activity else "Mondo", true, "hub")
+	if not _practice_only and not next_id.is_empty():
 		dialog.add_button("Prossima", true, "next")
+	if not mission.get("variants", []).is_empty():
+		dialog.add_button("Prova una variante", true, "practice")
 	dialog.custom_action.connect(_on_success_action.bind(next_id))
 	dialog.confirmed.connect(_hide_success)
 	dialog.canceled.connect(_hide_success)
@@ -985,6 +1050,7 @@ func _on_success_action(action: StringName, next_id: String) -> void:
 		&"replay": _replay(true)
 		&"hub": _return_to_hub()
 		&"next": go("mission", {"world_id": mission.world, "mission_id": next_id})
+		&"practice": go("mission", {"world_id": mission.world, "mission_id": mission_id, "variant_id": mission.variants[0].id})
 
 
 func _hide_success() -> void:
@@ -1005,6 +1071,9 @@ func _next_mission_id() -> String:
 
 
 func _return_to_hub() -> void:
+	if _custom_activity:
+		go_back("menu")
+		return
 	go_back("hub", {"world_id": str(mission.get("world", "")), "focus_mission_id": mission_id})
 
 

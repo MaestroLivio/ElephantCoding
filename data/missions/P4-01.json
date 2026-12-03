@@ -95,5 +95,48 @@
     "ground": "#00b4d8",
     "accent": "#ffb703",
     "prop": "palm"
-  }
+  },
+  "variants": [
+    {
+      "id": "pratica",
+      "title": "L'altra coppia",
+      "narrative": "La nuova meta è in (1, 2). Parti con il primo spostamento e aggiungi quello che manca.",
+      "coding_goal": "La nuova meta è in (1, 2). Parti con il primo spostamento e aggiungi quello che manca.",
+      "narration_line": "La nuova meta è in (1, 2). Parti con il primo spostamento e aggiungi quello che manca.",
+      "success_text": "Hai raggiunto la nuova meta. Confronta il percorso con quello di partenza.",
+      "extension": "",
+      "goal": {
+        "reach": [
+          1,
+          2
+        ]
+      },
+      "entities": [
+        {
+          "id": "pratica-meta",
+          "kind": "target",
+          "cell": [
+            1,
+            2
+          ],
+          "label": "Nuova meta",
+          "glyph": "M"
+        }
+      ],
+      "starter_program": "MUOVI X +1",
+      "reference_program": "MUOVI X +1\nMUOVI Y +2",
+      "tests": [
+        {
+          "name": "partial_program_fails",
+          "program": "MUOVI X +1",
+          "expect_success": false
+        },
+        {
+          "name": "another_solution_succeeds",
+          "program": "VAI A (1,2)",
+          "expect_success": true
+        }
+      ]
+    }
+  ]
 }

@@ -297,6 +297,8 @@ def build(spec, catalog, world):
     }
     if spec.get("max_steps"):
         mission["goal"]["max_steps_for_badge"] = spec["max_steps"]
+    if mid in PILOT_VARIANTS:
+        mission["variants"] = [PILOT_VARIANTS[mid]]
     return mission
 
 
@@ -669,6 +671,36 @@ add(id="S3-10", world="metropoli", grid={"min_x": 0, "min_y": 0, "max_x": 8, "ma
 IMPOSTA collisioni = 0
 IMPOSTA test_superati = 10
 IMPOSTA energia = 12""", vars={"consegne": 3, "collisioni": 0, "test_superati": 10}, min_vars={"energia": 0}, wrong="IMPOSTA consegne = 2")
+
+
+def practice(title, instruction, target, starter, reference, alternative):
+    return {
+        "id": "pratica",
+        "title": title,
+        "narrative": instruction,
+        "coding_goal": instruction,
+        "narration_line": instruction,
+        "success_text": "Hai raggiunto la nuova meta. Confronta il percorso con quello di partenza.",
+        "extension": "",
+        "goal": {"reach": target},
+        "entities": [{"id": "pratica-meta", "kind": "target", "cell": target, "label": "Nuova meta", "glyph": "M"}],
+        "starter_program": starter,
+        "reference_program": reference,
+        "tests": [
+            {"name": "partial_program_fails", "program": starter, "expect_success": False},
+            {"name": "another_solution_succeeds", "program": alternative, "expect_success": True},
+        ],
+    }
+
+
+PILOT_VARIANTS = {
+    "P1-01": practice("Tre passi nel giardino",
+                      "La meta è vicina. Completa la sequenza perché Nilo percorra tre celle.",
+                      [3, 0], "AVANTI\nAVANTI", "AVANTI 3", "AVANTI 2\nAVANTI"),
+    "P4-01": practice("L'altra coppia",
+                      "La nuova meta è in (1, 2). Parti con il primo spostamento e aggiungi quello che manca.",
+                      [1, 2], "MUOVI X +1", "MUOVI X +1\nMUOVI Y +2", "VAI A (1,2)"),
+}
 
 
 def main():

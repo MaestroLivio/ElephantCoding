@@ -46,19 +46,24 @@ def run_suites(godot, suites, screenshots, resolution):
         text = config.read_text(encoding="utf-8")
         if "[application]\n" not in text or "config/custom_user_dir_name" in text:
             raise RuntimeError("Unexpected project profile settings")
-        text = text.replace(
-            "[application]\n",
-            f'[application]\n\nconfig/use_custom_user_dir=true\n'
-            f'config/custom_user_dir_name="{sandbox}"\n',
-            1,
-        )
-        config.write_text(text, encoding="utf-8")
-
         env = os.environ.copy()
         env["XDG_DATA_HOME"] = str(temporary / "user-data")
-        env["ELEPHANTCODING_TEST_PROFILE"] = sandbox
+
+        def select_profile(name):
+            profile = f"{sandbox}-{name}"
+            settings = text.replace(
+                "[application]\n",
+                f'[application]\n\nconfig/use_custom_user_dir=true\n'
+                f'config/custom_user_dir_name="{profile}"\n',
+                1,
+            )
+            config.write_text(settings, encoding="utf-8")
+            env["ELEPHANTCODING_TEST_PROFILE"] = profile
+
+        select_profile("import")
         run_godot(godot, project, ["--headless", "--no-header", "--editor", "--import"], env, 120)
         if screenshots:
+            select_profile("screenshots")
             run_godot(
                 godot, project, [
                     "--resolution", resolution, "--script", "res://tests/screenshots.gd",
@@ -67,6 +72,7 @@ def run_suites(godot, suites, screenshots, resolution):
             )
         else:
             for suite in suites:
+                select_profile(suite)
                 run_godot(
                     godot, project, ["--headless", "--script", f"res://tests/{suite}.gd"],
                     env, 90,

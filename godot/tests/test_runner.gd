@@ -21,7 +21,11 @@ func _initialize() -> void:
 		_fail("catalog", "expected the bundled catalog with at least 90 missions and 9 worlds")
 	for mission in missions:
 		_test_mission(mission, str(mission.id))
+		for variant in mission.get("variants", []):
+			var practice := MissionRepository.mission(mission.id, variant.id)
+			_test_mission(practice, "%s/%s" % [mission.id, variant.id])
 	_test_diagnostics()
+	_test_evidence()
 	print("\nPASS: ", passed, "  FAIL: ", failed)
 	if failed > 0:
 		for item in failures:
@@ -88,7 +92,8 @@ func _test_diagnostics() -> void:
 		var result: Dictionary = sim.run(test[0])
 		var problem: Dictionary = result.diagnostic
 		if result.success or problem.get("code") != test[1] or problem.get("line") != test[2] \
-				or result.events.back().kind != "error" or result.events.size() > SimClass.MAX_EVENTS + 1:
+				or result.events.back().kind != "error" or result.events.size() > SimClass.MAX_EVENTS + 1 \
+				or preload("res://scripts/core/mission_advice.gd").for_result(result).is_empty():
 			_fail("DSL/" + test[1], "unexpected diagnostic or final event: " + str(problem))
 		else:
 			_passed()
@@ -97,6 +102,23 @@ func _test_diagnostics() -> void:
 		_passed()
 	else:
 		_fail("DSL/recovery", "valid program failed after diagnostics: " + str(recovered.diagnostic))
+
+
+func _test_evidence() -> void:
+	const Evidence = preload("res://scripts/core/learning_evidence.gd")
+	var ids := ["P1-01", "P1-02"]
+	var now := 2000000000
+	var history := {"P1-01": {"completed": true, "attempts": 2, "hints": 1}}
+	if Evidence.suggest(ids, history, true, now).get("id") != "P1-02":
+		_fail("evidence/legacy", "review must not infer the age of an old record")
+	else:
+		_passed()
+	history["P1-01"]["last_success_epoch"] = now - Evidence.REVIEW_AFTER_SECONDS
+	if Evidence.suggest(ids, history, false, now).get("id") != "P1-02" \
+			or Evidence.suggest(ids, history, true, now).get("id") != "P1-01":
+		_fail("evidence/consent", "a due review should be optional")
+	else:
+		_passed()
 
 
 func _fail(id: String, msg: String) -> void:

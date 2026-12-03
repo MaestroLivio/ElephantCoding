@@ -103,7 +103,8 @@ func _advance() -> void:
 func _apply_event(ev: Dictionary) -> void:
 	match str(ev.get("kind", "")):
 		"start":
-			pass
+			var spawn: Array = ev.get("pos", [0, 0])
+			_previous_step = Vector2i(int(spawn[0]), int(spawn[1]))
 		"step":
 			var coordinates: Array = ev.get("cell", [0, 0])
 			var cell := Vector2i(int(coordinates[0]), int(coordinates[1]))
@@ -114,8 +115,7 @@ func _apply_event(ev: Dictionary) -> void:
 				# a step in half: every command must be visible where it happens.
 				var beat: float = 0.9 / maxf(speed, 0.001)
 				builder.nilo.move_to_world(builder.cell_to_world(cell, 0.04), heading, minf(_event_duration * 0.9, beat), immediate_motion)
-				if cells_moved > 1:
-					builder.append_trace_segment(_previous_step, cell)
+				builder.append_trace_segment(_previous_step, cell)
 			_previous_step = cell
 		"turn":
 			if builder != null and builder.nilo != null:

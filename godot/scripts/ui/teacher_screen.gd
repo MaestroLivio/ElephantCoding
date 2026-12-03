@@ -162,6 +162,13 @@ func _build_content() -> void:
 	lb.add_child(_switch("Suggerisci la soluzione", "show_solution"))
 	lb.add_child(_switch("Modalità classe", "classroom_mode"))
 	lb.add_child(_switch("Controlli grandi", "large_controls"))
+	lb.add_child(_switch("Suggerimenti di ripasso", "review_suggestions"))
+	var activity := Palette.ghost_button("PREPARA UNA SCHEDA", 14)
+	activity.pressed.connect(func():
+		var dialog = preload("res://scripts/ui/classroom_activity_dialog.gd").new()
+		add_child(dialog)
+		dialog.popup_centered(Vector2i(640, 430)))
+	lb.add_child(activity)
 
 	lb.add_child(Palette.spacer(4))
 	lb.add_child(Palette.label("PIN DOCENTE (facoltativo)", 12, Palette.MUTED))
@@ -218,7 +225,7 @@ func _build_content() -> void:
 	grow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rh.add_child(grow)
-	rh.add_child(Palette.label("stato · tentativi · passi migliori · aiuti", 12, Palette.MUTED))
+	rh.add_child(Palette.label("stato · tentativi · azioni · aiuti", 12, Palette.MUTED))
 
 	var scroll := Palette.scroll()
 	rv.add_child(scroll)
@@ -232,6 +239,7 @@ func _build_content() -> void:
 		header.add_child(Palette.chip(str(w.get("code", "")), Palette.PURPLE))
 		header.add_child(Palette.label(str(w.get("title", "")), 15, Palette.CREAM))
 		table.add_child(header)
+		table.add_child(Palette.label("Competenza del mondo: " + str(w.get("language", "")), 13, Palette.MUTED, true))
 		for m in MissionRepository.world_missions(str(w.get("id", ""))):
 			table.add_child(_mission_row(m))
 
@@ -247,6 +255,7 @@ func _switch(label: String, key: String) -> HBoxContainer:
 	row.add_child(l)
 	var toggle := CheckButton.new()
 	toggle.button_pressed = bool(GameState.get_setting(key, false))
+	toggle.accessibility_name = label
 	toggle.custom_minimum_size = Vector2(66, 44)
 	toggle.toggled.connect(func(on: bool):
 		var saved: bool = GameState.set_setting(key, on)
@@ -277,11 +286,17 @@ func _mission_row(m: Dictionary) -> PanelContainer:
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.max_lines_visible = 1
 	h.add_child(title)
-	var state := "✓" if complete else ("in corso" if attempts > 0 else "—")
+	title.tooltip_text = str(m.get("coding_goal", ""))
+	var evidence := preload("res://scripts/core/learning_evidence.gd").describe(pr)
+	row.tooltip_text = evidence
+	var state := "completa" if complete else ("in corso" if attempts > 0 else "—")
 	h.add_child(Palette.label(state, 12, Palette.GREEN if complete else (Palette.YELLOW if attempts > 0 else Palette.MUTED)))
 	h.add_child(Palette.label("%dt" % attempts, 12, Palette.MUTED))
 	h.add_child(Palette.label("%dp" % best if best > 0 else "—", 12, Palette.MUTED))
 	h.add_child(Palette.label("%da" % hints, 12, Palette.MUTED))
+	var evidence_label := Palette.label(evidence, 12, Palette.MUTED, true)
+	evidence_label.custom_minimum_size.x = 132
+	h.add_child(evidence_label)
 	return row
 
 

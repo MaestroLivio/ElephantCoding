@@ -284,7 +284,7 @@ for target in "${TARGETS[@]}"; do
       webzip="$BASE-Web.zip"
       python3 "$META" zip-web --export "$export_dir" --notices "$NOTICES" --output "$webzip"
       verify_zip "$webzip" licenses/ "$NOTICES"
-      printf '%s\n' '{"signature":"unsigned","checks":["explicit hosting file list","ZIP integrity and notices"],"pending":["browser launch via HTTP/HTTPS","interactive graphics/audio"]}' >"$REPORTS/$target.json"
+      printf '%s\n' '{"signature":"unsigned","checks":["explicit hosting file list including PWA manifest and worker","ZIP integrity and notices"],"pending":["first boot, offline reload and update in Chromium and other supported browsers","interactive graphics/audio"]}' >"$REPORTS/$target.json"
       ;;
     Android)
       apk="$BASE-Android-arm64-debug.apk"

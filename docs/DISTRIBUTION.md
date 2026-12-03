@@ -158,6 +158,19 @@ SharedArrayBuffer né COOP/COEP: la build è single-thread. Aprire
 python3 -m http.server 8000
 ```
 
+La build include un service worker per l'uso senza connessione dopo il primo
+avvio. Servila via HTTPS (HTTP va bene su `localhost`). Apri `index.html` con
+la rete attiva e lascia completare la preparazione della cache anche dopo che
+compare il menu. Poi prova a ricaricare la stessa pagina senza connessione.
+Il browser può eliminare la cache: in quel caso serve
+tornare online. I dati dei profili sono legati al sito e al profilo del
+browser; il backup è un file JSON separato.
+
+Per aggiornare, sostituisci insieme tutti i file dello ZIP sullo stesso
+indirizzo. Dopo l'aggiornamento, chiudi tutte le schede del gioco e riaprilo
+con la rete attiva. Non cancellare i dati del sito per forzare l'aggiornamento:
+potresti perdere i profili locali.
+
 ## Verifiche eseguite
 
 Su questa macchina (macOS, Godot 4.7.2), per la versione **0.1.1**:

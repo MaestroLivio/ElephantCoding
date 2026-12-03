@@ -58,6 +58,17 @@ func _run() -> void:
 	_check(receiver.select_profile(2) and receiver.delete_profile(2, active_id), "deletes the confirmed profile")
 	_check(not FileAccess.get_file_as_string(receiver.save_path).contains(active_id), "primary no longer includes deleted profile")
 	_check(not FileAccess.file_exists(receiver.save_path + ".bak") and _read(group_path) == group, "deletion purges internal backup and leaves the exported copy")
+	for i in range(receiver.profiles.size(), receiver.MAX_PROFILES):
+		_check(receiver.new_profile("Profilo di prova %d" % i), "fills the available slots")
+	var full: Dictionary = receiver.preview_import(group_path)
+	_check(full.full == 1 and full.duplicates == 1 and full.added == 0, "preview accounts for capacity")
+
+	var demo := StateScript.new()
+	demo.save_path = SAVE.get_base_dir().path_join("demo.json")
+	demo.classroom_demo = true
+	_check(demo.new_profile("Dimostrazione") and demo.record_attempt("P1-01", true, 1, 0), "demo can practice in memory")
+	_check(not FileAccess.file_exists(demo.save_path), "demo never writes a profile")
+	demo.free()
 	print("PROFILE STORAGE: %d failures" % failures)
 	quit(0 if failures == 0 else 1)
 

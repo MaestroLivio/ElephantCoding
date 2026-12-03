@@ -52,8 +52,8 @@ func build() -> void:
 
 	box.add_child(_section("VOCE E SOTTOTITOLI"))
 	box.add_child(_toggle_row("Voce narrante", "voice", "Riproduce la voce registrata o la sintesi del sistema."))
-	box.add_child(_toggle_row("Sottotitoli sempre visibili", "subtitles", "Utile in aule rumorose e per chi preferisce leggere."))
-	box.add_child(_toggle_row("Sintesi vocale di riserva", "tts_fallback", "Se manca un clip audio, usa la voce italiana del dispositivo."))
+	box.add_child(_toggle_row("Sottotitoli", "subtitles", "Mostra il testo della narrazione sullo schermo."))
+	box.add_child(_toggle_row("Voce di sistema", "tts_fallback", "Se manca una registrazione, affida il testo alla voce italiana del dispositivo. Dipende dalle impostazioni del sistema."))
 	box.add_child(_volume_row())
 
 	box.add_child(_section("ACCESSIBILITÀ"))
@@ -66,6 +66,8 @@ func build() -> void:
 	box.add_child(_section("CLASSE E PERCORSO"))
 	box.add_child(_toggle_row("Modalità classe", "classroom_mode", "Interfaccia semplificata per la lavagna interattiva."))
 	box.add_child(_toggle_row("Mondi sempre accessibili", "free_worlds", "Se disattivato, i mondi si sbloccano in ordine."))
+	box.add_child(_toggle_row("Ricorda le bozze", "remember_drafts", "Salva il programma nel profilo locale quando lasci una missione. Al rientro non parte da solo."))
+	box.add_child(_toggle_row("Domande di riflessione", "reflection_prompts", "Aggiunge una traccia facoltativa in P1-01 e P4-01."))
 	box.add_child(_toggle_row("Comandi touch", "touch_controls", "Mostra joystick e pulsanti camera nelle scene 3D."))
 
 	box.add_child(_section("DATI DEL PROFILO"))
@@ -138,6 +140,8 @@ func _toggle_row(title: String, key: String, hint: String) -> PanelContainer:
 	v.add_child(Palette.label(hint, 12, Palette.MUTED, true))
 	var toggle := CheckButton.new()
 	toggle.button_pressed = bool(GameState.get_setting(key, false))
+	toggle.accessibility_name = title
+	toggle.accessibility_description = hint
 	toggle.custom_minimum_size = Vector2(74, 52)
 	toggle.focus_mode = Control.FOCUS_ALL
 	toggle.toggled.connect(func(on: bool):

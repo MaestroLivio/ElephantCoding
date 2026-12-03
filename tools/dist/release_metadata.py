@@ -19,6 +19,8 @@ WEB_FILES = (
     "index.html", "index.js", "index.wasm", "index.pck", "index.audio.worklet.js",
     "index.audio.position.worklet.js", "index.png", "index.icon.png",
     "index.apple-touch-icon.png",
+    "index.144x144.png", "index.180x180.png", "index.512x512.png",
+    "index.manifest.json", "index.offline.html", "index.service.worker.js",
 )
 BASE_NOTICES = {
     "LICENSE": "LICENSE",
@@ -26,6 +28,7 @@ BASE_NOTICES = {
     "README.md": "README.md",
     "docs/ATTRIBUTION.md": "ATTRIBUTION.md",
     "docs/TEACHER_GUIDE.md": "TEACHER_GUIDE.md",
+    "docs/SCHEDE_STAMPABILI.md": "SCHEDE_STAMPABILI.md",
 }
 SUFFIXES = {
     "Linux": ("Linux-x86_64.tar.gz", "Linux-x86_64.deb"),
@@ -151,7 +154,16 @@ def zip_web(export, notices, output):
             path = export / name
             if not path.is_file() or not path.stat().st_size:
                 raise ValueError(f"missing or empty Web output: {name}")
-            archive.write(path, name)
+            if name == "index.service.worker.js":
+                # The stock worker fills the PCK/WASM cache on the second load.
+                # Finish the whole cache during install so a first visit suffices.
+                worker = path.read_text()
+                preload = "cache.addAll(CACHED_FILES)"
+                if worker.count(preload) != 1:
+                    raise ValueError("unexpected Godot PWA cache installation code")
+                archive.writestr(name, worker.replace(preload, f"cache.addAll({json.dumps([f for f in WEB_FILES if f != name])})"))
+            else:
+                archive.write(path, name)
         for path in sorted(notices.iterdir()):
             archive.write(path, f"licenses/{path.name}")
 

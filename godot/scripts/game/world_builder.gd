@@ -161,7 +161,7 @@ func build_mission(m: Dictionary) -> Dictionary:
 			var tile := _box(root, Vector3(CELL * 0.98, 0.12, CELL * 0.98), cell_to_world(Vector2i(x, y), -0.06), col)
 			tile.name = "Tile_%d_%d" % [x, y]
 	# grid lines
-	var line_col: Color = accent.lerp(Color.WHITE, 0.3)
+	var line_col := Color("#263349") if ground.get_luminance() > 0.22 else Color("#cbd5e1")
 	var w: int = max_x - min_x + 1
 	var h: int = max_y - min_y + 1
 	for i in range(w + 1):
@@ -193,7 +193,7 @@ func build_mission(m: Dictionary) -> Dictionary:
 	# start marker
 	var spawn_c = m.get("spawn", {}).get("cell", [0, 0])
 	var spawn_cell := Vector2i(int(spawn_c[0]), int(spawn_c[1]))
-	var start_ring := _cylinder(root, CELL * 0.40, 0.04, cell_to_world(spawn_cell, 0.02), Palette.TEAL, 1.4)
+	var start_ring := _cylinder(root, CELL * 0.37, 0.04, cell_to_world(spawn_cell, 0.02), Palette.TEAL, 0.15)
 	start_ring.name = "StartRing"
 
 	# trace
@@ -223,8 +223,9 @@ func build_mission(m: Dictionary) -> Dictionary:
 	if m.get("goal", {}).has("reach"):
 		var rc = m.goal.reach
 		var rp := cell_to_world(Vector2i(int(rc[0]), int(rc[1])), 0.025)
-		var ring := _cylinder(root, CELL * 0.38, 0.035, rp, Palette.YELLOW, 1.8)
+		var ring := _cylinder(root, CELL * 0.39, 0.035, rp, Palette.YELLOW, 0.2)
 		ring.name = "GoalRing"
+		_label(root, "META", rp + Vector3(0, 1.63, 0), Palette.CREAM, 44, 0.007)
 
 	return {"root": root, "nilo": nilo, "bounds": bounds, "cell_size": CELL, "entity_nodes": entity_nodes, "builder": self}
 

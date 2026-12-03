@@ -138,7 +138,13 @@ func _build_ui() -> void:
 	strip_head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sv.add_child(strip_head)
 	strip_head.add_child(Palette.label("MISSIONI DEL MONDO", 13, Palette.MUTED))
-	strip_head.add_child(Palette.label("Scegli una missione: tocca una scheda oppure usa Tab e Invio.", 12, Palette.MUTED))
+	var suggestion := preload("res://scripts/core/learning_evidence.gd").suggest(ids,
+		GameState.current_profile().get("progress", {}),
+		bool(GameState.get_setting("review_suggestions", false)), int(Time.get_unix_time_from_system()))
+	var advice := "Tocca una scheda oppure usa Tab e Invio."
+	if not suggestion.is_empty():
+		advice = "Suggerimento %s · %s" % [suggestion.id, suggestion.reason]
+	strip_head.add_child(Palette.label(advice, 12, Palette.MUTED, true))
 
 	var scroll := Palette.scroll()
 	_mission_scroll = scroll

@@ -26,6 +26,8 @@ var _tabs: HBoxContainer
 var _blocks_tab: Button
 var _text_tab: Button
 var _restore_starter: Button
+var _undo_tiles: Button
+var _read_tiles: Button
 var _stack: Control
 var _block_scroll: ScrollContainer
 var _block_list: VBoxContainer
@@ -40,6 +42,8 @@ var _error_line := 0
 var _graphic := false
 var _source_notice: Label
 var _row_focus: Array = []
+var _tile_history: Array[Array] = []
+var _last_blocks: Array = []
 
 
 func _ready() -> void:
@@ -68,8 +72,20 @@ func _build_chrome() -> void:
 
 	_restore_starter = Palette.ghost_button("Ripristina l’inizio", 13)
 	_restore_starter.hide()
-	_restore_starter.pressed.connect(func(): set_source(str(mission.get("starter_program", ""))))
+	_restore_starter.pressed.connect(func():
+		_load_source(str(mission.get("starter_program", "")), true)
+		_switch_tab(current_tab)
+		_model_changed()
+		_rebuild())
 	head.add_child(_restore_starter)
+	_undo_tiles = _mini("↶", "Annulla l’ultima modifica alle tessere", true)
+	_undo_tiles.focus_mode = Control.FOCUS_ALL
+	_undo_tiles.pressed.connect(_undo_tile_change)
+	head.add_child(_undo_tiles)
+	_read_tiles = Palette.ghost_button("Leggi il codice", 13)
+	_read_tiles.pressed.connect(_show_tile_text)
+	_read_tiles.hide()
+	head.add_child(_read_tiles)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -172,7 +188,9 @@ func set_mission(p_mission: Dictionary) -> void:
 	if not _graphic:
 		_reset_block_model()
 	_load_source(str(mission.get("starter_program", "")), true)
+	_reset_tile_history()
 	_restore_starter.visible = _graphic and not str(mission.get("starter_program", "")).is_empty()
+	_read_tiles.visible = _graphic and str(mission.get("id", "")) in ["INF-01", "P1-01", "P2-01"]
 	_apply_mode_visibility()
 	_rebuild_palette()
 	_rebuild()
@@ -192,6 +210,24 @@ func is_graphic() -> bool:
 	return _graphic
 
 
+func _show_tile_text() -> void:
+	var dialog := AcceptDialog.new()
+	dialog.title = "Dalle tessere al codice"
+	dialog.exclusive = true
+	dialog.ok_button_text = "Torna alle tessere"
+	dialog.dialog_autowrap = true
+	var prompt := "↑ AVANTI: una cella. Aggiungi una freccia e cerca la nuova riga."
+	match str(mission.get("id", "")):
+		"P1-01": prompt = "↑ AVANTI: una cella. Aumenta il numero su una tessera e leggi di nuovo la sua riga."
+		"P2-01": prompt = "↑ AVANTI: una cella. ↺ SINISTRA e ↻ DESTRA cambiano la direzione, senza avanzare."
+	var source := get_source()
+	dialog.dialog_text = prompt + "\n\n" + (source if not source.is_empty() else "Il programma è ancora vuoto.")
+	add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(530, 240))
+
+
 func get_source() -> String:
 	if current_tab == "text":
 		return _code.text if _code != null else _text_source
@@ -200,6 +236,7 @@ func get_source() -> String:
 
 func set_source(text: String, sync_text_tab := true) -> void:
 	_load_source(text, sync_text_tab)
+	_reset_tile_history()
 	if _graphic:
 		_rebuild()
 		_switch_tab(current_tab)
@@ -280,6 +317,7 @@ func _switch_tab(tab: String) -> void:
 		_text_panel.visible = tab == "text"
 	_blocks_tab.add_theme_stylebox_override("normal", Palette.style(Palette.PURPLE if tab == "blocks" else Palette.CARD_LIGHT, 14))
 	_text_tab.add_theme_stylebox_override("normal", Palette.style(Palette.PURPLE if tab == "text" else Palette.CARD_LIGHT, 14))
+	_undo_tiles.visible = tab == "blocks"
 	if tab == "text" and _code != null:
 		_code.grab_focus()
 
@@ -462,8 +500,47 @@ func _add_block(op: String) -> void:
 
 
 func _model_changed() -> void:
+	if blocks != _last_blocks:
+		_tile_history.append(_last_blocks)
+		if _tile_history.size() > 30:
+			_tile_history.pop_front()
+		_last_blocks = blocks.duplicate(true)
+		_undo_tiles.disabled = false
 	clear_error()
 	source_changed.emit(get_source())
+
+
+func _reset_tile_history() -> void:
+	_tile_history.clear()
+	_last_blocks = blocks.duplicate(true)
+	_undo_tiles.disabled = true
+
+
+func _undo_tile_change() -> void:
+	if _tile_history.is_empty():
+		return
+	blocks = _tile_history.pop_back()
+	_last_blocks = blocks.duplicate(true)
+	_target = blocks
+	_target_name = "programma"
+	var keep_focus := _undo_tiles.has_focus()
+	_undo_tiles.disabled = _tile_history.is_empty()
+	_rebuild()
+	if keep_focus and _undo_tiles.disabled:
+		_focus_palette()
+	clear_error()
+	source_changed.emit(get_source())
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if current_tab != "blocks" or _tile_history.is_empty():
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_Z \
+			and (event.ctrl_pressed or event.meta_pressed) and not event.shift_pressed:
+		var focused := get_viewport().gui_get_focus_owner()
+		if focused != null and is_ancestor_of(focused):
+			_undo_tile_change()
+			get_viewport().set_input_as_handled()
 
 
 func _contains_target(arr: Array) -> bool:

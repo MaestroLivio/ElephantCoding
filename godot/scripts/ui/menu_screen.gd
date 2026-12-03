@@ -101,6 +101,10 @@ func _build_ui() -> void:
 	settings.custom_minimum_size = Vector2(0, 56)
 	settings.pressed.connect(func(): go("settings"))
 	grid.add_child(settings)
+	if not GameState.classroom_assignment().is_empty():
+		var assigned := Palette.ghost_button("ATTIVITÀ ASSEGNATA", 16)
+		assigned.pressed.connect(func(): go("mission", {"mission_id": preload("res://scripts/core/classroom_activity.gd").ID}))
+		grid.add_child(assigned)
 
 	box.add_child(Palette.spacer(2))
 
@@ -119,7 +123,7 @@ func _build_ui() -> void:
 	grow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	footer.add_child(grow)
-	footer.add_child(Palette.label("v0.1.1 · CC BY 4.0", 13, Palette.MUTED))
+	footer.add_child(Palette.label("v%s · CC BY 4.0" % ProjectSettings.get_setting("application/config/version"), 13, Palette.MUTED))
 
 	# top-right profile card
 	var profile := PanelContainer.new()

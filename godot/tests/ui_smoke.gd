@@ -152,8 +152,46 @@ func _run() -> void:
 				await process_frame
 				_check(root.gui_get_focus_owner() == main.current._mission_cards["P1-09"], "back returns to the selected mission card")
 				_check(main.screen_layer.get_child_count() == 1 and main.viewport.get_child_count() == 1, "one screen and stage after returning")
+	await _test_draft(game_state)
+	await _test_classroom_assignment(game_state)
 
 	_finish()
+
+
+func _test_draft(game_state: Node) -> void:
+	game_state.set_setting("remember_drafts", true)
+	main.show_screen("mission", {"world_id": "giardino", "mission_id": "P1-01"})
+	if not await _wait_screen("mission", "P1-01"):
+		return
+	main.current.editor.set_source("AVANTI 2")
+	main.current._return_to_hub()
+	if not await _wait_screen("hub"):
+		return
+	main.show_screen("mission", {"world_id": "giardino", "mission_id": "P1-01"})
+	if await _wait_screen("mission", "P1-01"):
+		_check(main.current.editor.get_source() == "AVANTI 2" and main.current.playback.events.is_empty(),
+			"opt-in draft reopens without executing")
+
+
+func _test_classroom_assignment(game_state: Node) -> void:
+	const Activity = preload("res://scripts/core/classroom_activity.gd")
+	var sheet := {"app": "ElephantCoding-attivita", "schema_version": 1,
+		"title": "Scheda di prova", "target": [2, 1], "example": "VAI A (2,1)"}
+	var invalid := sheet.duplicate(true)
+	invalid.title = "Da rifiutare"
+	invalid.example = "DESTRA"
+	_check(not game_state.assign_classroom_activity(invalid), "teacher cannot assign an example that fails")
+	_check(game_state.assign_classroom_activity(sheet), "teacher assigns a validated activity")
+	game_state.load_state()
+	_check(game_state.classroom_assignment().get("title") == sheet.title, "assignment survives reload")
+	main.show_screen("mission", {"mission_id": Activity.ID})
+	if await _wait_screen("mission", Activity.ID):
+		var practice = main.current
+		practice.editor.set_source(sheet.example)
+		practice._execute(false)
+		_step_playback(practice)
+		_check(practice.result.success and game_state.progress_for(Activity.ID).attempts == 0,
+			"assigned activity is playable without changing curriculum progress")
 
 
 func _wait_screen(screen_name: String, mission_id := "") -> bool:

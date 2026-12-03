@@ -124,6 +124,9 @@ func _check_editor() -> void:
 		var focused := root.gui_get_focus_owner()
 		_check(focused != null and focused.accessibility_name.begins_with("Elimina: SINISTRA"), "deletion focuses adjacent block")
 		_check(not editor.get_source().contains("AVANTI"), "nested block removed")
+	if _tab_to(func(b: Button): return b == editor._undo_tiles, "undo last tile change"):
+		_key(KEY_ENTER)
+		_check(editor.get_source().contains("DESTRA\n\tAVANTI 3"), "undo restores only the deletion")
 
 	var unsupported := "AVANTI\nRIPETI x2 { DESTRA; IMPOSTA variabile = 1 }\nSINISTRA"
 	editor.set_source(unsupported)

@@ -42,6 +42,9 @@ func _ready() -> void:
 	_apply_theme()
 	GameState.settings_changed.connect(_on_settings_changed)
 	show_screen("menu")
+	var issues := MissionRepository.issues()
+	if not issues.is_empty():
+		show_toast("Contenuto non caricato: " + issues[0], 7.0, Palette.CORAL)
 	if GameState.PACKAGE_CHECK in OS.get_cmdline_user_args():
 		_check_package()
 
@@ -51,6 +54,7 @@ func _check_package() -> void:
 	var simulator := CodingSimulator.new()
 	simulator.setup(mission)
 	var valid: bool = current_name == "menu" and MissionRepository.data_root() == "res://data" \
+		and MissionRepository.issues().is_empty() \
 		and MissionRepository.missions().size() >= 90 and MissionRepository.worlds().size() >= 9 \
 		and simulator.run(str(mission.get("reference_program", ""))).success
 	for file in ["LICENSE", "Godot-LICENSE.txt", "Godot-COPYRIGHT.txt", "BUILD_SOURCE.json"]:
@@ -166,11 +170,20 @@ func show_screen(screen_name: String, p_args: Dictionary = {}) -> void:
 		return
 	if screen_name == "mission":
 		var id := str(p_args.get("mission_id", ""))
-		var mission := MissionRepository.mission(id)
+		var mission := find_mission(p_args)
 		if mission.is_empty() or str(p_args.get("world_id", mission.get("world", ""))) != str(mission.world):
 			show_toast("Missione non disponibile: " + id, 4.5, Palette.CORAL)
 			return
 	_request_screen(screen_name, p_args, true)
+
+
+func find_mission(route: Dictionary) -> Dictionary:
+	var id := str(route.get("mission_id", ""))
+	const Activity = preload("res://scripts/core/classroom_activity.gd")
+	if id == Activity.ID:
+		var checked := Activity.validate(GameState.classroom_assignment())
+		return Activity.mission(checked.data) if checked.error.is_empty() else {}
+	return MissionRepository.mission(id, str(route.get("variant_id", "")))
 
 
 func _request_screen(screen_name: String, p_args: Dictionary, remember: bool, view := {}) -> void:

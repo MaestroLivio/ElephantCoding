@@ -12,15 +12,16 @@ const SAVE_PATH := "user://elephantcoding_profile.json"
 const SCHEMA_VERSION := 2
 const MAX_PROFILES := 8
 const PACKAGE_CHECK := "--elephantcoding-package-check"
+const CLASSROOM_DEMO := "--elephantcoding-demo"
 const EXPORT_DIR := "user://exports"
 const COPY_WARNING := "Le copie esportate non cambiano: elimina tu i file che non servono più. Le copie già condivise restano ai destinatari."
-const RESET_WARNING := "Cancella progressi, creazioni, badge e appunti del profilo attivo e rimuove il precedente backup interno. Non si può annullare."
+const RESET_WARNING := "Cancella progressi, creazioni, bozze, badge e appunti del profilo attivo e rimuove il precedente backup interno. Non si può annullare."
 
 const DEFAULT_SETTINGS := {
 	"camera_mode": "fixed",
 	"subtitles": true,
 	"voice": true,
-	"tts_fallback": true,
+	"tts_fallback": false,
 	"volume": 0.9,
 	"high_contrast": false,
 	"reduce_motion": false,
@@ -33,6 +34,9 @@ const DEFAULT_SETTINGS := {
 	"teacher_pin": "",
 	"language": "it",
 	"free_worlds": true,
+	"remember_drafts": false,
+	"reflection_prompts": false,
+	"review_suggestions": false,
 }
 
 var profiles: Array = []
@@ -45,13 +49,16 @@ var storage_error := ""
 var _expected := {}
 var _load_blocked := true
 var _recovery_path := ""
+var classroom_demo := false
 
 
 func _ready() -> void:
-	if PACKAGE_CHECK in OS.get_cmdline_user_args():
+	var options := OS.get_cmdline_user_args()
+	classroom_demo = CLASSROOM_DEMO in options
+	if classroom_demo or PACKAGE_CHECK in options:
 		settings = DEFAULT_SETTINGS.duplicate()
 		settings["voice"] = false
-		profiles = [_default_profile("Verifica")]
+		profiles = [_default_profile("Dimostrazione (non salvata)" if classroom_demo else "Verifica")]
 		return
 	load_state()
 
@@ -115,11 +122,19 @@ func _valid_profile(p: Variant) -> bool:
 		for key in ["attempts", "best_steps", "hints"]:
 			if not _is_count(record.get(key, 0)):
 				return false
+		if record.has("last_success_at") and (not (record.last_success_at is String) or not _is_count(record.get("last_success_hints", 0))):
+			return false
 	for badge in p.get("badges", []):
 		if not (badge is String):
 			return false
 	for creation in p.get("creations", []):
 		if not (creation is Dictionary):
+			return false
+	var drafts: Variant = p.get("drafts", {})
+	if not (drafts is Dictionary):
+		return false
+	for draft in drafts.values():
+		if not (draft is String) or draft.length() > DSLParser.MAX_SOURCE_CHARS:
 			return false
 	return not p.has("notes") or p.notes is String or p.notes is Array
 
@@ -199,7 +214,7 @@ func _lock_path() -> String:
 
 
 func storage_locked() -> bool:
-	return DirAccess.dir_exists_absolute(_lock_path())
+	return not classroom_demo and DirAccess.dir_exists_absolute(_lock_path())
 
 
 func can_restore_backup() -> bool:
@@ -306,6 +321,8 @@ func _replace_locked(text: String, purge: bool, restore: bool) -> bool:
 
 
 func save_state(purge := false) -> bool:
+	if classroom_demo:
+		return true
 	var payload := {
 		"schema_version": SCHEMA_VERSION,
 		"active": active_index,
@@ -342,6 +359,10 @@ func _normalise_profiles(list: Array) -> Array:
 		}
 		if p.has("notes"):
 			profile.notes = p.notes
+		if p.has("drafts"):
+			profile.drafts = p.drafts
+		if p.get("classroom_assignment") is Dictionary:
+			profile.classroom_assignment = p.classroom_assignment
 		if p.has("profile_id"):
 			profile.profile_id = p.profile_id
 		else:
@@ -452,6 +473,9 @@ func record_attempt(mission_id: String, success: bool, steps: int, hints_used: i
 	pr["last_at"] = Time.get_datetime_string_from_system(true)
 	if success:
 		pr["completed"] = true
+		pr["last_success_at"] = pr["last_at"]
+		pr["last_success_epoch"] = int(Time.get_unix_time_from_system())
+		pr["last_success_hints"] = hints_used
 		var best := int(pr.get("best_steps", 0))
 		if best <= 0 or steps < best:
 			pr["best_steps"] = steps
@@ -517,6 +541,8 @@ func reset_progress(expected_id := "") -> bool:
 	p.creations = []
 	p.badges = []
 	p.erase("notes")
+	p.erase("drafts")
+	p.erase("classroom_assignment")
 	if not save_state(true):
 		profiles[active_index] = previous
 		return false
@@ -535,9 +561,48 @@ func add_creation(creation: Dictionary) -> bool:
 	return false
 
 
+func draft_for(mission_id: String) -> Variant:
+	return current_profile().get("drafts", {}).get(mission_id)
+
+
+func classroom_assignment() -> Dictionary:
+	var assignment = current_profile().get("classroom_assignment", {})
+	return assignment if assignment is Dictionary else {}
+
+
+func assign_classroom_activity(data: Dictionary) -> bool:
+	var checked := preload("res://scripts/core/classroom_activity.gd").validate(data)
+	if not checked.error.is_empty():
+		return _storage_fail(checked.error)
+	var profile := current_profile()
+	var previous := classroom_assignment()
+	profile.classroom_assignment = checked.data
+	if save_state():
+		return true
+	profile.classroom_assignment = previous
+	return false
+
+
+func remember_draft(mission_id: String, source: Variant) -> bool:
+	var profile := current_profile()
+	var previous: Dictionary = profile.get("drafts", {})
+	if previous.get(mission_id) == source:
+		return true
+	var drafts := previous.duplicate()
+	if source == null:
+		drafts.erase(mission_id)
+	else:
+		drafts[mission_id] = source
+	profile.drafts = drafts
+	if save_state():
+		return true
+	profile.drafts = previous
+	return false
+
+
 func export_preview(group := false) -> String:
 	if group:
-		return "%d profili: nomi, identificativi, progressi, badge e creazioni. Preferenze e PIN esclusi." % profiles.size()
+		return "%d profili: nomi, identificativi, progressi, badge, creazioni e bozze. Preferenze e PIN esclusi." % profiles.size()
 	return "Solo «%s»: nome, identificativo, stato missioni, tentativi, passi migliori, aiuti e badge. Nessuna creazione, preferenza o PIN." % current_nickname()
 
 
@@ -558,9 +623,16 @@ func _export_profile(profile: Dictionary, group: bool, include_notes: bool) -> D
 		}
 		if group and record.has("last_at"):
 			result.progress[id].last_at = record.last_at
+		if record.has("last_success_at"):
+			result.progress[id].last_success_hints = record.get("last_success_hints", 0)
+			if group:
+				result.progress[id].last_success_at = record.last_success_at
+				result.progress[id].last_success_epoch = record.get("last_success_epoch", 0)
 	if group:
 		result.created_at = profile.created_at
 		result.creations = profile.creations
+		if profile.has("drafts"):
+			result.drafts = profile.drafts
 	if include_notes and profile.has("notes"):
 		result.notes = profile.notes
 	return result

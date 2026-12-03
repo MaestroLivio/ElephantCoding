@@ -4,13 +4,13 @@
   "world": "metropoli",
   "school_level": "S3",
   "age_hint": "13-14 anni",
-  "title": "Il laboratorio di test",
+  "title": "Contare gli esiti di test",
   "editor": "systems",
-  "narrative": "Il motore genera casi limite: lista vuota, ostacolo alla partenza, destinazione irraggiungibile.",
-  "coding_goal": "Progettare test unitari e proprietà invarianti, con feedback leggibile.",
+  "narrative": "Il registro di esempio rappresenta otto prove già riuscite. Calcola il numero di esiti positivi.",
+  "coding_goal": "Accumula un conteggio a partire dagli esiti; non progettare ancora una suite.",
   "math_objective": "Logica, casi limite e controesempi.",
-  "success_text": "Almeno 8/8 test verdi incluse condizioni limite.",
-  "extension": "Scrivere un test di proprietà per la conservazione degli oggetti.",
+  "success_text": "Il riepilogo conta otto esiti positivi.",
+  "extension": "Proponi una prova che faccia fallire una versione difettosa, poi descrivi una proprietà che dovrebbe sempre valere.",
   "design_reference": "«ASSERT percorso non attraversa muri; ASSERT energia>=0» e test parametrizzati.",
   "grid": {
     "min_x": 0,
@@ -65,7 +65,7 @@
     }
   ],
   "optional_extensions": [
-    "Scrivere un test di proprietà per la conservazione degli oggetti."
+    "Proponi una prova che faccia fallire una versione difettosa, poi descrivi una proprietà che dovrebbe sempre valere."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -76,7 +76,7 @@
     "s3",
     "systems"
   ],
-  "narration_line": "Il laboratorio di test. Il motore genera casi limite: lista vuota, ostacolo alla partenza, destinazione irraggiungibile.",
+  "narration_line": "Contare gli esiti di test. Il registro di esempio rappresenta otto prove già riuscite. Calcola il numero di esiti positivi.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#22223b",

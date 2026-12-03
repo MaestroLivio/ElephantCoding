@@ -10,7 +10,7 @@
   "coding_goal": "Tradurre una frase operativa in comando testuale naturale.",
   "math_objective": "Numeri naturali, quantità e distanza.",
   "success_text": "Parser accetta il comando e raggiunge la fontana.",
-  "extension": "Cambiare 3 in 2 e prevedere lo scarto.",
+  "extension": "Prova il comando AVANTI 3. Poi cambia 3 in 2 e prevedi dove si fermerà Nilo.",
   "design_reference": "Scrivere «AVANTI 3» e premere ESEGUI.",
   "grid": {
     "min_x": 0,
@@ -77,7 +77,7 @@
     }
   ],
   "optional_extensions": [
-    "Cambiare 3 in 2 e prevedere lo scarto."
+    "Prova il comando AVANTI 3. Poi cambia 3 in 2 e prevedi dove si fermerà Nilo."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

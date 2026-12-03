@@ -9,7 +9,7 @@
   "narrative": "Posto di raccolta al punto (3,2), con nastro guida che invita a muoversi lungo assi separati.",
   "coding_goal": "Distinguere componente orizzontale e verticale.",
   "math_objective": "Traslazioni orizzontali e verticali.",
-  "success_text": "Il registro mostra (0,0)→(3,0)→(3,2).",
+  "success_text": "Nilo ha raggiunto (3,2) passando prima per (3,0).",
   "extension": "Invertire l'ordine di X e Y in un'area libera.",
   "design_reference": "«MUOVI X +3; MUOVI Y +2».",
   "grid": {
@@ -48,6 +48,16 @@
     "reach": [
       3,
       2
+    ],
+    "visit_order": [
+      [
+        3,
+        0
+      ],
+      [
+        3,
+        2
+      ]
     ]
   },
   "hints": [
@@ -73,6 +83,11 @@
     {
       "name": "incomplete_fails",
       "program": "DESTRA",
+      "expect_success": false
+    },
+    {
+      "name": "same_arrival_wrong_axis_order",
+      "program": "MUOVI Y +2\nMUOVI X +3",
       "expect_success": false
     }
   ],

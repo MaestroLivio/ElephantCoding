@@ -9,8 +9,8 @@
   "narrative": "Sequenza di pesi [5,2,4,1,3]; un braccio può scambiare elementi adiacenti.",
   "coding_goal": "Implementare algoritmo di ordinamento visivo semplice.",
   "math_objective": "Relazioni d'ordine, permutazioni.",
-  "success_text": "Output [1,2,3,4,5], multinsieme conservato.",
-  "extension": "Confrontare il numero di scambi con una lista già ordinata.",
+  "success_text": "I pesi dati ora sono in ordine crescente, con tutti i valori originali.",
+  "extension": "Prova una lista già ordinata e una con duplicati. In quale caso servono scambi?",
   "design_reference": "Bubble sort guidato con due cicli e comando SCAMBIA(i,i+1).",
   "grid": {
     "min_x": 0,
@@ -39,7 +39,7 @@
   "sensors": {},
   "timers": [],
   "allowed_ops": [],
-  "reference_program": "PER i DA 0 A 3 { PER j DA 0 A 3 { SE pesi[j] > pesi[j+1] ALLORA { SCAMBIA(pesi, j, j+1) } } }",
+  "reference_program": "IMPOSTA limite = LUNGHEZZA(pesi) - 2\nSE limite >= 0 ALLORA {\n  PER i DA 0 A limite {\n    PER j DA 0 A limite { SE pesi[j] > pesi[j + 1] ALLORA { SCAMBIA(pesi, j, j + 1) } }\n  }\n}",
   "starter_program": "",
   "goal": {
     "vars": {
@@ -69,17 +69,40 @@
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "PER i DA 0 A 3 { PER j DA 0 A 3 { SE pesi[j] > pesi[j+1] ALLORA { SCAMBIA(pesi, j, j+1) } } }",
+      "program": "IMPOSTA limite = LUNGHEZZA(pesi) - 2\nSE limite >= 0 ALLORA {\n  PER i DA 0 A limite {\n    PER j DA 0 A limite { SE pesi[j] > pesi[j + 1] ALLORA { SCAMBIA(pesi, j, j + 1) } }\n  }\n}",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
       "program": "IMPOSTA pesi = [5,2,4,1,3]",
       "expect_success": false
+    },
+    {
+      "name": "different_length_preserves_duplicates",
+      "program": "IMPOSTA limite = LUNGHEZZA(pesi) - 2\nSE limite >= 0 ALLORA {\n  PER i DA 0 A limite {\n    PER j DA 0 A limite { SE pesi[j] > pesi[j + 1] ALLORA { SCAMBIA(pesi, j, j + 1) } }\n  }\n}",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "pesi": [
+            4,
+            1,
+            1
+          ]
+        },
+        "goal": {
+          "vars": {
+            "pesi": [
+              1,
+              1,
+              4
+            ]
+          }
+        }
+      }
     }
   ],
   "optional_extensions": [
-    "Confrontare il numero di scambi con una lista già ordinata."
+    "Prova una lista già ordinata e una con duplicati. In quale caso servono scambi?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

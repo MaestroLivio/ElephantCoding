@@ -9,8 +9,8 @@
   "narrative": "Cinque sensori restituiscono 8,10,12,9,11; calcolare e mostrare media.",
   "coding_goal": "Usare accumulatore e divisione per n.",
   "math_objective": "Media aritmetica 10 e significato del denominatore.",
-  "success_text": "Risultato numerico 10 e controllo corretto con elenco vuoto.",
-  "extension": "Aggiungere una lettura e aggiornare la media.",
+  "success_text": "La media del campione dato vale 10.",
+  "extension": "Prova una lista con un numero diverso di letture. Che cosa dovrebbe dire il programma quando la lista è vuota?",
   "design_reference": "«somma=0; PER OGNI v IN letture { somma+=v }; media=somma/LUNGHEZZA(letture)».",
   "grid": {
     "min_x": 0,
@@ -70,10 +70,28 @@
       "name": "incomplete_fails",
       "program": "IMPOSTA media = 0",
       "expect_success": false
+    },
+    {
+      "name": "different_sample_size",
+      "program": "IMPOSTA somma = 0\nPER OGNI v IN letture { somma = somma + v }\nIMPOSTA media = somma / LUNGHEZZA(letture)",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "letture": [
+            2,
+            4
+          ]
+        },
+        "goal": {
+          "vars": {
+            "media": 3
+          }
+        }
+      }
     }
   ],
   "optional_extensions": [
-    "Aggiungere una lettura e aggiornare la media."
+    "Prova una lista con un numero diverso di letture. Che cosa dovrebbe dire il programma quando la lista è vuota?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

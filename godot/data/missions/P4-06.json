@@ -9,8 +9,8 @@
   "narrative": "Due giardini ai punti (2,4) e (4,2) in griglia libera.",
   "coding_goal": "Prevedere l'effetto di scambiare ascissa e ordinata.",
   "math_objective": "Simmetria rispetto alla retta x=y, intuitiva.",
-  "success_text": "Due bandiere posizionate nei punti esatti in ordine.",
-  "extension": "Segnare altri due punti speculari.",
+  "success_text": "Nilo ha visitato prima (2,4), poi (4,2).",
+  "extension": "Disegna la diagonale x = y su carta. Specchia i due punti; che cosa accade a (3,3)?",
   "design_reference": "«VAI A (2,4); VAI A (4,2)».",
   "grid": {
     "min_x": 0,
@@ -87,7 +87,7 @@
     }
   ],
   "optional_extensions": [
-    "Segnare altri due punti speculari."
+    "Disegna la diagonale x = y su carta. Specchia i due punti; che cosa accade a (3,3)?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

@@ -327,23 +327,44 @@ add(id="INF-10", world="savana", heading="N", route=[[0, 1], [1, 1], [1, 2]], ac
 add(id="P1-01", world="giardino", route=[[1, 0], [2, 0], [3, 0], [4, 0]], entities=[{"id": "p101-target", "kind": "target", "cell": [4, 0], "label": "Serra", "glyph": "H"}])
 add(id="P1-02", world="giardino", route=[[1, 0], [2, 0], [3, 0], [4, 0], [5, 0]], entities=[{"id": "p102-target", "kind": "target", "cell": [5, 0], "label": "Riva", "glyph": "~"}])
 add(id="P1-03", world="giardino", heading="N", route=[[1, 0]], actions={"1,0": "RACCOGLI"}, entity_label="Insegna")
-add(id="P1-04", world="giardino", route=[[1, 0], [1, 1]], actions={"1,0": "PRENDI", "1,1": "DEPOSITA"}, entity_label="Semi")
+add(id="P1-04", world="giardino", route=[[1, 0], [1, 1]], actions={"1,0": "PRENDI", "1,1": "DEPOSITA"}, entity_label="Semi", event_counts={"deposita": 1}, tests=[{"name": "activate_instead_of_deposit", "program": "AVANTI 1\nPRENDI\nSINISTRA\nAVANTI 1\nTOCCA", "expect_success": False}])
 add(id="P1-05", world="giardino", route=[[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0]], entities=[{"id": "p105-target", "kind": "target", "cell": [8, 0], "label": "Traguardo", "glyph": "F"}])
 add(id="P1-06", world="giardino", spawn=[0, 2], heading="N", route=[[0, 3], [1, 3], [1, 2]], entities=[{"id": "p106-target", "kind": "target", "cell": [1, 2], "label": "Fontana", "glyph": "O"}])
 add(id="P1-07", world="giardino", route=[[1, 0], [2, 0], [3, 0]], actions={"1,0": "TOCCA", "2,0": "TOCCA", "3,0": "TOCCA"}, entity_label="Piastrella")
 add(id="P1-08", world="giardino", route=[[1, 0], [2, 0], [3, 0], [4, 0], [5, 0]], actions={"5,0": "APRI"}, entities=[{"id": "p108-target", "kind": "target", "cell": [5, 0], "label": "Porta 9", "glyph": "9"}], obstacles=[[4, 1], [5, 1]], entity_label="Porta")
-add(id="P1-09", world="giardino", route=[[1, 0], [1, 1], [2, 1], [2, 2]], entities=[{"id": "p109-target", "kind": "target", "cell": [2, 2], "label": "Lanterna", "glyph": "L"}], starter_program="AVANTI 1\nDESTRA\nAVANTI 2\nSINISTRA\nAVANTI 1", wrong="AVANTI 1\nDESTRA\nAVANTI 2")
+DEBUG_REFERENCE = "AVANTI 1\nSINISTRA\nAVANTI 1\nDESTRA\nAVANTI 1\nSINISTRA\nAVANTI 1"
+P109_STARTER = DEBUG_REFERENCE.replace("SINISTRA", "DESTRA", 1)
+add(id="P1-09", world="giardino", route=[[1, 0], [1, 1], [2, 1], [2, 2]],
+    entities=[{"id": "p109-target", "kind": "target", "cell": [2, 2], "label": "Lanterna", "glyph": "L"}],
+    program=DEBUG_REFERENCE, starter_program=P109_STARTER, wrong=P109_STARTER)
 add(id="P1-10", world="giardino", route=[[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0]], actions={"2,0": "ACCENDI", "5,0": "ACCENDI"}, entities=[{"id": "p110-target", "kind": "target", "cell": [6, 0], "label": "Piazza", "glyph": "P"}], entity_label="Lanterna")
 
 # --- PRIMARIA 2 ------------------------------------------------------------
 add(id="P2-01", world="officina", route=[[1, 0], [2, 0], [3, 0], [4, 0]], entities=[{"id": "p201-target", "kind": "target", "cell": [4, 0], "label": "Banco", "glyph": "B"}])
-add(id="P2-02", world="officina", heading="N", route=[[0, 1], [1, 1], [2, 1]], entities=[{"id": "p202-target", "kind": "target", "cell": [2, 1], "label": "Pista a L", "glyph": "L"}])
+MIRROR_GRID = {"min_x": 0, "min_y": 0, "max_x": 4, "max_y": 2}
+MIRROR_SPAWN = [2, 0]
+P202_ROUTE = [[2, 1], [3, 1], [4, 1]]
+add(id="P2-02", world="officina", grid=MIRROR_GRID, spawn=MIRROR_SPAWN, heading="N",
+    route=P202_ROUTE, ordered_visits=True,
+    entities=[{"id": "p202-target", "kind": "target", "cell": [4, 1], "label": "Pista a L", "glyph": "L"}])
 add(id="P2-03", world="officina", route=[[1, 0], [2, 0], [3, 0], [4, 0], [5, 0]], entities=[{"id": "p203-target", "kind": "target", "cell": [5, 0], "label": "Piattaforma", "glyph": "P"}], obstacles=[[0, 1], [1, 1], [2, 1]])
 add(id="P2-04", world="officina", spawn=[0, 2], heading="N", route=[[0, 3], [1, 3], [1, 2]], entities=[{"id": "p204-target", "kind": "target", "cell": [1, 2], "label": "Filo", "glyph": "F"}])
-add(id="P2-05", world="officina", heading="N", route=[[0, 1], [1, 1], [2, 1]], entities=[{"id": "p205-target", "kind": "target", "cell": [2, 1], "label": "Meta speculare", "glyph": "S"}])
-add(id="P2-06", world="officina", route=[[1, 0], [2, 0]], entities=[{"id": "p206-target", "kind": "target", "cell": [2, 0], "label": "Cassa", "glyph": "C"}], obstacles=[[3, 0], [3, 1], [4, 0]])
+P205_ROUTE = [[2 * MIRROR_SPAWN[0] - x, y] for x, y in P202_ROUTE]
+add(id="P2-05", world="officina", grid=MIRROR_GRID, spawn=MIRROR_SPAWN, heading="N",
+    route=P205_ROUTE, ordered_visits=True,
+    entities=[{"id": "p205-target", "kind": "target", "cell": P205_ROUTE[-1], "label": "Meta speculare", "glyph": "S"}],
+    wrong=relative_program(P202_ROUTE, {}, MIRROR_SPAWN, "N"),
+    tests=[{"name": "equivalent_two_cell_instruction", "program": "AVANTI 1\nSINISTRA\nAVANTI 2", "expect_success": True}])
+add(id="P2-06", world="officina", route=[[1, 0], [2, 0]], entities=[{"id": "p206-target", "kind": "target", "cell": [2, 0], "label": "Cassa", "glyph": "C"}], obstacles=[[3, 0], [3, 1], [4, 0]], tests=[{"name": "longer_route_also_succeeds", "program": "AVANTI 1\nSINISTRA\nDESTRA\nAVANTI 1", "expect_success": True}])
 add(id="P2-07", world="officina", grid={"min_x": 0, "min_y": 0, "max_x": 12, "max_y": 5}, route=[[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0]], entities=[{"id": "p207-target", "kind": "target", "cell": [10, 0], "label": "Sensore", "glyph": "S"}])
-add(id="P2-08", world="officina", route=[[1, 0], [1, 1], [2, 1], [2, 2]], entities=[{"id": "p208-target", "kind": "target", "cell": [2, 2], "label": "Meta", "glyph": "M"}], starter_program="AVANTI 1\nSINISTRA\nAVANTI 1\nSINISTRA\nAVANTI 1")
+P208_STARTER = DEBUG_REFERENCE.replace("DESTRA", "SINISTRA").rsplit("\n", 1)[0]
+add(id="P2-08", world="officina", route=[[1, 0], [1, 1], [2, 1], [2, 2]],
+    entities=[{"id": "p208-target", "kind": "target", "cell": [2, 2], "label": "Meta", "glyph": "M"}],
+    program=DEBUG_REFERENCE, starter_program=P208_STARTER, wrong=P208_STARTER,
+    tests=[
+        {"name": "replacement_only_stops_short", "program": DEBUG_REFERENCE.rsplit("\n", 1)[0], "expect_success": False},
+        {"name": "append_only_goes_wrong_way", "program": P208_STARTER + "\nAVANTI 1", "expect_success": False},
+    ])
 add(id="P2-09", world="officina", route=[[1, 0], [1, 1]], actions={"1,0": "TOCCA", "1,1": "SUONA"}, entity_label="Pozzo")
 add(id="P2-10", world="officina", route=[[1, 0], [2, 0], [3, 0]], actions={"3,0": "TOCCA"}, entity_label="Fontana")
 
@@ -357,31 +378,49 @@ add(id="P3-06", world="borgo", heading="N", route=[], program="RIPETI x4 { AVANT
 add(id="P3-07", world="borgo", route=[[1, 0], [2, 0], [3, 0], [4, 0]], program="AVANTI 1 x4", entities=[{"id": "p307-target", "kind": "target", "cell": [4, 0], "label": "Corridoio", "glyph": "C"}])
 add(id="P3-08", world="borgo", route=[[1, 0], [2, 0], [3, 0], [4, 0], [5, 0]], program="AVANTI (2+3)", entities=[{"id": "p308-target", "kind": "target", "cell": [5, 0], "label": "Mercato", "glyph": "M"}])
 add(id="P3-09", world="borgo", heading="N", route=[[0, 2], [2, 2]], program="RIPETI x2 { AVANTI 2; DESTRA }", entities=[{"id": "p309-target", "kind": "target", "cell": [2, 2], "label": "Cantiere", "glyph": "C"}], starter_program="RIPETI x2 { AVANTI 2 DESTRA", wrong="RIPETI x2 { AVANTI 2 DESTRA", tests=[{"name": "syntax_error_fails", "program": "RIPETI x2 { AVANTI 2 DESTRA", "expect_success": False}])
-add(id="P3-10", world="borgo", heading="N", route=[[2, 2]], actions={"2,2": "TOCCA"}, program="RIPETI x3 { AVANTI 2; DESTRA; SALUTA }\nDESTRA\nAVANTI 2\nTOCCA", entity_label="Porta")
+add(id="P3-10", world="borgo", heading="N", route=[[2, 2]], actions={"2,2": "TOCCA"}, program="RIPETI x3 { AVANTI 2; DESTRA; SALUTA }\nDESTRA\nAVANTI 2\nTOCCA", entity_label="Porta", event_counts={"saluta": 3})
 
 # --- PRIMARIA 4 ------------------------------------------------------------
 add(id="P4-01", world="isola", grid={"min_x": 0, "min_y": 0, "max_x": 7, "max_y": 7}, route=[[2, 1]], program="VAI A (2,1)", entities=[{"id": "p401-target", "kind": "target", "cell": [2, 1], "label": "Bandiera", "glyph": "B"}])
-add(id="P4-02", world="isola", route=[[3, 0], [3, 2]], program="MUOVI X +3\nMUOVI Y +2", entities=[{"id": "p402-target", "kind": "target", "cell": [3, 2], "label": "Raccolta", "glyph": "R"}])
-add(id="P4-03", world="isola", route=[[4, 0], [4, 3]], program="MUOVI X +4\nMUOVI Y +3", entities=[{"id": "p403-target", "kind": "target", "cell": [4, 3], "label": "Punto", "glyph": "P"}])
+add(id="P4-02", world="isola", route=[[3, 0], [3, 2]], program="MUOVI X +3\nMUOVI Y +2", entities=[{"id": "p402-target", "kind": "target", "cell": [3, 2], "label": "Raccolta", "glyph": "R"}], ordered_visits=True, tests=[{"name": "same_arrival_wrong_axis_order", "program": "MUOVI Y +2\nMUOVI X +3", "expect_success": False}])
+add(id="P4-03", world="isola", route=[[4, 0], [4, 3]], program="MUOVI X +4\nMUOVI Y +3", entities=[{"id": "p403-target", "kind": "target", "cell": [4, 3], "label": "Punto", "glyph": "P"}], tests=[{"name": "y_then_x_also_succeeds", "program": "MUOVI Y +3\nMUOVI X +4", "expect_success": True}])
 add(id="P4-04", world="isola", route=[[1, 1], [5, 1], [5, 3], [1, 3]], ordered_visits=True, entities=[{"id": "p404-target", "kind": "target", "cell": [1, 3], "label": "Vertice", "glyph": "V"}])
-add(id="P4-05", world="isola", route=[], program="MUOVI X +4\nMUOVI Y +2\nMUOVI X -4\nMUOVI Y -2", goal_extra={"reach": [0, 0], "trace_closed": True}, entities=[{"id": "p405-target", "kind": "target", "cell": [0, 0], "label": "Recinto", "glyph": "R"}], wrong="MUOVI X +4")
+add(id="P4-05", world="isola", route=[], program="MUOVI X +4\nMUOVI Y +2\nMUOVI X -4\nMUOVI Y -2", goal_extra={"reach": [0, 0], "trace_closed": True, "visit_order": [[4, 0], [4, 2], [0, 2]]}, entities=[{"id": "p405-target", "kind": "target", "cell": [0, 0], "label": "Recinto", "glyph": "R"}], wrong="MUOVI X +4", tests=[{"name": "closed_but_not_target_rectangle", "program": "MUOVI X +2\nMUOVI Y +2\nMUOVI X -2\nMUOVI Y -2", "expect_success": False}])
 add(id="P4-06", world="isola", route=[[2, 4], [4, 2]], ordered_visits=True, entities=[{"id": "p406-target", "kind": "target", "cell": [4, 2], "label": "Giardino", "glyph": "G"}])
 add(id="P4-07", world="isola", route=[[1, 1], [3, 1], [3, 4], [5, 4]], ordered_visits=True, entities=[{"id": "p407-target", "kind": "target", "cell": [5, 4], "label": "Fermata D", "glyph": "D"}])
 add(id="P4-08", world="isola", route=[[1, 0], [1, 1], [3, 1], [3, 0], [4, 0]], obstacles=[[2, 0]], entities=[{"id": "p408-target", "kind": "target", "cell": [4, 0], "label": "Uscita", "glyph": "U"}])
 add(id="P4-09", world="isola", route=[[3, 0], [3, 2]], program="MUOVI X +3\nMUOVI Y +2", scale_m=2, entities=[{"id": "p409-target", "kind": "target", "cell": [3, 2], "label": "Serra", "glyph": "S"}])
-add(id="P4-10", world="isola", spawn=[1, 1], route=[[1, 1], [5, 1], [4, 4], [2, 4]], program="TRACCIA (1,1)\nTRACCIA (5,1)\nTRACCIA (4,4)\nTRACCIA (2,4)\nCHIUDI", goal_extra={"reach": [1, 1], "trace_closed": True}, entities=[{"id": "p410-target", "kind": "target", "cell": [1, 1], "label": "Museo", "glyph": "M"}], wrong="TRACCIA (1,1)\nTRACCIA (5,1)")
+add(id="P4-10", world="isola", spawn=[1, 1], route=[[1, 1], [5, 1], [4, 4], [2, 4]], program="TRACCIA (1,1)\nTRACCIA (5,1)\nTRACCIA (4,4)\nTRACCIA (2,4)\nCHIUDI", ordered_visits=True, goal_extra={"reach": [1, 1], "trace_closed": True}, entities=[{"id": "p410-target", "kind": "target", "cell": [1, 1], "label": "Museo", "glyph": "M"}], wrong="TRACCIA (1,1)\nTRACCIA (5,1)")
 
 # --- PRIMARIA 5 ------------------------------------------------------------
 P5_GRID = {"min_x": -6, "min_y": -6, "max_x": 6, "max_y": 6}
 add(id="P5-01", world="centro", grid=P5_GRID, route=[[-2, 3], [3, -1]], program="VAI A (-2,3)\nVAI A (3,-1)", ordered_visits=True, entities=[{"id": "p501-target", "kind": "target", "cell": [3, -1], "label": "Sensore", "glyph": "S"}])
 add(id="P5-02", world="centro", grid=P5_GRID, spawn=[4, 1], route=[], program="MUOVI X -3\nMUOVI Y +2", goal_extra={"reach": [1, 3]}, entities=[{"id": "p502-target", "kind": "target", "cell": [1, 3], "label": "Vento", "glyph": "V"}])
 add(id="P5-03", world="centro", grid=P5_GRID, route=[[1, 0], [2, 0], [3, 0], [4, 0]], actions={"1,0": "RACCOGLI", "2,0": "RACCOGLI", "3,0": "RACCOGLI", "4,0": "RACCOGLI"}, program="IMPOSTA casse = 0\nRIPETI x4 { AVANTI 1; RACCOGLI; casse = casse + 1 }", vars={"casse": 4}, entity_label="Cassa")
-add(id="P5-04", world="centro", grid=P5_GRID, initial_vars={"acqua": 3}, sensors={"acqua": 3}, program="SE acqua >= 2 ALLORA { APRI } ALTRIMENTI { ASPETTA }", entities=[{"id": "p504-gate", "kind": "activate", "cell": [0, 0], "label": "Porta", "glyph": "P", "required": True}], goal_extra={"activate_all": ["p504-gate"]}, wrong="ASPETTA")
-add(id="P5-05", world="centro", grid=P5_GRID, initial_vars={"batteria": 21}, sensors={"batteria": 21}, route=[], program="SE batteria > 20 ALLORA { AVANTI 1 } ALTRIMENTI { RICARICA }", goal_extra={"reach": [1, 0]}, entities=[{"id": "p505-target", "kind": "target", "cell": [1, 0], "label": "Ponte", "glyph": "P"}])
-add(id="P5-06", world="centro", grid=P5_GRID, initial_vars={"acqua": 2}, sensors={"acqua": 2}, program="FINCHÉ acqua < 5 { VERSA 1 }", vars={"acqua": 5}, goal_extra={"event_counts": {"versa": 3}}, wrong="VERSA 1")
+P504_PROGRAM = "SE acqua >= 2 ALLORA { APRI } ALTRIMENTI { ASPETTA }"
+add(id="P5-04", world="centro", grid=P5_GRID, initial_vars={"acqua": 3}, sensors={"acqua": 3},
+    program=P504_PROGRAM, entities=[{"id": "p504-gate", "kind": "activate", "cell": [0, 0],
+                                   "label": "Porta", "glyph": "P", "required": True}],
+    goal_extra={"activate_all": ["p504-gate"]}, wrong="ASPETTA",
+    tests=[{"name": "water_at_threshold_opens", "program": P504_PROGRAM, "expect_success": True,
+            "override": {"initial_vars": {"acqua": 2}, "sensors": {"acqua": 2}}},
+           {"name": "water_below_threshold_does_not_open", "program": P504_PROGRAM, "expect_success": False,
+            "override": {"initial_vars": {"acqua": 1}, "sensors": {"acqua": 1}}}])
+P505_PROGRAM = "SE batteria > 20 ALLORA { AVANTI 1 } ALTRIMENTI { RICARICA }"
+add(id="P5-05", world="centro", grid=P5_GRID, initial_vars={"batteria": 21}, sensors={"batteria": 21},
+    program=P505_PROGRAM, goal_extra={"reach": [1, 0]},
+    entities=[{"id": "p505-target", "kind": "target", "cell": [1, 0], "label": "Ponte", "glyph": "P"}],
+    tests=[{"name": "threshold_recharges_without_crossing", "program": P505_PROGRAM, "expect_success": True,
+            "override": {"initial_vars": {"batteria": 20}, "sensors": {"batteria": 20},
+                         "goal": {"reach": [0, 0], "event_counts": {"ricarica": 1}}}}])
+P506_PROGRAM = "FINCHÉ acqua < 5 { VERSA 1 }"
+add(id="P5-06", world="centro", grid=P5_GRID, initial_vars={"acqua": 2}, sensors={"acqua": 2},
+    program=P506_PROGRAM, vars={"acqua": 5}, wrong="VERSA 1",
+    tests=[{"name": "already_full_stays_full", "program": P506_PROGRAM, "expect_success": True,
+            "override": {"initial_vars": {"acqua": 5}, "sensors": {"acqua": 5}, "goal": {"vars": {"acqua": 5}}}}])
 add(id="P5-07", world="centro", grid=P5_GRID, initial_vars={"elenco_punti": [[-1, 2], [2, 2], [2, -2], [-1, -2]]}, route=[[-1, 2], [2, 2], [2, -2], [-1, -2]], program="PER OGNI punto IN elenco_punti { VAI A punto; FOTO }", actions={"-1,2": "FOTO", "2,2": "FOTO", "2,-2": "FOTO", "-1,-2": "FOTO"}, ordered_visits=True, entity_label="Reperto")
 add(id="P5-08", world="centro", grid=P5_GRID, route=[[1, 0], [2, 0], [3, 0]], actions={"1,0": "SCANSIONA", "2,0": "SCANSIONA", "3,0": "SCANSIONA"}, program="PROCEDURA controlla { AVANTI 1; SCANSIONA }\ncontrolla() x3", entity_label="Stazione")
-add(id="P5-09", world="centro", grid=P5_GRID, route=[], program="IMPOSTA x = 0\nIMPOSTA y = 0\nRIPETI x3 { x = x + 1 }\nRIPETI x2 { y = y + 1 }\nVAI A (x,y)", vars={"x": 3, "y": 2}, goal_extra={"reach": [3, 2]}, starter_program="IMPOSTA x = 0\nIMPOSTA y = 0\nRIPETI x3 { x = x + 2 }\nRIPETI x2 { y = y + 2 }\nVAI A (x,y)", wrong="VAI A (4,2)", entities=[{"id": "p509-target", "kind": "target", "cell": [3, 2], "label": "Sensore", "glyph": "S"}])
+add(id="P5-09", world="centro", grid=P5_GRID, route=[], program="IMPOSTA x = 0\nIMPOSTA y = 0\nRIPETI x3 { x = x + 1 }\nRIPETI x2 { y = y + 1 }\nVAI A (x,y)", vars={"x": 3, "y": 2}, goal_extra={"reach": [3, 2]}, starter_program="IMPOSTA x = 0\nIMPOSTA y = 0\nRIPETI x3 { x = x + 2 }\nRIPETI x2 { y = y + 2 }\nVAI A (x,y)", wrong="IMPOSTA x = 0\nIMPOSTA y = 0\nRIPETI x3 { x = x + 2 }\nRIPETI x2 { y = y + 2 }\nVAI A (x,y)", entities=[{"id": "p509-target", "kind": "target", "cell": [3, 2], "label": "Sensore", "glyph": "S"}])
 add(id="P5-10", world="centro", grid=P5_GRID, route=[[1, 1], [-1, 1], [-1, -1]], actions={"1,1": "RACCOGLI", "-1,1": "RACCOGLI", "-1,-1": "RACCOGLI"}, program="IMPOSTA consegne = 0\nPROCEDURA consegna { RACCOGLI; consegne = consegne + 1 }\nVAI A (1,1); consegna()\nVAI A (-1,1); consegna()\nVAI A (-1,-1); consegna()", vars={"consegne": 3}, entity_label="Provvista")
 
 # --- SECONDARIA 1 ----------------------------------------------------------
@@ -402,7 +441,7 @@ add(id="S1-07", world="cittadella", grid={"min_x": 0, "min_y": 0, "max_x": 8, "m
 IMPOSTA errori = 0
 PER OGNI v IN misure { SE v >= 0 E v <= 100 ALLORA { validi = validi + 1 } ALTRIMENTI { errori = errori + 1 } }""", vars={"validi": 1, "errori": 2}, wrong="IMPOSTA validi = 3")
 add(id="S1-08", world="cittadella", grid={"min_x": 0, "min_y": 0, "max_x": 4, "max_y": 4}, entities=[{"id": f"s108-{x}_{y}", "kind": "activate", "cell": [x, y], "label": "Cella", "glyph": "C"} for y in range(5) for x in range(5)], program="PER y DA 0 A 4 { PER x DA 0 A 4 { VAI A (x,y); ATTIVA } }", goal_extra={"activate_all": [f"s108-{x}_{y}" for y in range(5) for x in range(5)]}, wrong="VAI A (0,0)\nATTIVA")
-add(id="S1-09", world="cittadella", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, program="FUNZIONE distanzaX(a, b) { RITORNA ASS(b - a) }\nIMPOSTA d1 = distanzaX(-2,3)\nIMPOSTA d2 = distanzaX(0,0)\nIMPOSTA d3 = distanzaX(5,2)\nIMPOSTA d4 = distanzaX(-4,-1)\nIMPOSTA d5 = distanzaX(6,6)", vars={"d1": 5, "d2": 0, "d3": 3, "d4": 3, "d5": 0}, wrong="IMPOSTA d1 = 0")
+add(id="S1-09", world="cittadella", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, program="FUNZIONE distanzaX(a, b) { RITORNA ASS(b - a) }\nIMPOSTA d1 = distanzaX(-2,3)\nIMPOSTA d2 = distanzaX(0,0)\nIMPOSTA d3 = distanzaX(5,2)\nIMPOSTA d4 = distanzaX(-4,-1)\nIMPOSTA d5 = distanzaX(6,6)", vars={"d1": 5, "d2": 0, "d3": 3, "d4": 3, "d5": 0}, starter_program="FUNZIONE distanzaX(a, b) { RITORNA b - a }\nIMPOSTA d1 = distanzaX(-2,3)\nIMPOSTA d2 = distanzaX(0,0)\nIMPOSTA d3 = distanzaX(5,2)\nIMPOSTA d4 = distanzaX(-4,-1)\nIMPOSTA d5 = distanzaX(6,6)", wrong="FUNZIONE distanzaX(a, b) { RITORNA b - a }\nIMPOSTA d1 = distanzaX(-2,3)\nIMPOSTA d2 = distanzaX(0,0)\nIMPOSTA d3 = distanzaX(5,2)\nIMPOSTA d4 = distanzaX(-4,-1)\nIMPOSTA d5 = distanzaX(6,6)")
 add(id="S1-10", world="cittadella", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, entities=[{"id": f"s110-{x}_{y}", "kind": "activate", "cell": [x, y], "label": "Settore", "glyph": "S"} for x, y in [(1, 1), (5, 1), (5, 5), (1, 5)]], program="""IMPOSTA allarmi = 0
 PROCEDURA visita(x, y) { VAI A (x,y); ATTIVA }
 visita(1,1)
@@ -412,21 +451,91 @@ visita(1,5)""", goal_extra={"activate_all": [f"s110-{x}_{y}" for x, y in [(1, 1)
 
 # --- SECONDARIA 2 ----------------------------------------------------------
 add(id="S2-01", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"consegne": [[1, 1], [3, 1], [5, 1], [5, 3], [3, 3], [1, 3]]}, route=[[1, 1], [3, 1], [5, 1], [5, 3], [3, 3], [1, 3]], ordered_visits=True, program="PER OGNI punto IN consegne { VAI A punto; LASCIA }", actions={"1,1": "LASCIA", "3,1": "LASCIA", "5,1": "LASCIA", "5,3": "LASCIA", "3,3": "LASCIA", "1,3": "LASCIA"}, entity_label="Consegna")
-add(id="S2-02", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"letture": [8, 10, 12, 9, 11]}, program="IMPOSTA somma = 0\nPER OGNI v IN letture { somma = somma + v }\nIMPOSTA media = somma / LUNGHEZZA(letture)", vars={"media": 10}, wrong="IMPOSTA media = 0")
+S202_PROGRAM = "IMPOSTA somma = 0\nPER OGNI v IN letture { somma = somma + v }\nIMPOSTA media = somma / LUNGHEZZA(letture)"
+add(id="S2-02", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8},
+    initial_vars={"letture": [8, 10, 12, 9, 11]}, program=S202_PROGRAM, vars={"media": 10},
+    wrong="IMPOSTA media = 0",
+    tests=[{"name": "different_sample_size", "program": S202_PROGRAM, "expect_success": True,
+            "override": {"initial_vars": {"letture": [2, 4]}, "goal": {"vars": {"media": 3}}}}])
 add(id="S2-03", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"punti": [[1, 2], [3, 1], [4, 3]]}, program="IMPOSTA scalati = []\nPER OGNI p IN punti { AGGIUNGI(scalati, [p.x * 2, p.y * 2]) }", vars={"scalati": [[2, 4], [6, 2], [8, 6]]}, wrong="IMPOSTA scalati = []")
-add(id="S2-04", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"lunghezze": [7, 4, 9, 3, 6]}, program="""IMPOSTA minimo = lunghezze[0]
+S204_PROGRAM = """IMPOSTA minimo = lunghezze[0]
 IMPOSTA indice = 0
-PER i DA 0 A 4 { SE lunghezze[i] < minimo ALLORA { minimo = lunghezze[i]; indice = i } }""", vars={"minimo": 3, "indice": 3}, wrong="IMPOSTA minimo = 7")
-add(id="S2-05", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 5, "max_y": 5}, route=[[1, 0], [1, 1], [3, 1], [3, 2], [5, 2], [5, 4]], ordered_visits=True, obstacles=[[2, 0], [4, 1], [1, 3], [3, 3]], program="VAI A (1,0)\nVAI A (1,1)\nVAI A (3,1)\nVAI A (3,2)\nVAI A (5,2)\nVAI A (5,4)", entities=[{"id": "s205-target", "kind": "target", "cell": [5, 4], "label": "Meta", "glyph": "M"}], wrong="VAI A (5,0)")
-add(id="S2-06", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"carica_percentuale": 60}, sensors={"carica_percentuale": 60}, program="SE carica_percentuale < 70 ALLORA { RICARICA } ALTRIMENTI { SEGNALA }", vars={"ricarica": True}, wrong="SE carica_percentuale < 70 ALLORA { SEGNALA } ALTRIMENTI { RICARICA }", tests=[{"name": "75_percent_no_recharge", "program": "SE carica_percentuale < 70 ALLORA { RICARICA } ALTRIMENTI { SEGNALA }", "expect_success": False, "override": {"initial_vars": {"carica_percentuale": 75}, "sensors": {"carica_percentuale": 75}}}])
-add(id="S2-07", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"pesi": [5, 2, 4, 1, 3]}, program="""PER i DA 0 A 3 { PER j DA 0 A 3 { SE pesi[j] > pesi[j+1] ALLORA { SCAMBIA(pesi, j, j+1) } } }""", vars={"pesi": [1, 2, 3, 4, 5]}, wrong="IMPOSTA pesi = [5,2,4,1,3]")
+PER i DA 0 A LUNGHEZZA(lunghezze) - 1 { SE lunghezze[i] < minimo ALLORA { minimo = lunghezze[i]; indice = i } }"""
+add(id="S2-04", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8},
+    initial_vars={"lunghezze": [7, 4, 9, 3, 6]}, program=S204_PROGRAM,
+    vars={"minimo": 3, "indice": 3}, wrong="IMPOSTA minimo = 7",
+    tests=[{"name": "first_minimum_on_tie", "program": S204_PROGRAM, "expect_success": True,
+            "override": {"initial_vars": {"lunghezze": [9, 2, 5, 2]}, "goal": {"vars": {"minimo": 2, "indice": 1}}}}])
+
+
+def wall_matrix(width, height, obstacles):
+    """Row y (bottom to top), then column x; True means blocked."""
+    blocked = {tuple(cell) for cell in obstacles}
+    return [[(x, y) in blocked for x in range(width)] for y in range(height)]
+
+
+DIRECTIONS = [[1, 0], [-1, 0], [0, 1], [0, -1]]
+IS_FREE = """FUNZIONE libera(x, y) {
+  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }
+  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }
+  RITORNA NON muri[y][x]
+}"""
+S205_OBSTACLES = [[2, 0], [4, 1], [1, 3], [3, 3]]
+S205_PROGRAM = IS_FREE + """
+IMPOSTA sopra_libera = libera(sonda.x, sonda.y + 1)
+IMPOSTA sotto_libera = libera(sonda.x, sonda.y - 1)
+IMPOSTA numero_vicini = 0
+PER OGNI delta IN direzioni {
+  SE libera(sonda.x + delta.x, sonda.y + delta.y) ALLORA { numero_vicini = numero_vicini + 1 }
+}"""
+
+
+def matrix_inputs(obstacles, probe):
+    return {"muri": wall_matrix(6, 6, obstacles), "sonda": probe, "direzioni": DIRECTIONS}
+
+
+add(id="S2-05", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 5, "max_y": 5},
+    obstacles=S205_OBSTACLES, initial_vars=matrix_inputs(S205_OBSTACLES, [2, 1]),
+    entities=[{"id": "s205-probe", "kind": "target", "cell": [2, 1], "label": "Cella da osservare", "glyph": "?"}],
+    program=S205_PROGRAM, vars={"sopra_libera": True, "sotto_libera": False, "numero_vicini": 3},
+    wrong=S205_PROGRAM.replace("muri[y][x]", "muri[x][y]"),
+    tests=[{"name": "matrix_edge_probe", "program": S205_PROGRAM, "expect_success": True, "override": {
+        "initial_vars": matrix_inputs(S205_OBSTACLES, [0, 0]),
+        "goal": {"vars": {"sopra_libera": True, "sotto_libera": False, "numero_vicini": 2}},
+        "entities": [],
+    }}])
+S206_PROGRAM = "SE carica_percentuale < 70 ALLORA { RICARICA } ALTRIMENTI { SEGNALA }"
+add(id="S2-06", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8},
+    initial_vars={"carica_percentuale": 60}, sensors={"carica_percentuale": 60},
+    program=S206_PROGRAM, goal_extra={"event_counts": {"ricarica": 1}},
+    wrong="SE carica_percentuale < 70 ALLORA { SEGNALA } ALTRIMENTI { RICARICA }",
+    tests=[{"name": "at_threshold_reports", "program": S206_PROGRAM, "expect_success": True,
+            "override": {"initial_vars": {"carica_percentuale": 70}, "sensors": {"carica_percentuale": 70},
+                         "goal": {"event_counts": {"segnala": 1}}}}])
+S207_PROGRAM = """IMPOSTA limite = LUNGHEZZA(pesi) - 2
+SE limite >= 0 ALLORA {
+  PER i DA 0 A limite {
+    PER j DA 0 A limite { SE pesi[j] > pesi[j + 1] ALLORA { SCAMBIA(pesi, j, j + 1) } }
+  }
+}"""
+add(id="S2-07", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8},
+    initial_vars={"pesi": [5, 2, 4, 1, 3]}, program=S207_PROGRAM, vars={"pesi": [1, 2, 3, 4, 5]},
+    wrong="IMPOSTA pesi = [5,2,4,1,3]",
+    tests=[{"name": "different_length_preserves_duplicates", "program": S207_PROGRAM, "expect_success": True,
+            "override": {"initial_vars": {"pesi": [4, 1, 1]}, "goal": {"vars": {"pesi": [1, 1, 4]}}}}])
 add(id="S2-08", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"rotte": [["A", 8, 4], ["B", 6, 7], ["C", 9, 3]], "scelta": "C"}, program="""IMPOSTA scelta = "Nessuna"
 IMPOSTA migliore = 999
 PER OGNI r IN rotte { SE r[2] <= 5 E r[1] < migliore ALLORA { migliore = r[1]; scelta = r[0] } }""", vars={"scelta": "A", "migliore": 8}, wrong="IMPOSTA scelta = \"B\"")
-add(id="S2-09", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"distanze": [4, 0, None, 6]}, program="""IMPOSTA somma = 0
+S209_PROGRAM = """IMPOSTA somma = 0
 IMPOSTA conteggio = 0
 PER OGNI d IN distanze { SE d != NULLO ALLORA { somma = somma + d; conteggio = conteggio + 1 } }
-IMPOSTA media = somma / conteggio""", vars={"media": 3.3333333, "conteggio": 3}, wrong="IMPOSTA media = 2.5")
+IMPOSTA media = NULLO
+SE conteggio > 0 ALLORA { media = somma / conteggio }"""
+add(id="S2-09", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8},
+    initial_vars={"distanze": [4, 0, None, 6]}, program=S209_PROGRAM,
+    vars={"media": 3.3333333, "conteggio": 3}, wrong="IMPOSTA media = 2.5",
+    tests=[{"name": "all_values_missing", "program": S209_PROGRAM, "expect_success": True,
+            "override": {"initial_vars": {"distanze": [None, None]}, "goal": {"vars": {"media": None, "conteggio": 0}}}}])
 add(id="S2-10", world="arcipelago", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"navi": [["N1", 3, 20], ["N2", 4, 25], ["N3", 2, 15]]}, program="""IMPOSTA consegne = 0
 IMPOSTA energia = 0
 PER OGNI n IN navi { consegne = consegne + n[1]; energia = energia + n[2] }
@@ -443,7 +552,67 @@ add(id="S3-03", world="metropoli", grid={"min_x": 0, "min_y": 0, "max_x": 8, "ma
 IMPOSTA numero_archi = LUNGHEZZA(archi)
 IMPOSTA somma_gradi = 0
 PER OGNI a IN archi { somma_gradi = somma_gradi + 2 }""", vars={"nodi": 7, "numero_archi": 8, "somma_gradi": 16}, wrong="IMPOSTA nodi = 8")
-add(id="S3-04", world="metropoli", grid={"min_x": 0, "min_y": 0, "max_x": 6, "max_y": 6}, route=[[1, 0], [1, 1], [2, 1], [2, 2], [4, 2], [4, 4]], ordered_visits=True, obstacles=[[2, 0], [3, 1], [1, 3]], program="VAI A (1,0)\nVAI A (1,1)\nVAI A (2,1)\nVAI A (2,2)\nVAI A (4,2)\nVAI A (4,4)", entities=[{"id": "s304-target", "kind": "target", "cell": [4, 4], "label": "Uscita", "glyph": "U"}], wrong="VAI A (6,0)")
+BFS_SEARCH = IS_FREE + """
+IMPOSTA coda = [0]
+IMPOSTA visitati = [partenza]
+IMPOSTA padri = [-1]
+IMPOSTA arrivo = -1
+FINCHÉ NON VUOTA(coda) E arrivo < 0 {
+  IMPOSTA indice = ESTRAI(coda)
+  IMPOSTA cella = visitati[indice]
+  SE cella == meta ALLORA { arrivo = indice } ALTRIMENTI {
+    PER OGNI delta IN direzioni {
+      IMPOSTA vicino = [cella.x + delta.x, cella.y + delta.y]
+      SE libera(vicino.x, vicino.y) E NON CONTIENE(visitati, vicino) ALLORA {
+        AGGIUNGI(coda, LUNGHEZZA(visitati))
+        AGGIUNGI(visitati, vicino)
+        AGGIUNGI(padri, indice)
+      }
+    }
+  }
+}
+IMPOSTA inverso = []
+IMPOSTA distanza = -1
+FINCHÉ arrivo >= 0 {
+  AGGIUNGI(inverso, visitati[arrivo])
+  distanza = distanza + 1
+  arrivo = padri[arrivo]
+}"""
+BFS_PROGRAM = BFS_SEARCH + """
+IMPOSTA passo = LUNGHEZZA(inverso) - 2
+FINCHÉ passo >= 0 {
+  VAI A inverso[passo]
+  passo = passo - 1
+}"""
+
+
+def bfs_map(obstacles, meta, distance, *, required_cells=None):
+    goal = {"reach": meta if distance >= 0 else [0, 0], "vars": {"distanza": distance}}
+    if required_cells:
+        goal["visit_order"] = required_cells
+    return {
+        "grid": {"min_x": 0, "min_y": 0, "max_x": 3, "max_y": 3},
+        "obstacles": obstacles,
+        "initial_vars": {"muri": wall_matrix(4, 4, obstacles), "partenza": [0, 0],
+                         "meta": meta, "direzioni": DIRECTIONS},
+        "entities": [{"id": "s304-target", "kind": "target", "cell": meta, "label": "Uscita", "glyph": "U"}],
+        "goal": goal,
+    }
+
+
+BFS_BASE = bfs_map([[1, 0], [2, 1]], [3, 1], 6)
+BFS_DETOUR = bfs_map([[1, 0], [1, 1], [1, 2]], [3, 0], 9, required_cells=[[1, 3]])
+BFS_UNREACHABLE = bfs_map([[1, 0], [0, 1]], [3, 1], -1)
+add(id="S3-04", world="metropoli", program=BFS_PROGRAM, wrong=BFS_SEARCH,
+    goal_extra=BFS_BASE["goal"], **{k: v for k, v in BFS_BASE.items() if k != "goal"},
+    tests=[
+        {"name": "alternate_shortest_path", "program": BFS_PROGRAM, "expect_success": True,
+         "override": {**BFS_BASE, "initial_vars": {**BFS_BASE["initial_vars"], "direzioni": list(reversed(DIRECTIONS))}}},
+        {"name": "detour_through_gap", "program": BFS_PROGRAM, "expect_success": True, "override": BFS_DETOUR},
+        {"name": "blocked_direct_route", "program": "IMPOSTA distanza = 9\nVAI A (3,0)",
+         "expect_success": False, "override": BFS_DETOUR},
+        {"name": "unreachable_stays_at_start", "program": BFS_PROGRAM, "expect_success": True, "override": BFS_UNREACHABLE},
+    ])
 add(id="S3-05", world="metropoli", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, initial_vars={"oggetti": [["A", 5, 2, 4], ["B", 3, 1, 2], ["C", 2, 3, 5]]}, program="""IMPOSTA scelta = "Nessuno"
 IMPOSTA migliore = -999
 PER OGNI o IN oggetti { IMPOSTA punteggio = 2 * o[1] - o[2] - o[3]; SE punteggio > migliore ALLORA { migliore = punteggio; scelta = o[0] } }""", vars={"scelta": "A", "migliore": 4}, wrong="IMPOSTA scelta = \"B\"")
@@ -455,9 +624,47 @@ IMPOSTA nodi20 = 20 * 20
 IMPOSTA nodi40 = 40 * 40""", vars={"nodi10": 100, "nodi20": 400, "nodi40": 1600}, wrong="IMPOSTA nodi10 = 10")
 add(id="S3-08", world="metropoli", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, program="""IMPOSTA test_superati = 0
 RIPETI x8 { test_superati = test_superati + 1 }""", vars={"test_superati": 8}, wrong="IMPOSTA test_superati = 0")
-add(id="S3-09", world="metropoli", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, program="""IMPOSTA moduli = 3
-IMPOSTA dipendenze_circolari = 0
-IMPOSTA regressione_ok = VERO""", vars={"moduli": 3, "dipendenze_circolari": 0, "regressione_ok": True}, wrong="IMPOSTA moduli = 1")
+# Repeatedly remove modules with no dependencies among the surviving modules.
+# A nonempty fixed point has a directed cycle; it can also contain modules
+# that merely depend on a cycle, so report a Boolean, not a count.
+CYCLE_PROGRAM = """IMPOSTA restanti = []
+SE NON VUOTA(dipendenze) ALLORA {
+  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }
+}
+IMPOSTA cambiato = VERO
+FINCHÉ cambiato E NON VUOTA(restanti) {
+  IMPOSTA prossimi = []
+  PER OGNI modulo IN restanti {
+    IMPOSTA bloccato = FALSO
+    PER OGNI richiesto IN dipendenze[modulo] {
+      PER OGNI candidato IN restanti {
+        SE candidato == richiesto ALLORA { bloccato = VERO }
+      }
+    }
+    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }
+  }
+  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)
+  restanti = prossimi
+}
+IMPOSTA ciclo_presente = NON VUOTA(restanti)"""
+
+
+def cycle_fixture(name, dipendenze, expected, program=CYCLE_PROGRAM, succeeds=True):
+    return {"name": name, "program": program, "expect_success": succeeds,
+            "override": {"initial_vars": {"dipendenze": dipendenze},
+                         "goal": {"vars": {"ciclo_presente": expected}}}}
+
+
+add(id="S3-09", world="metropoli", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8},
+    initial_vars={"dipendenze": [[1, 2], [2], []]}, program=CYCLE_PROGRAM,
+    vars={"ciclo_presente": False}, wrong="IMPOSTA ciclo_presente = VERO",
+    tests=[
+        cycle_fixture("self_cycle", [[0]], True),
+        cycle_fixture("two_module_cycle", [[1], [0]], True),
+        cycle_fixture("three_module_cycle", [[1], [2], [0]], True),
+        cycle_fixture("disconnected_cycle_with_acyclic_branch", [[1], [], [3], [4], [2]], True),
+        cycle_fixture("three_module_cycle_false_negative", [[1], [2], [0]], True, "IMPOSTA ciclo_presente = FALSO", False),
+    ])
 add(id="S3-10", world="metropoli", grid={"min_x": 0, "min_y": 0, "max_x": 8, "max_y": 8}, program="""IMPOSTA consegne = 3
 IMPOSTA collisioni = 0
 IMPOSTA test_superati = 10

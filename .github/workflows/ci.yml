@@ -37,9 +37,5 @@ jobs:
           unzip -q godot.zip
           sudo install -m 0755 Godot_v4.7.2-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
-      - name: Import project
-        run: godot --headless --path godot --editor --quit
-      - name: Unit and mission tests
-        run: godot --headless --path godot --script res://tests/test_runner.gd
-      - name: UI smoke test
-        run: godot --headless --path godot --script res://tests/ui_smoke.gd
+      - name: Import and run Godot tests in an isolated profile
+        run: python3 tools/validation/run_godot_tests.py

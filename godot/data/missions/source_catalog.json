@@ -32,42 +32,46 @@
   "INF-04": {
     "id": "INF-04",
     "title": "Il tamburo nascosto",
-    "scene": "Un tamburo è dietro una siepe sul lato sinistro di Nilo, che parte rivolto in avanti.",
+    "scene": "Nilo guarda a destra, ma il tamburo è sopra di lui. Prima gira, poi raggiungi il tamburo e toccalo.",
     "coding_goal": "Selezionare e combinare orientamento e avanzamento.",
     "design_reference": "GIRA A SINISTRA → AVANTI → AVANTI.",
     "math_objective": "Lateralità e percezione spaziale.",
     "success_text": "Nilo si ferma sulla piattaforma sonora e attiva il tamburo.",
-    "extension": "Far eseguire la stessa sequenza con il corpo a un compagno."
+    "extension": "Far eseguire la stessa sequenza con il corpo a un compagno.",
+    "hint": "Prima di farlo camminare, indica con il dito dove deve guardare Nilo."
   },
   "INF-05": {
     "id": "INF-05",
     "title": "Il ponte più corto",
-    "scene": "Due passerelle evidenziate: una di 2 caselle, l'altra di 4, entrambe portano a un'isoletta.",
+    "scene": "Raggiungi l’isoletta di fronte a Nilo. Poi confronta due strade che ci arrivano.",
     "coding_goal": "Pianificare prima di inserire comandi.",
     "design_reference": "Scegliere il percorso da 2 e collocare due AVANTI.",
     "math_objective": "Confronto corto/lungo, conteggio visuale 2 e 4.",
-    "success_text": "La meta è raggiunta attraverso il ponte corto.",
-    "extension": "Provare anche il ponte lungo e confrontare il numero di azioni."
+    "success_text": "Nilo è sull’isoletta.",
+    "extension": "Conta i passi sulla via diretta e su una deviazione che evita gli ostacoli. Quale ne usa meno?",
+    "hint": "Conta le caselle da attraversare senza contare quella di partenza."
   },
   "INF-06": {
     "id": "INF-06",
     "title": "I fiori in fila",
-    "scene": "Tre aiuole in successione giallo-blu-giallo; Nilo deve visitarle una alla volta.",
-    "coding_goal": "Seguire una sequenza ordinata e riconoscere un pattern.",
+    "scene": "Ci sono tre fiori lungo il sentiero. Raggiungili e raccoglili.",
+    "coding_goal": "Alternare un passo e un’azione di raccolta.",
     "design_reference": "AVANTI → RACCOGLI → AVANTI → RACCOGLI → AVANTI → RACCOGLI.",
     "math_objective": "Alternanza AB/A; ordine e colori.",
-    "success_text": "Sono raccolti tre fiori nell'ordine richiesto.",
-    "extension": "Predire e posizionare il quarto colore."
+    "success_text": "Nilo ha raccolto tutti e tre i fiori ed è arrivato in fondo al sentiero.",
+    "extension": "Su carta, disegna tre fiori con forme cerchio, stella, cerchio. Quale forma viene dopo?",
+    "hint": "Quando Nilo è sul fiore, serve un comando diverso da AVANTI."
   },
   "INF-07": {
     "id": "INF-07",
     "title": "La pausa del riccio",
-    "scene": "Due segnali di stop su un viale con tre caselle; l'icona PAUSA blocca solo l'animazione per un battito.",
+    "scene": "Porta Nilo in fondo al viale e usa PAUSA almeno due volte.",
     "coding_goal": "Comprendere che ogni simbolo produce un evento osservabile.",
     "design_reference": "AVANTI → PAUSA → AVANTI → PAUSA → AVANTI.",
     "math_objective": "Ritmo, successione, prima/dopo.",
-    "success_text": "Entrambi i segnali attivano un suono di pausa.",
-    "extension": "Riprodurre il ritmo con battiti di mani."
+    "success_text": "Nilo è arrivato e ha fatto almeno due pause.",
+    "extension": "Nel replay, confronta due pause di fila e due pause separate da un passo. Batti le mani per seguire i ritmi.",
+    "hint": "PAUSA non sposta Nilo. Prevedi dove sarà subito dopo."
   },
   "INF-08": {
     "id": "INF-08",
@@ -82,22 +86,24 @@
   "INF-09": {
     "id": "INF-09",
     "title": "Le tre pietre",
-    "scene": "Tre pietre numerate con pallini 1, 2, 3 disposte in linea; Nilo deve toccarle nell'ordine.",
+    "scene": "Nilo incontra tre pietre lungo il sentiero. Toccale tutte e arriva in fondo.",
     "coding_goal": "Comporre sequenze di movimento e interazione.",
     "design_reference": "AVANTI → TOCCA, AVANTI → TOCCA, AVANTI → TOCCA.",
     "math_objective": "Ordinamento crescente fino a 3.",
-    "success_text": "Registro degli eventi [1,2,3] senza inversioni.",
-    "extension": "Riordinare le pietre senza cambiare il loro valore."
+    "success_text": "Nilo è arrivato e ha attivato tutte e tre le pietre.",
+    "extension": "Nel replay, indica la prima, la seconda e la terza pietra che Nilo tocca. Prova a prevedere l’ordine prima di avviare.",
+    "hint": "Quando arrivi su una pietra, usa TOCCA prima di passare alla prossima."
   },
   "INF-10": {
     "id": "INF-10",
     "title": "La festa della savana",
-    "scene": "Piccolo itinerario con due curve, tre passi e un campanello conclusivo; tabellone di massimo 7 icone.",
+    "scene": "Raggiungi il campanello con tre passi e due svolte. Suonalo alla fine.",
     "coding_goal": "Pianificare ed eseguire una procedura semplice completa.",
     "design_reference": "AVANTI → DESTRA → AVANTI → SINISTRA → AVANTI → SUONA.",
     "math_objective": "Conteggio, orientamento, memoria di lavoro.",
     "success_text": "Nilo arriva alla festa e suona il campanello, senza uscire dal sentiero.",
-    "extension": "Inventare una nuova breve sequenza in modalità laboratorio."
+    "extension": "Prima indica dove girerà Nilo. Poi inventa un percorso più breve nel laboratorio.",
+    "hint": "Pensa alla prima svolta; quando l’hai trovata, cerca la seconda."
   },
   "P1-01": {
     "id": "P1-01",
@@ -112,12 +118,13 @@
   "P1-02": {
     "id": "P1-02",
     "title": "Il ponte dei cinque",
-    "scene": "Due tronchi di lunghezza 2 e 3 formano un unico attraversamento.",
+    "scene": "Ci sono cinque caselle prima della riva. Prova a contarle in due gruppi: due e poi tre.",
     "coding_goal": "Comporre segmenti di programma contigui.",
     "design_reference": "AVANTI ×2, poi AVANTI ×3 tramite 5 tessere visibili.",
     "math_objective": "Addizione 2+3=5 come lunghezza.",
-    "success_text": "Cinque caselle attraversate senza interruzioni.",
-    "extension": "Usare 1+4 e confrontare il totale."
+    "success_text": "Nilo ha raggiunto la riva.",
+    "extension": "Segna la fine del primo gruppo su carta. Prova 1 + 4 e confronta i totali.",
+    "hint": "Dopo quanti passi finisce il primo gruppo? E quanti ne restano?"
   },
   "P1-03": {
     "id": "P1-03",
@@ -132,62 +139,72 @@
   "P1-04": {
     "id": "P1-04",
     "title": "La ricetta in cinque mosse",
-    "scene": "Banco di cucina in cui occorre raggiungere acqua, semi e pentola rispettando una strada guidata.",
+    "scene": "Raccogli i semi, poi portali al deposito e usa DEPOSITA.",
     "coding_goal": "Ordinare un algoritmo di cinque azioni e riconoscere una precondizione.",
     "design_reference": "AVANTI → PRENDI → DESTRA → AVANTI → DEPOSITA.",
     "math_objective": "Sequenza temporale e conteggio delle azioni.",
-    "success_text": "La pentola riceve i semi soltanto dopo il prelievo.",
-    "extension": "Chiedere cosa accade invertendo PRENDI e DEPOSITA."
+    "success_text": "Nilo ha raccolto e depositato i semi.",
+    "extension": "Chiedere cosa accade invertendo PRENDI e DEPOSITA.",
+    "hint": "Prima di usare DEPOSITA, guarda se Nilo ha già qualcosa nello zaino."
   },
   "P1-05": {
     "id": "P1-05",
     "title": "La pista delle decine",
-    "scene": "Doppia corsia di 10 caselle con segni ogni 5; la meta è alla casella 8.",
+    "scene": "La meta è a otto caselle. Prova a pensare a cinque passi e poi ad altri tre.",
     "coding_goal": "Suddividere un traguardo in parti verificabili.",
     "design_reference": "5 icone AVANTI + altre 3 icone AVANTI.",
     "math_objective": "Numeri fino a 10, decomposizione 8=5+3.",
-    "success_text": "L'elefantino si ferma alla casella 8, non alla 10.",
-    "extension": "Portare il traguardo a 9 e modificare il piano."
+    "success_text": "Nilo si è fermato alla casella 8.",
+    "extension": "Metti un segno dopo il quinto passo sulla striscia di carta. Poi raggruppa gli stessi passi in due gruppi da quattro.",
+    "hint": "Conta dove finisce il primo gruppo da cinque. Quanto manca alla meta?"
   },
   "P1-06": {
     "id": "P1-06",
     "title": "Gira e rigira",
-    "scene": "Due corridoi identici con due curve ripetute; compare un'icona visiva «ripeti 2» facoltativa.",
+    "scene": "Fai un passo, poi affronta due curve uguali lungo il percorso verso la fontana.",
     "coding_goal": "Intuire la ripetizione come abbreviazione di una coppia di azioni.",
     "design_reference": "[AVANTI, DESTRA] due volte; tessera RIPETI 2 se pronta.",
     "math_objective": "Pattern ABAB e raggruppamento per 2.",
-    "success_text": "La traccia copre tutte le quattro azioni nella giusta direzione.",
-    "extension": "Confrontare quattro icone singole e un gruppo ripetuto."
+    "success_text": "Nilo ha raggiunto la fontana.",
+    "extension": "Nella sequenza di cinque tessere, indica il primo passo. Poi cerchia le due coppie DESTRA–AVANTI.",
+    "hint": "Guarda quali due tessere si ripetono dopo il primo AVANTI."
   },
   "P1-07": {
     "id": "P1-07",
     "title": "Il mosaico alternato",
-    "scene": "Pavimento con stelle e cerchi alternati, da attivare con l'azione TOCCA.",
+    "scene": "Tre piastrelle lungo il sentiero si accendono quando Nilo le tocca.",
     "coding_goal": "Unire spostamento e interazione in pattern ripetuti.",
     "design_reference": "[AVANTI → TOCCA] ripetuto 3 volte con icone.",
     "math_objective": "Sequenze regolari, classificazione di forme.",
-    "success_text": "Le tre piastrelle previste si illuminano in ordine.",
-    "extension": "Disegnare un diverso motivo geometrico nella sandbox."
+    "success_text": "Nilo è arrivato in fondo e ha acceso tutte e tre le piastrelle.",
+    "extension": "Disegna stelle e cerchi alternati su carta. Confronta questo motivo con le azioni che si ripetono nel programma.",
+    "hint": "Quali due azioni devi ripetere per passare da una piastrella alla successiva?"
   },
   "P1-08": {
     "id": "P1-08",
     "title": "Il bivio dei numeri",
-    "scene": "Due porte contengono 6 e 9 gettoni, l'obiettivo è la porta con più gettoni.",
+    "scene": "Due porte riportano 6 e 9. Raggiungi e apri quella con il numero più grande.",
     "coding_goal": "Scegliere un percorso a partire da un confronto effettuato dal bambino, non da un SE automatico.",
     "design_reference": "Tracciare la strada verso la porta 9 e premere APRI.",
     "math_objective": "Maggiore/minore fino a 20.",
-    "success_text": "Si apre la porta con il gruppo più numeroso.",
-    "extension": "Invertire le quantità mantenendo la stessa scena."
+    "success_text": "Nilo è arrivato e ha aperto la porta con il 9.",
+    "extension": "Forma due gruppi da 6 e 9 gettoni su carta. Abbina un gettone di un gruppo a uno dell’altro: in quale gruppo ne avanzano?",
+    "hint": "Confronta 6 e 9 prima di scegliere dove portare Nilo."
   },
   "P1-09": {
     "id": "P1-09",
     "title": "L'errore del gufo",
-    "scene": "Un gufo consegna cinque tessere già inserite; una svolta è sbagliata e porta contro un recinto.",
-    "coding_goal": "Fare debugging sostituendo un'istruzione errata.",
-    "design_reference": "Correggere DESTRA in SINISTRA nella posizione segnalata dal replay.",
+    "scene": "Il gufo ha inserito sette tessere. Una svolta manda Nilo fuori dalla griglia: cambia solo quella.",
+    "coding_goal": "Trova la svolta sbagliata nel replay e sostituiscila.",
+    "design_reference": "Il secondo comando è DESTRA. Sostituiscilo con SINISTRA e lascia ferme le altre sei tessere.",
     "math_objective": "Posizioni ordinali e anticipazione.",
-    "success_text": "L'esecuzione corretta elimina la collisione.",
-    "extension": "Spiegare verbalmente perché la prima versione falliva."
+    "success_text": "Nilo è arrivato alla lanterna senza uscire dalla griglia.",
+    "extension": "Indica la tessera che hai cambiato e spiega dove mandava Nilo prima.",
+    "hints": [
+      "Esegui passo per passo. Cerca il primo punto in cui Nilo non va verso la lanterna.",
+      "Dopo il primo passo, guarda dove è rivolto Nilo: dove lo manderà la svolta seguente?",
+      "Sostituisci la prima svolta DESTRA con SINISTRA, senza cambiare i passi."
+    ]
   },
   "P1-10": {
     "id": "P1-10",
@@ -212,92 +229,109 @@
   "P2-02": {
     "id": "P2-02",
     "title": "Perle che girano",
-    "scene": "Una pista a L; perle blu rappresentano svolte, verdi passi e l'estremità del filo è marcata INIZIO.",
-    "coding_goal": "Associare codice cromatico, simbolo e azione mantenendo la direzionalità.",
+    "scene": "La pista a L parte al centro. Leggi il filo dall’inizio: riconosci i passi e le svolte dai loro simboli.",
+    "coding_goal": "Raggiungi la meta seguendo la pista a L: avanza e cambia direzione al gomito.",
     "design_reference": "Stringa [↑ ↱ ↑ ↑] con legenda sempre accessibile.",
     "math_objective": "Ordinamento e geometria intuitiva delle svolte.",
-    "success_text": "Percorso a L realizzato con quattro perle valide.",
-    "extension": "Invertire il verso fisico del filo e osservare l'errore."
+    "success_text": "Nilo ha seguito la pista a L e ha raggiunto la meta a destra.",
+    "extension": "Invertire il verso fisico del filo e osservare l'errore.",
+    "hint": "Guarda dove è rivolto Nilo prima di scegliere la svolta."
   },
   "P2-03": {
     "id": "P2-03",
     "title": "Due fili da confrontare",
-    "scene": "Due fili pronti, con 3 e 5 perle AVANTI; la meta richiede 5 caselle.",
+    "scene": "La piattaforma è a cinque caselle. Immagina un filo con tre perle AVANTI e uno con cinque.",
     "coding_goal": "Confrontare lunghezze di sequenze e selezionare quella pertinente.",
     "design_reference": "Selezionare la stringa di 5 perle, poi AVVIA.",
     "math_objective": "Confronto 3<5; differenza 2.",
-    "success_text": "Il filo scelto raggiunge la piattaforma lontana.",
-    "extension": "Aggiungere due perle al filo corto e dimostrare l'equivalenza."
+    "success_text": "Nilo ha raggiunto la piattaforma.",
+    "extension": "Su due strisce di carta, disegna tre e cinque frecce. Quante devi aggiungerne alla prima?",
+    "hint": "Conta le caselle fra Nilo e la piattaforma, senza contare la partenza."
   },
   "P2-04": {
     "id": "P2-04",
     "title": "La molletta del due",
-    "scene": "Un segmento di filo contiene [↑ ↱]; una molletta numerata 2 incornicia il segmento da riprodurre.",
+    "scene": "Raggiungi la meta con un passo iniziale, poi con due gruppi uguali di svolta e passo.",
     "coding_goal": "Introdurre ripetizione analogica di un sottogruppo senza testo.",
     "design_reference": "Filo [MOLLETTA 2 {↑ ↱}].",
     "math_objective": "Raddoppio, gruppi di 2, moltiplicazione intuitiva.",
-    "success_text": "Il lettore effettua quattro istruzioni nell'ordine previsto.",
-    "extension": "Sostituire la molletta 2 con 3 e descrivere la nuova traiettoria."
+    "success_text": "Nilo ha raggiunto la meta.",
+    "extension": "Su carta, cerchia le due coppie DESTRA–AVANTI. Quante tessere servirebbero con una terza coppia?",
+    "hint": "Quale passo viene prima delle due coppie uguali?"
   },
   "P2-05": {
     "id": "P2-05",
     "title": "Il filo allo specchio",
-    "scene": "Un percorso è riflesso rispetto a una linea; è necessario sostituire le perle di svolta.",
-    "coding_goal": "Trasformare un algoritmo analogico in uno speculare.",
+    "scene": "Rispetto alla pista Perle che girano, la meta è dall’altro lato della colonna centrale. Nilo parte nello stesso punto.",
+    "coding_goal": "Specchia il percorso: conserva i passi e usa la svolta opposta.",
     "design_reference": "Sostituire ogni ↱ con ↰ lasciando invariati i passi.",
     "math_objective": "Simmetria assiale e relazioni spaziali.",
-    "success_text": "Il nuovo tragitto arriva alla meta speculare.",
-    "extension": "Confrontare visivamente le due stringhe affiancate."
+    "success_text": "Nilo ha seguito la pista riflessa e ha raggiunto la meta a sinistra.",
+    "extension": "Confronta i due replay: le distanze restano uguali e il gomito è dall’altra parte della colonna centrale.",
+    "hints": [
+      "Guarda la colonna di partenza. Da quale lato era la meta in Perle che girano?",
+      "Segui la pista fino al gomito. Mantieni lo stesso numero di passi di prima.",
+      "Nel filo della prima pista cambia DESTRA in SINISTRA. Lascia invariati i passi."
+    ]
   },
   "P2-06": {
     "id": "P2-06",
     "title": "La stringa più economica",
-    "scene": "Due soluzioni per raggiungere una casella: una con sei perle e due svolte superflue, una con due perle.",
+    "scene": "Raggiungi la cassa a due passi. Poi prova una seconda sequenza che termina nella stessa casella.",
     "coding_goal": "Scoprire equivalenza di risultato e preferenza per sequenze più brevi.",
     "design_reference": "Scegliere [↑ ↑] invece di [↱ ↰ ↑ ↑ ↱ ↰].",
     "math_objective": "Conteggio, sottrazione 6−2=4, efficienza.",
-    "success_text": "Entrambe le stringhe valide vengono simulate; badge efficienza alla più corta.",
-    "extension": "Provare a eliminare una perla qualsiasi e osservare la differenza."
+    "success_text": "Nilo ha raggiunto la cassa.",
+    "extension": "Confronta una sequenza con due AVANTI e una con SINISTRA e DESTRA tra i due passi. Conta tessere, passi e svolte.",
+    "hint": "Due svolte opposte si annullano. Cambiano la casella finale?"
   },
   "P2-07": {
     "id": "P2-07",
     "title": "Le decine di perle",
-    "scene": "Un filo a moduli 5+5 e un target a 10 caselle; clip separano due gruppi.",
+    "scene": "Il sensore è a dieci caselle. Prova a organizzare i passi in due gruppi da cinque.",
     "coding_goal": "Raggruppare istruzioni, leggere una struttura ripetitiva.",
     "design_reference": "[↑↑↑↑↑] + [↑↑↑↑↑] fissate con due clip.",
     "math_objective": "Addizione 5+5 e passaggio alla decina.",
-    "success_text": "Il sensore certifica dieci movimenti e due gruppi di cinque.",
-    "extension": "Usare una clip doppia applicata al gruppo 5."
+    "success_text": "Nilo ha raggiunto il sensore.",
+    "extension": "Su carta, disegna due strisce da cinque passi. Uniscile e confronta la lunghezza con una striscia da dieci.",
+    "hint": "Dopo il primo gruppo da cinque, quanti passi restano?"
   },
   "P2-08": {
     "id": "P2-08",
     "title": "La perla fuori posto",
-    "scene": "Stringa iniziale [↑ ↱ ↑ ↰ ↑] ma il campo richiede [↑ ↰ ↑ ↱ ↑].",
-    "coding_goal": "Localizzare e riparare un difetto di sequenza per confronto di trace.",
-    "design_reference": "Scambiare le due perle di svolta; mantenere le altre tre.",
+    "scene": "Il filo ha sei perle. Una svolta è sbagliata e in fondo manca un passo.",
+    "coding_goal": "Usa il replay per trovare la svolta da sostituire, poi aggiungi un passo alla fine.",
+    "design_reference": "La quarta perla deve girare a DESTRA. Dopo l’ultima svolta va aggiunta una perla AVANTI.",
     "math_objective": "Posizione ordinale, inversione e confronto.",
-    "success_text": "Replay passo-passo mostra percorso corretto e nessuna collisione.",
-    "extension": "Introdurre un secondo errore creato dall'alunno."
+    "success_text": "Nilo ha raggiunto la meta con il filo riparato.",
+    "extension": "Prova a spiegare perché cambiare solo la svolta o aggiungere solo il passo non basta.",
+    "hints": [
+      "Fai partire il replay e cerca la prima svolta che allontana Nilo dalla meta.",
+      "Dopo il secondo AVANTI, guarda da che parte deve proseguire Nilo.",
+      "Sostituisci la quarta perla con DESTRA e aggiungi AVANTI dopo l’ultima svolta."
+    ]
   },
   "P2-09": {
     "id": "P2-09",
     "title": "Due fili, due incarichi",
-    "scene": "Primo filo apre un cancello, secondo porta Nilo al pozzo; i fili si eseguono in successione.",
+    "scene": "Tocca il meccanismo e raggiungi il pozzo per suonare. Il gioco controlla che entrambe le azioni siano avvenute.",
     "coding_goal": "Comprendere sequenze concatenate e ordine di esecuzione.",
     "design_reference": "Filo A [↑, TOCCA]; Filo B [↱, ↑, ↑].",
     "math_objective": "Composizione di ordini e sequenze.",
-    "success_text": "La porta si apre prima dell'attraversamento; i due log restano separati.",
-    "extension": "Scambiare i fili e spiegare la precondizione violata."
+    "success_text": "Nilo ha raggiunto il pozzo e ha attivato entrambi i meccanismi.",
+    "extension": "Dividi il filo su carta in due parti e spiega perché, con un vero cancello bloccato, l’ordine cambierebbe il risultato.",
+    "hint": "Individua quale azione serve in ciascuna delle due caselle."
   },
   "P2-10": {
     "id": "P2-10",
     "title": "La grande tessitura",
-    "scene": "Laboratorio finale con tre sottostringhe rimovibili: strada, cancello, fontana e due mollette di ripetizione.",
-    "coding_goal": "Progettare una stringa modulare e documentarne la logica con simboli.",
+    "scene": "La fontana è a tre passi. Raggiungila e toccala.",
+    "coding_goal": "Separa il movimento dall’azione finale nel tuo programma.",
     "design_reference": "Montare STRADA [↑×3], CANCELLO [TOCCA], FONTANA [↱ ↑×2], combinando perle e clip.",
     "math_objective": "Somme di lunghezze, raggruppamenti, primi multipli.",
-    "success_text": "Missione completata con i tre segmenti nel corretto ordine e una meta raggiunta.",
-    "extension": "Condividere un modello di stringa stampabile e ricrearlo senza schermo."
+    "success_text": "Nilo è arrivato alla fontana e l’ha toccata.",
+    "extension": "Su carta, separa il tratto di movimento dalla tessera TOCCA. Allunga il tratto senza cambiare l’azione finale.",
+    "hint": "Quale parte del filo puoi allungare senza cambiare l’ultima azione?"
   },
   "P3-01": {
     "id": "P3-01",
@@ -307,7 +341,8 @@
     "design_reference": "Scrivere «AVANTI 3» e premere ESEGUI.",
     "math_objective": "Numeri naturali, quantità e distanza.",
     "success_text": "Parser accetta il comando e raggiunge la fontana.",
-    "extension": "Cambiare 3 in 2 e prevedere lo scarto."
+    "extension": "Prova il comando AVANTI 3. Poi cambia 3 in 2 e prevedi dove si fermerà Nilo.",
+    "hint": "Puoi scrivere un numero dopo AVANTI, invece di usare tre righe uguali."
   },
   "P3-02": {
     "id": "P3-02",
@@ -322,22 +357,24 @@
   "P3-03": {
     "id": "P3-03",
     "title": "Il potere di x3",
-    "scene": "Un corridoio di sei caselle; l'editor mostra una coppia di righe equivalenti.",
+    "scene": "Il corridoio è lungo sei caselle. Prova a percorrerlo a gruppi di due passi.",
     "coding_goal": "Usare suffisso di ripetizione x3 con significato deterministico.",
     "design_reference": "«AVANTI 2 x3» equivale a tre esecuzioni di «AVANTI 2».",
     "math_objective": "Moltiplicazione 2×3 e addizione ripetuta.",
-    "success_text": "La traccia presenta sei passi e tre gruppi nel replay.",
-    "extension": "Confrontare con «AVANTI 3 x2»."
+    "success_text": "Nilo è arrivato in fondo al corridoio.",
+    "extension": "Confronta AVANTI 2 x3 e AVANTI 3 x2. Quanti passi ha ciascun gruppo? Quanti gruppi ci sono?",
+    "hint": "Con `x3`, il comando prima del suffisso viene eseguito tre volte."
   },
   "P3-04": {
     "id": "P3-04",
     "title": "La parentesi del guardiano",
-    "scene": "Tre angoli uguali lungo un percorso a zig-zag; introdurre gruppi delimitati.",
+    "scene": "Il guardiano è dopo un percorso a tre segmenti. Prova a costruirlo con un blocco RIPETI.",
     "coding_goal": "Ripetere un blocco di più istruzioni.",
     "design_reference": "«RIPETI x3 { AVANTI 2; DESTRA }».",
     "math_objective": "Pattern, parentesi e fattore 3.",
-    "success_text": "Sono eseguiti tre segmenti completi prima della fine.",
-    "extension": "Cambiare DESTRA in SINISTRA e simulare la simmetria."
+    "success_text": "Nilo ha raggiunto il guardiano.",
+    "extension": "Nel replay, indica i tre segmenti della soluzione e distinguili dalle svolte.",
+    "hint": "Cerca una coppia di istruzioni che si ripete alla fine di ogni segmento."
   },
   "P3-05": {
     "id": "P3-05",
@@ -353,21 +390,23 @@
     "id": "P3-06",
     "title": "Il mulino quadrato",
     "scene": "Un recinto quadrato con lato tre caselle, Nilo parte da un angolo rivolto lungo un lato.",
-    "coding_goal": "Costruire un ciclo chiuso tramite ripetizione.",
+    "coding_goal": "Costruisci un giro chiuso. Come modello prova quattro lati da tre caselle.",
     "design_reference": "«RIPETI x4 { AVANTI 3; DESTRA }».",
     "math_objective": "Perimetro quadrato 4×3; quattro angoli retti.",
-    "success_text": "Nilo torna a partenza con orientamento iniziale.",
-    "extension": "Ripetere su lati di lunghezza 4 e confrontare perimetri."
+    "success_text": "La traccia si chiude e Nilo torna alla partenza.",
+    "extension": "Nel replay, verifica se i lati sono quattro e uguali e se Nilo guarda come all’inizio. Confronta i perimetri con lati da 3 e da 4.",
+    "hint": "Ogni giro al vertice cambia la direzione, non la posizione."
   },
   "P3-07": {
     "id": "P3-07",
     "title": "Percorsi equivalenti",
-    "scene": "Due codici completano lo stesso tragitto in corridoio sgombro.",
+    "scene": "Raggiungi la fine del corridoio e confronta una riga ripetuta con quattro righe separate.",
     "coding_goal": "Confrontare descrizioni compresse e distese di una medesima procedura.",
     "design_reference": "«AVANTI 1 x4» oppure «AVANTI 4».",
     "math_objective": "Equivalenza operativa e moltiplicazione.",
-    "success_text": "Entrambi i codici producono la stessa posizione e direzione finali.",
-    "extension": "Aggiungere un'azione FOTO nel mezzo e discutere quando non sono più equivalenti."
+    "success_text": "Nilo ha raggiunto la fine del corridoio.",
+    "extension": "Esegui le due versioni separatamente. Poi immagina di scattare una FOTO a metà: basta più controllare dove arriva Nilo?",
+    "hint": "Cerca un comando che puoi ripetere quattro volte con il suffisso x4."
   },
   "P3-08": {
     "id": "P3-08",
@@ -376,8 +415,9 @@
     "coding_goal": "Valutare espressione intera prima del comando.",
     "design_reference": "«AVANTI (2+3)» oppure «AVANTI 5».",
     "math_objective": "Addizione e parentesi.",
-    "success_text": "Interpretazione produce 5 avanzamenti e stesso risultato per entrambe le forme.",
-    "extension": "Usare «AVANTI (2×3)» nell'editor esteso."
+    "success_text": "Nilo ha raggiunto il mercato, a cinque passi.",
+    "extension": "Quanto fa AVANTI (2*3)? Provalo in un corridoio libero del laboratorio con almeno sei caselle davanti.",
+    "hint": "Calcola ciò che c’è tra parentesi prima di prevedere l’arrivo."
   },
   "P3-09": {
     "id": "P3-09",
@@ -392,12 +432,13 @@
   "P3-10": {
     "id": "P3-10",
     "title": "La carovana programmabile",
-    "scene": "Percorso con quattro carovane e una grande piazza; occorrono ripetizioni e tre azioni diverse.",
+    "scene": "Raggiungi la porta, attivala e fai almeno tre saluti durante il percorso.",
     "coding_goal": "Comporre algoritmo autonomo testuale, lanciarlo, confrontarlo col replay.",
     "design_reference": "Esempio «RIPETI x3 { AVANTI 2; SALUTA }; DESTRA; AVANTI 2; TOCCA».",
     "math_objective": "Multipli di 2, conteggio di eventi, scomposizione di problemi.",
-    "success_text": "Tre saluti, una porta attivata e meta raggiunta.",
-    "extension": "Ridurre il numero di righe mantenendo stessi eventi e posizione finale."
+    "success_text": "Nilo è arrivato alla porta, l’ha attivata e ha salutato almeno tre volte.",
+    "extension": "Ridurre il numero di righe mantenendo stessi eventi e posizione finale.",
+    "hint": "SALUTA si può inserire nel blocco che ripeti; non occupa una casella."
   },
   "P4-01": {
     "id": "P4-01",
@@ -416,8 +457,9 @@
     "coding_goal": "Distinguere componente orizzontale e verticale.",
     "design_reference": "«MUOVI X +3; MUOVI Y +2».",
     "math_objective": "Traslazioni orizzontali e verticali.",
-    "success_text": "Il registro mostra (0,0)→(3,0)→(3,2).",
-    "extension": "Invertire l'ordine di X e Y in un'area libera."
+    "success_text": "Nilo ha raggiunto (3,2) passando prima per (3,0).",
+    "extension": "Invertire l'ordine di X e Y in un'area libera.",
+    "hint": "Prima muovi Nilo in orizzontale: al termine di quel tratto la Y deve essere ancora 0."
   },
   "P4-03": {
     "id": "P4-03",
@@ -426,8 +468,9 @@
     "coding_goal": "Riconoscere equivalenza di posizione ma differenza di traiettoria.",
     "design_reference": "«MUOVI X +4; MUOVI Y +3» vs «MUOVI Y +3; MUOVI X +4».",
     "math_objective": "Proprietà degli spostamenti su assi ortogonali.",
-    "success_text": "Entrambi i programmi giungono a (4,3), replay mostra due tracce.",
-    "extension": "Posizionare un ostacolo e scoprire perché l'ordine conta."
+    "success_text": "Nilo ha raggiunto (4,3).",
+    "extension": "Esegui X poi Y, quindi Y poi X. Segna una casella attraversata soltanto da una delle due soluzioni.",
+    "hint": "Controlla quali coordinate cambiano al primo tratto, poi al secondo."
   },
   "P4-04": {
     "id": "P4-04",
@@ -446,8 +489,13 @@
     "coding_goal": "Tradurre misure geometriche in movimenti su griglia.",
     "design_reference": "«MUOVI X +4; MUOVI Y +2; MUOVI X -4; MUOVI Y -2».",
     "math_objective": "Perimetro 2×(4+2)=12; differenze orientate.",
-    "success_text": "La traccia chiusa copre 12 unità e torna all'origine.",
-    "extension": "Cambiare lati in 5 e 3 e confrontare i perimetri."
+    "success_text": "Nilo ha visitato i vertici richiesti e ha chiuso la traccia tornando all’origine.",
+    "extension": "Sul replay, conta la lunghezza dei lati e verifica che la tua traccia misuri 12 unità. Confronta un rettangolo 5×3.",
+    "hints": [
+      "Segui gli angoli del recinto nell’ordine indicato, partendo da (0,0).",
+      "Controlla sul reticolo quali due tratti cambiano X e quali cambiano Y.",
+      "Dopo aver visitato (0,2), torna a (0,0) per chiudere il giro."
+    ]
   },
   "P4-06": {
     "id": "P4-06",
@@ -456,8 +504,9 @@
     "coding_goal": "Prevedere l'effetto di scambiare ascissa e ordinata.",
     "design_reference": "«VAI A (2,4); VAI A (4,2)».",
     "math_objective": "Simmetria rispetto alla retta x=y, intuitiva.",
-    "success_text": "Due bandiere posizionate nei punti esatti in ordine.",
-    "extension": "Segnare altri due punti speculari."
+    "success_text": "Nilo ha visitato prima (2,4), poi (4,2).",
+    "extension": "Disegna la diagonale x = y su carta. Specchia i due punti; che cosa accade a (3,3)?",
+    "hint": "Se scambi X e Y, il primo numero della nuova coppia viene dal secondo della vecchia."
   },
   "P4-07": {
     "id": "P4-07",
@@ -486,8 +535,9 @@
     "coding_goal": "Separare coordinate in celle e misura reale con unità esplicite.",
     "design_reference": "«MUOVI X +3; MUOVI Y +2», con conversione nell'HUD.",
     "math_objective": "Scala semplice: 6 m est e 4 m nord; distanza lungo percorso 10 m.",
-    "success_text": "Percorso di cinque celle e rapporto 2 m/cella correttamente mostrato.",
-    "extension": "Provare scala 5 m per cella senza cambiare codice."
+    "success_text": "Nilo ha raggiunto la serra in (3,2).",
+    "extension": "Per un percorso diretto, completa 5 celle × 2 m/cella = 10 m. Rifai il conto con una scala di 5 m/cella.",
+    "hint": "Per trovare la posizione conta le celle; usa i metri quando confronti le lunghezze."
   },
   "P4-10": {
     "id": "P4-10",
@@ -496,8 +546,13 @@
     "coding_goal": "Programmazione di coordinate come rappresentazione di un poligono.",
     "design_reference": "«TRACCIA (1,1); TRACCIA (5,1); TRACCIA (4,4); TRACCIA (2,4); CHIUDI».",
     "math_objective": "Vertici, segmenti, poligoni e contorno.",
-    "success_text": "Compare un contorno chiuso senza attraversamenti indesiderati.",
-    "extension": "Modificare C e osservare come cambia la figura."
+    "success_text": "Nilo ha visitato i quattro vertici nell’ordine proposto ed è tornato ad A.",
+    "extension": "Cambia C nel laboratorio e confronta il nuovo contorno con quello di partenza.",
+    "hints": [
+      "Individua i quattro vertici sulle coordinate date, partendo da A.",
+      "Usa TRACCIA per indicare i punti in ordine. Il ritorno ad A chiuderà il percorso.",
+      "Dopo TRACCIA sui quattro vertici, usa CHIUDI per tornare ad A (1,1)."
+    ]
   },
   "P5-01": {
     "id": "P5-01",
@@ -526,8 +581,9 @@
     "coding_goal": "Dichiarare e aggiornare una variabile intera.",
     "design_reference": "«IMPOSTA casse = 0; RIPETI x4 { AVANTI 1; RACCOGLI; casse = casse + 1 }».",
     "math_objective": "Variabili, addizione ripetuta, conteggio.",
-    "success_text": "casse=4 e quattro eventi RACCOGLI distinti.",
-    "extension": "Provare con cinque casse e cambiare il numero di iterazioni."
+    "success_text": "Nilo ha raccolto tutte e quattro le casse e la variabile casse vale 4.",
+    "extension": "Nel replay, controlla il contatore dopo ogni raccolta: dovrebbe passare da 0 a 4 un’unità per volta.",
+    "hint": "Prima di raccogliere, quante casse deve indicare la variabile?"
   },
   "P5-04": {
     "id": "P5-04",
@@ -536,8 +592,9 @@
     "coding_goal": "Usare condizione semplice con confronto.",
     "design_reference": "«SE acqua >= 2 ALLORA APRI ALTRIMENTI ASPETTA».",
     "math_objective": "Relazioni d'ordine e comparazioni.",
-    "success_text": "Due scenari di test (acqua=1 e acqua=3) danno eventi corretti.",
-    "extension": "Cambiare la soglia e annotare risultati."
+    "success_text": "La porta si è aperta con il livello d’acqua dato.",
+    "extension": "Prevedi che cosa accade con acqua a 1, 2 e 3. A quale ramo appartiene il valore 2?",
+    "hint": "Il valore 2 soddisfa «almeno 2». Controlla se il confronto include l’uguaglianza."
   },
   "P5-05": {
     "id": "P5-05",
@@ -546,18 +603,20 @@
     "coding_goal": "Combinare confronto e scelta tra due azioni.",
     "design_reference": "«SE batteria > 20 ALLORA ATTRAVERSA ALTRIMENTI RICARICA».",
     "math_objective": "Disuguaglianze con numeri interi.",
-    "success_text": "Batteria=21 attraversa; batteria=20 ricarica.",
-    "extension": "Spiegare la differenza tra > e >=."
+    "success_text": "Con la batteria a 21 Nilo è arrivato sul ponte.",
+    "extension": "Prevedi che cosa accade con batteria a 20. Confronta i risultati di > e >= alla soglia.",
+    "hint": "Il valore 20 non è maggiore di 20. Quale azione dovrebbe fare Nilo in quel caso?"
   },
   "P5-06": {
     "id": "P5-06",
-    "title": "Finché il vaso è pieno",
+    "title": "Finché manca acqua",
     "scene": "Dare acqua a una pianta fino a raggiungere livello 5, partendo da 2.",
     "coding_goal": "Introdurre ripetizione condizionata con termine assicurato.",
     "design_reference": "«FINCHÉ acqua < 5 { VERSA 1 }».",
     "math_objective": "Successione 2,3,4,5; differenza 3.",
-    "success_text": "Ciclo termina esattamente a 5 senza superare il limite.",
-    "extension": "Cambiare partenza a 0 e contare le iterazioni."
+    "success_text": "Nel vaso ci sono 5 unità d’acqua.",
+    "extension": "Prevedi quante volte VERSA viene eseguito partendo da 5, da 4 e da 2.",
+    "hint": "Controlla se manca acqua prima di versare: quando è già a 5, il ciclo non parte."
   },
   "P5-07": {
     "id": "P5-07",
@@ -566,8 +625,9 @@
     "coding_goal": "Collegare dati tabellari e sequenza automatizzata.",
     "design_reference": "«PER OGNI punto IN elenco_punti { VAI A punto; FOTO }» con lista preimpostata visivamente.",
     "math_objective": "Lettura di tabelle, quadranti, coordinate.",
-    "success_text": "Quattro fotografie presso punti bersaglio, nessun duplicato.",
-    "extension": "Modificare un punto in una tabella semplice."
+    "success_text": "Nilo ha visitato le quattro tappe in ordine e ha fotografato i reperti richiesti.",
+    "extension": "Riscrivi le quattro coppie in una tabella con le colonne X e Y. Cambia una coordinata nel laboratorio.",
+    "hint": "La lista elenco_punti contiene coppie ordinate: ogni coppia indica la prossima tappa del ciclo."
   },
   "P5-08": {
     "id": "P5-08",
@@ -582,52 +642,57 @@
   "P5-09": {
     "id": "P5-09",
     "title": "Un numero sbagliato",
-    "scene": "Programma fornito calcola posizione X con incremento errato e raggiunge (4,2) invece di (3,2).",
+    "scene": "Il programma di partenza calcola (6,4), ma la meta è (3,2). Leggi i due incrementi e correggili.",
     "coding_goal": "Usare il debugger per monitorare variabile e stato a ogni istruzione.",
     "design_reference": "Sostituire «x = x + 2» con «x = x + 1» nel punto segnalato.",
     "math_objective": "Operazioni su interi e verifica dei risultati.",
-    "success_text": "Il watch panel mostra x=3 al termine; target raggiunto.",
-    "extension": "Creare un test con valore iniziale diverso."
+    "success_text": "Il programma calcola x = 3 e y = 2 e Nilo raggiunge il sensore.",
+    "extension": "Creare un test con valore iniziale diverso.",
+    "hint": "Prevedi il valore di x dopo tre incrementi da 2, poi quello di y dopo due incrementi da 2."
   },
   "P5-10": {
     "id": "P5-10",
     "title": "Il parco autosufficiente",
-    "scene": "Scenario finale con deposito, cancello, sensore, raccolta e punti in quattro quadranti.",
-    "coding_goal": "Integrare coordinate, variabili, SE, ciclo, procedura e validazione.",
+    "scene": "Raggiungi tre punti, raccogli le provviste e tieni il conto delle consegne.",
+    "coding_goal": "Riusa una procedura di raccolta alle tre tappe, incrementando il contatore.",
     "design_reference": "Definire «PROCEDURA consegna», usare «SE energia >= 3», raggiungere i waypoint e aggiornare un contatore.",
     "math_objective": "Piano cartesiano, conteggio, confronti e astrazione.",
-    "success_text": "Tre consegne complete, nessuna collisione, energia mai negativa.",
-    "extension": "Realizzare una seconda soluzione e documentarne i vantaggi."
+    "success_text": "Nilo ha raccolto le tre provviste e il contatore consegne vale 3.",
+    "extension": "Nel laboratorio, prova a dare alla procedura la coordinata come parametro. Quali istruzioni restano uguali?",
+    "hint": "Individua le azioni uguali in tutte le tappe: raccogliere e aggiornare il contatore."
   },
   "S1-01": {
     "id": "S1-01",
     "title": "Il controllo degli ingressi",
-    "scene": "Cittadella delle funzioni: tre cancelli ricevono codice di apertura e parametri diversi.",
-    "coding_goal": "Definire procedura parametrica «apri(id)» e chiamarla da più punti.",
+    "scene": "I tre cancelli stanno sulla stessa riga. Cambia la coordinata X per raggiungere ciascun cancello.",
+    "coding_goal": "Definisci apri(x) e riusala per attivare i tre cancelli.",
     "design_reference": "«PROCEDURA apri(id) { VAI A cancello[id]; ATTIVA id }; apri(1); apri(2); apri(3)».",
     "math_objective": "Parametri e sostituzione di valori; corrispondenza.",
-    "success_text": "Si attivano esattamente le tre porte richieste.",
-    "extension": "Aggiungere un cancello senza copiare il corpo della funzione."
+    "success_text": "Nilo ha attivato i tre cancelli ed è arrivato all’ultimo.",
+    "extension": "Aggiungere un cancello senza copiare il corpo della funzione.",
+    "hint": "La coordinata Y resta zero. Passa alla procedura solo il dato che cambia."
   },
   "S1-02": {
     "id": "S1-02",
     "title": "La guardia logica",
     "scene": "Una porta richiede badge valido E batteria almeno 30.",
-    "coding_goal": "Usare AND e negazioni in condizioni booleane.",
+    "coding_goal": "Combina due condizioni con E: badge valido e batteria almeno a 30.",
     "design_reference": "«SE badge_valido E batteria >= 30 ALLORA APRI ALTRIMENTI SEGNALA».",
     "math_objective": "Logica proposizionale; tabelle di verità.",
-    "success_text": "Testare quattro combinazioni badge/batteria, tutte coerenti.",
-    "extension": "Cambiare E in O e analizzare il rischio."
+    "success_text": "La porta si è aperta con badge valido e batteria sufficiente.",
+    "extension": "Disegna le quattro combinazioni di badge e batteria. Per ciascuna, confronta il risultato di E con quello di O. Includi il valore 30.",
+    "hint": "Con E, basta che una sola condizione sia falsa perché la porta non si apra."
   },
   "S1-03": {
     "id": "S1-03",
-    "title": "La torre delle potenze",
+    "title": "La torre dei gruppi uguali",
     "scene": "Scala modulare: 2 piani per blocco, 4 blocchi; un parametro definisce quanti passi salire.",
     "coding_goal": "Usare funzione parametrica e iterazione numerica.",
     "design_reference": "«PROCEDURA sali(n) { RIPETI n VOLTE { SU 1 } }; sali(2) x4».",
-    "math_objective": "Prodotti, potenze introduttive, moltiplicazione ripetuta.",
-    "success_text": "L'elefantino raggiunge il livello 8 senza piani mancanti.",
-    "extension": "Confrontare 2×4 e 4×2 in termini di percorso."
+    "math_objective": "Moltiplicazione come gruppi uguali: quattro salite da due piani.",
+    "success_text": "Nilo ha raggiunto il piano 8.",
+    "extension": "Confrontare 2×4 e 4×2 in termini di percorso.",
+    "hint": "Se chiami quattro volte una procedura che sale di due piani, dove arrivi?"
   },
   "S1-04": {
     "id": "S1-04",
@@ -647,27 +712,30 @@
     "design_reference": "«FUNZIONE area(b,h) { RITORNA b*h }» e chiamate sui tre orti.",
     "math_objective": "Area rettangolo, prodotto e uso di parametri.",
     "success_text": "Aree corrette per (2,3),(4,5),(6,2): 6,20,12.",
-    "extension": "Confrontare aree uguali ottenute con basi diverse."
+    "extension": "Disegna rettangoli con misure nuove e confronta le aree in unità quadrate.",
+    "hint": "Calcola base per altezza. RITORNA restituisce il numero senza spostare Nilo."
   },
   "S1-06": {
     "id": "S1-06",
     "title": "I quadranti sorvegliati",
     "scene": "Quattro telecamere coprono punti con segni misti; decidere il quadrante di un punto.",
-    "coding_goal": "Nidificare condizioni con AND su X e Y.",
+    "coding_goal": "Classifica i quattro punti dati usando il segno di X e Y.",
     "design_reference": "«SE x>0 E y>0 ... ALTRIMENTI SE x<0 E y>0 ...» con casi assi separati.",
     "math_objective": "Interi relativi, quadranti e assi.",
-    "success_text": "Test su otto coordinate incluse quelle con zero.",
-    "extension": "Aggiungere etichette sulle due semirette."
+    "success_text": "I quattro punti dati sono stati assegnati ai quadranti giusti.",
+    "extension": "Proponi una regola riusabile. Decidi che risposta dare per un punto su un asse e per l’origine.",
+    "hint": "Prima separa i segni di X e Y, poi abbinali al quadrante."
   },
   "S1-07": {
     "id": "S1-07",
     "title": "Il sensore affidabile",
-    "scene": "Tre misure successive possono oscillare; usare un controllo prima di azionare la leva.",
+    "scene": "Controlla tre misure: -1, 101 e 50. Conta quante sono nell’intervallo da 0 a 100, estremi inclusi.",
     "coding_goal": "Separare acquisizione, validazione e azione in una procedura.",
     "design_reference": "«LEGGI sensore; SE valore IN [0,100] ... ALTRIMENTI ERRORE».",
     "math_objective": "Intervalli numerici chiusi e stima.",
-    "success_text": "Valori -1 e 101 rifiutati; 0,50,100 accettati.",
-    "extension": "Usare condizioni composte invece dell'operatore intervallo."
+    "success_text": "Il programma ha contato 1 misura valida e 2 fuori intervallo.",
+    "extension": "Nel laboratorio, prova anche 0 e 100. Quale ramo deve accettarli?",
+    "hint": "Per stare nell’intervallo, la misura deve superare entrambi i controlli, non uno soltanto."
   },
   "S1-08": {
     "id": "S1-08",
@@ -676,38 +744,42 @@
     "coding_goal": "Introdurre cicli annidati con coordinate di riga e colonna.",
     "design_reference": "«PER y DA 0 A 4 { PER x DA 0 A 4 { ATTIVA (x,y) } }».",
     "math_objective": "Prodotto cartesiano 5×5=25.",
-    "success_text": "25 celle visitate una volta ciascuna, senza duplicati.",
-    "extension": "Invertire gli ordini dei cicli e confrontare la traccia."
+    "success_text": "Nilo ha attivato tutte le 25 celle.",
+    "extension": "Nel replay, verifica la visita riga per riga. Scambia l’ordine dei cicli e confronta le due tracce.",
+    "hint": "Tieni fissa una coordinata mentre l’altro contatore scorre tutte le celle della riga."
   },
   "S1-09": {
     "id": "S1-09",
     "title": "Il ponte da riparare",
-    "scene": "Funzione di distanza assoluta è sbagliata per coordinate negative; test fallisce.",
-    "coding_goal": "Debug guidato con assert, controesempio e watch.",
+    "scene": "La funzione iniziale sottrae a da b. Provala: in uno dei casi il risultato è negativo, ma una distanza non lo è.",
+    "coding_goal": "Correggi la funzione e controlla i risultati sui cinque casi forniti.",
     "design_reference": "«FUNZIONE distanzaX(a,b) { RITORNA ASS(b-a) }» con test (−2,3)→5.",
     "math_objective": "Valore assoluto e distanza sulla retta.",
-    "success_text": "Superati almeno cinque casi: uguali, crescenti, decrescenti, negativi, zero.",
-    "extension": "Scrivere un nuovo test che prima falliva."
+    "success_text": "Le cinque distanze richieste sono corrette.",
+    "extension": "Scrivi un nuovo caso invertendo i due punti. Prevedi se la distanza cambia.",
+    "hint": "Trova un caso con b minore di a. Che effetto avrebbe il valore assoluto?"
   },
   "S1-10": {
     "id": "S1-10",
     "title": "La cittadella operativa",
-    "scene": "Quattro settori con cancelli, sensori e livelli di altezza; sistema di procedure e cicli.",
+    "scene": "Visita quattro settori con le loro coordinate e attivali. Tieni il contatore degli allarmi a zero.",
     "coding_goal": "Scomporre il problema in funzioni verificabili e programma principale.",
     "design_reference": "Programma con controllaSensore(), apri(id), visita(x,y), cicli e condizioni.",
     "math_objective": "Coordinate, prodotti, disuguaglianze e modularità.",
-    "success_text": "Quattro settori visitati, allarmi zero, ogni funzione testata.",
-    "extension": "Scrivere commenti di contratto per le funzioni."
+    "success_text": "Tutti e quattro i settori sono stati attivati e il contatore allarmi vale zero.",
+    "extension": "Proponi un caso valido e un caso limite per la procedura di visita, separati dal giro completo.",
+    "hint": "Scrivi una sola procedura per il movimento e l’attivazione, poi cambiane i parametri."
   },
   "S2-01": {
     "id": "S2-01",
     "title": "La lista delle consegne",
     "scene": "Arcipelago degli algoritmi, magazzino con sei coordinate di consegna.",
-    "coding_goal": "Iterare su una struttura dati indicizzata.",
+    "coding_goal": "Scorri la lista delle coordinate e consegna in ogni tappa.",
     "design_reference": "«PER OGNI punto IN consegne { VAI A punto; LASCIA }».",
     "math_objective": "Liste ordinate, indici a base 0 presentati esplicitamente.",
-    "success_text": "Sei consegne in ordine; log distingue indice e coordinata.",
-    "extension": "Cambiare ordine delle tappe e confrontare costo di viaggio."
+    "success_text": "Nilo ha visitato le tappe nell’ordine richiesto e ha fatto le consegne.",
+    "extension": "Su carta, indica l’indice di ciascuna tappa iniziando da 0. Confronta indice e coordinate.",
+    "hint": "PER OGNI fa leggere una coppia di coordinate alla volta, senza scrivere l’indice."
   },
   "S2-02": {
     "id": "S2-02",
@@ -716,8 +788,9 @@
     "coding_goal": "Usare accumulatore e divisione per n.",
     "design_reference": "«somma=0; PER OGNI v IN letture { somma+=v }; media=somma/LUNGHEZZA(letture)».",
     "math_objective": "Media aritmetica 10 e significato del denominatore.",
-    "success_text": "Risultato numerico 10 e controllo corretto con elenco vuoto.",
-    "extension": "Aggiungere una lettura e aggiornare la media."
+    "success_text": "La media del campione dato vale 10.",
+    "extension": "Prova una lista con un numero diverso di letture. Che cosa dovrebbe dire il programma quando la lista è vuota?",
+    "hint": "Il denominatore è il numero di letture, non l’ultima lettura."
   },
   "S2-03": {
     "id": "S2-03",
@@ -736,28 +809,35 @@
     "coding_goal": "Programmare scansione lineare con variabile minimo.",
     "design_reference": "«min=lunghezze[0]; PER OGNI d IN lunghezze { SE d<min { min=d } }».",
     "math_objective": "Ordinamento, confronto, minimo 3.",
-    "success_text": "Indice o valore del percorso minimo corrispondente a 3.",
-    "extension": "Gestire due sentieri di stessa lunghezza minima."
+    "success_text": "Il valore minimo è 3 e il suo indice, contando da 0, è 3.",
+    "extension": "Con due minimi uguali scegli il primo. Come cambieresti il confronto per scegliere l’ultimo?",
+    "hint": "Quando trovi un minimo più piccolo, aggiorna insieme il valore e la sua posizione."
   },
   "S2-05": {
     "id": "S2-05",
-    "title": "Il labirinto a celle",
-    "scene": "Griglia 6×6 con muri dichiarati in una matrice booleana; trovare meta mediante tentativi informati.",
-    "coding_goal": "Usare matrice, controllo dei vicini e memoria delle celle visitate.",
-    "design_reference": "Algoritmo di ricerca semplificato con coda di frontiera fornita dall'interfaccia.",
-    "math_objective": "Grafi su griglia, coordinate, adiacenza ortogonale.",
-    "success_text": "Raggiungimento meta senza visitare celle bloccate; visite registrate.",
-    "extension": "Confrontare percorso trovato e lunghezza minima verificata dal motore."
+    "title": "Il labirinto a celle: righe e colonne",
+    "scene": "La matrice muri descrive la griglia. VERO indica un muro; FALSO una cella libera. Leggila dalla sonda marcata.",
+    "coding_goal": "Per la sonda, indica se sopra e sotto sono libere e conta i vicini liberi nei quattro sensi.",
+    "design_reference": "Leggi muri[y][x]: la riga y parte dal basso, la colonna x da sinistra. Una cella fuori griglia non è libera.",
+    "math_objective": "Matrice booleana, distinzione fra riga e colonna e adiacenza ortogonale.",
+    "success_text": "Il conteggio dei vicini liberi e le risposte per sopra e sotto sono corretti.",
+    "extension": "Prova la stessa regola su una sonda al bordo. Perché è importante controllare i limiti prima di leggere la matrice?",
+    "hints": [
+      "Segui la coppia (x,y) della sonda: scegli prima la riga y, poi la colonna x.",
+      "I quattro vicini si ottengono cambiando di 1 una sola coordinata. Escludi celle fuori griglia e muri.",
+      "Leggi muri[y][x] per ciascun vicino valido. Conta i FALSO e registra separatamente se sopra e sotto sono libere."
+    ]
   },
   "S2-06": {
     "id": "S2-06",
     "title": "La serra percentuale",
-    "scene": "Serra con tre settori; batteria passa dal 100% al 75%, poi al 60%; avvisi e consumo.",
-    "coding_goal": "Applicare calcolo percentuale e condizioni soglia.",
+    "scene": "La serra è al 60% di carica. Sotto il 70% ricarica; altrimenti segnala.",
+    "coding_goal": "Scegli un’azione in base alla soglia percentuale.",
     "design_reference": "«SE carica_percentuale < 70 ALLORA RICARICA» con rilevamento di ogni tick.",
     "math_objective": "Percentuali, variazioni e soglia.",
-    "success_text": "Al 75% nessuna ricarica, al 60% sì.",
-    "extension": "Visualizzare la variazione in punti percentuali."
+    "success_text": "Il programma ha usato RICARICA sotto la soglia.",
+    "extension": "Prevedi che cosa fare a 70% e a 75%. Calcola la differenza fra 60% e 75% in punti percentuali.",
+    "hint": "Il 70% non è sotto il 70%: controlla quale ramo viene eseguito."
   },
   "S2-07": {
     "id": "S2-07",
@@ -766,8 +846,9 @@
     "coding_goal": "Implementare algoritmo di ordinamento visivo semplice.",
     "design_reference": "Bubble sort guidato con due cicli e comando SCAMBIA(i,i+1).",
     "math_objective": "Relazioni d'ordine, permutazioni.",
-    "success_text": "Output [1,2,3,4,5], multinsieme conservato.",
-    "extension": "Confrontare il numero di scambi con una lista già ordinata."
+    "success_text": "I pesi dati ora sono in ordine crescente, con tutti i valori originali.",
+    "extension": "Prova una lista già ordinata e una con duplicati. In quale caso servono scambi?",
+    "hint": "Confronta due pesi vicini e scambiali solo se il più grande è a sinistra."
   },
   "S2-08": {
     "id": "S2-08",
@@ -777,67 +858,78 @@
     "design_reference": "«filtra consumo<=5; poi scegli distanza minima» su dati A,B,C.",
     "math_objective": "Ottimizzazione vincolata, coppie ordinate.",
     "success_text": "Il motore seleziona A (8,4), non B fuori vincolo.",
-    "extension": "Cambiare budget a 7 e verificare la nuova scelta B."
+    "extension": "Prova un budget che ammette una rotta al limite e un budget che non ammette alcuna rotta.",
+    "hint": "Scarta le rotte che superano il budget prima di confrontare le distanze."
   },
   "S2-09": {
     "id": "S2-09",
     "title": "Debug dei dati mancanti",
-    "scene": "Una lista di distanze include [4, 0, NULLO, 6]; l'algoritmo della media si interrompe.",
+    "scene": "Le distanze sono 4, 0, NULLO e 6. NULLO indica una misura assente, non una distanza zero.",
     "coding_goal": "Separare validazione e calcolo su valori disponibili.",
     "design_reference": "Ignorare NULLO con avviso; decidere esplicitamente se 0 è dato valido.",
     "math_objective": "Gestione del dato mancante, media e qualità dei dati.",
-    "success_text": "Media calcolata sui tre numeri 4,0,6 (=10/3) e allerta sull'assenza.",
-    "extension": "Confrontare con l'errore di interpretare NULLO come 0."
+    "success_text": "Il programma ha contato tre misure e calcolato la loro media.",
+    "extension": "Su un elenco senza misure disponibili, lascia la media a NULLO. Spiega perché non bisogna dividere per zero.",
+    "hint": "Conta lo zero tra i numeri, ma salta NULLO."
   },
   "S2-10": {
     "id": "S2-10",
     "title": "Il porto intelligente",
-    "scene": "Capstone con più navi, consegne, matrice dei canali, batterie e dati di consumo.",
-    "coding_goal": "Integrare liste, funzioni, condizioni, cicli annidati e ricerca.",
+    "scene": "La lista descrive tre navi con numero di consegne e spesa energetica. Calcola i due totali.",
+    "coding_goal": "Scorri la lista delle navi con due accumulatori distinti.",
     "design_reference": "Scrivere pianificaRotta(), verificaEnergia(), eseguiConsegne() con dataset fornito.",
     "math_objective": "Dati, ottimizzazione, reticoli e percentuali.",
-    "success_text": "Tutte le consegne assegnate, nessuna nave supera consumo massimo; test autonomi.",
-    "extension": "Confrontare una soluzione veloce e una più efficiente."
+    "success_text": "Il programma ha contato 9 consegne e 60 unità di energia.",
+    "extension": "Su carta, proponi un piano con un tetto energetico. Spiega che cosa aggiungeresti al programma per controllarlo.",
+    "hint": "Ogni riga ha un nome e due numeri. Somma separatamente le due colonne numeriche."
   },
   "S3-01": {
     "id": "S3-01",
     "title": "La macchina degli stati",
     "scene": "Metropoli dei sistemi: un ponte robotico può essere CHIUSO, APERTO o IN_MOVIMENTO.",
-    "coding_goal": "Modellare uno stato finito con transizioni lecite.",
+    "coding_goal": "Modella l’apertura con tre stati: CHIUSO, IN_MOVIMENTO e APERTO.",
     "design_reference": "Definire stati e tabella degli eventi APRI, CHIUDI, FINE_MOVIMENTO.",
     "math_objective": "Insiemi finiti, relazioni, grafi orientati.",
-    "success_text": "Nessuna transizione impossibile; replay degli stati completo.",
-    "extension": "Aggiungere stato GUASTO con uscita controllata."
+    "success_text": "Lo stato finale del ponte è APERTO.",
+    "extension": "Nel replay, osserva lo stato intermedio. Disegna una tabella per apertura, chiusura e una transizione vietata.",
+    "hint": "Il ponte non è ancora APERTO durante il moto: rappresenta anche quello stato."
   },
   "S3-02": {
     "id": "S3-02",
-    "title": "Il traffico a eventi",
-    "scene": "Due robot attraversano incrocio; il semaforo emette eventi a tick deterministici.",
-    "coding_goal": "Gestire eventi e priorità senza affidarsi a tempi reali non riproducibili.",
+    "title": "Un passaggio ogni due tick",
+    "scene": "In dieci tick, il modello permette un passaggio solo ai tick pari.",
+    "coding_goal": "Conta i passaggi in base a un calendario periodico.",
     "design_reference": "«QUANDO semaforo_verde { ACCODA attraversamento }» e coda eventi.",
     "math_objective": "Sequenze temporali e logica delle priorità.",
-    "success_text": "Mai due robot nel centro simultaneamente; traccia riproducibile.",
-    "extension": "Cambiare il calendario del semaforo e ripetere i test."
+    "success_text": "Il programma conta cinque passaggi nei dieci tick.",
+    "extension": "Su carta, aggiungi due richieste nello stesso tick. Per modellare una collisione, che cosa occorre sapere oltre al numero del tick?",
+    "hint": "Usa il resto della divisione per 2 per capire se un tick è pari."
   },
   "S3-03": {
     "id": "S3-03",
     "title": "Il grafo della città",
-    "scene": "Mappa come grafo di 7 nodi e archi pesati positivi.",
-    "coding_goal": "Separare modello dati del grafo dalla sua vista 3D.",
+    "scene": "La lista archi descrive un grafo di 7 nodi. Ogni coppia collega due nodi in entrambe le direzioni.",
+    "coding_goal": "Conta gli archi e calcola la somma dei gradi del grafo non orientato.",
     "design_reference": "Dichiarare nodi, archi e peso, usare visita dei vicini.",
     "math_objective": "Grafi, pesi e percorsi.",
-    "success_text": "Ogni collegamento visibile coincide con il grafo dei dati.",
-    "extension": "Rimuovere un arco e verificare raggiungibilità."
+    "success_text": "Il modello ha 7 nodi, 8 archi e somma dei gradi 16.",
+    "extension": "Su carta, disegna tutti gli archi della lista. Rimuovine uno e ricalcola i gradi dei due estremi.",
+    "hint": "Ogni arco contribuisce al grado di due nodi: uno per estremo."
   },
   "S3-04": {
     "id": "S3-04",
     "title": "La ricerca in ampiezza",
-    "scene": "Labirinto non pesato con percorso minimo misurato in archi.",
-    "coding_goal": "Implementare BFS con coda, insieme visitati e predecessori.",
-    "design_reference": "«CODA.enqueue(start); finché coda non vuota: estrai; visita vicini nuovi».",
+    "scene": "Ogni passo ortogonale costa 1. Usa la matrice dei muri per cercare un percorso e poi farlo seguire a Nilo.",
+    "coding_goal": "Usa la ricerca in ampiezza: accoda i vicini nuovi, registra chi li ha scoperti e ricostruisci il percorso.",
+    "design_reference": "Leggi le celle in ordine di ingresso nella coda. Risali dai predecessori fino alla partenza, quindi percorri la lista al contrario.",
     "math_objective": "Distanza minima in grafo non pesato, invarianti.",
-    "success_text": "Il percorso trovato è minimo e coincide con l'oracolo su cinque mappe.",
-    "extension": "Confrontare BFS con esplorazione a caso."
+    "success_text": "Nilo ha raggiunto l’uscita e la distanza calcolata corrisponde a quella minima.",
+    "extension": "Confronta due tragitti minimi. Su una mappa senza uscita, il programma deve lasciare Nilo alla partenza e indicare distanza -1.",
+    "hints": [
+      "In una coda, entra dietro ed esce chi è in attesa da più tempo. Parti dalla cella iniziale.",
+      "Quando scopri una cella legale nuova, salva il suo predecessore prima di metterla in coda.",
+      "Quando estrai la meta, risali i predecessori fino alla partenza. Fai seguire a Nilo quel percorso in ordine inverso."
+    ]
   },
   "S3-05": {
     "id": "S3-05",
@@ -846,57 +938,67 @@
     "coding_goal": "Realizzare sistema decisionale basato su punteggio documentato.",
     "design_reference": "«punteggio = 2*priorità - distanza - costoEnergia; scegli massimo ammissibile».",
     "math_objective": "Funzioni lineari, ordinamento per punteggio e vincoli.",
-    "success_text": "Scelta riproducibile per tutti i dataset, con spiegazione leggibile.",
-    "extension": "Provare pesi diversi e discutere il compromesso."
+    "success_text": "Il programma ha scelto l’oggetto A con punteggio 4 sul dataset dato.",
+    "extension": "Cambia il peso dell’energia o crea un pareggio. Spiega come cambia la scelta.",
+    "hint": "Calcola un punteggio completo per un oggetto prima di confrontarlo con il migliore."
   },
   "S3-06": {
     "id": "S3-06",
-    "title": "Tre robot in squadra",
-    "scene": "Tre agenti devono portare oggetti a depositi distinti senza collisioni.",
-    "coding_goal": "Distribuire compiti e gestire risorse condivise.",
+    "title": "Un piano di consegna",
+    "scene": "Il piano di esempio registra tre consegne, nessuna collisione e sei turni. Riporta questi dati nel programma.",
+    "coding_goal": "Rappresenta l’esito di un piano già dato con variabili distinte.",
     "design_reference": "Scheduler a turni con prenotazione cella, priorità e rilascio.",
     "math_objective": "Combinatoria, ricerca, conflitti e sequenze.",
-    "success_text": "Zero collisioni e consegne complete in tutti gli scenari di test.",
-    "extension": "Esaminare uno stallo e progettare prevenzione."
+    "success_text": "Il riepilogo riporta tre consegne e zero collisioni.",
+    "extension": "Disegna due piani per una risorsa condivisa. Decidi che cosa dovrebbe controllare un futuro simulatore per distinguerli.",
+    "hint": "Distingui i dati dichiarati nel piano da quelli che servirebbe misurare durante una simulazione."
   },
   "S3-07": {
     "id": "S3-07",
-    "title": "L'algoritmo misurato",
-    "scene": "Confronto su griglie crescenti fra ricerca ingenua e BFS con metriche.",
-    "coding_goal": "Misurare tempo astratto, nodi visitati, memoria occupata, non solo animazione.",
+    "title": "Quanto cresce la griglia?",
+    "scene": "Confronta griglie quadrate di lato 10, 20 e 40. Conta le celle prima di eseguire una ricerca.",
+    "coding_goal": "Calcola la dimensione dell’input senza confonderla con il lavoro svolto dall’algoritmo.",
     "design_reference": "Raccogli metriche per n=10,20,40 con seed fissato.",
     "math_objective": "Crescita delle risorse, grafici, analisi di complessità introduttiva.",
-    "success_text": "Grafico correttamente collegato a tre prove ripetibili.",
-    "extension": "Individuare limiti dell'analisi empirica."
+    "success_text": "Le griglie contengono 100, 400 e 1600 celle.",
+    "extension": "In una ricerca conta le celle davvero visitate. Il totale delle celle e il numero delle visite devono sempre coincidere?",
+    "hint": "Se raddoppi entrambi i lati, quante volte cresce il numero di celle?"
   },
   "S3-08": {
     "id": "S3-08",
-    "title": "Il laboratorio di test",
-    "scene": "Il motore genera casi limite: lista vuota, ostacolo alla partenza, destinazione irraggiungibile.",
-    "coding_goal": "Progettare test unitari e proprietà invarianti, con feedback leggibile.",
+    "title": "Contare gli esiti di test",
+    "scene": "Il registro di esempio rappresenta otto prove già riuscite. Calcola il numero di esiti positivi.",
+    "coding_goal": "Accumula un conteggio a partire dagli esiti; non progettare ancora una suite.",
     "design_reference": "«ASSERT percorso non attraversa muri; ASSERT energia>=0» e test parametrizzati.",
     "math_objective": "Logica, casi limite e controesempi.",
-    "success_text": "Almeno 8/8 test verdi incluse condizioni limite.",
-    "extension": "Scrivere un test di proprietà per la conservazione degli oggetti."
+    "success_text": "Il riepilogo conta otto esiti positivi.",
+    "extension": "Proponi una prova che faccia fallire una versione difettosa, poi descrivi una proprietà che dovrebbe sempre valere.",
+    "hint": "Il contatore misura gli esiti di un registro, non esegue le prove."
   },
   "S3-09": {
     "id": "S3-09",
     "title": "La biblioteca dei moduli",
-    "scene": "Un progetto esteso contiene navigazione, inventario e sensori, inizialmente intrecciati.",
-    "coding_goal": "Rifattorizzare in moduli e dichiarare API e dipendenze.",
-    "design_reference": "navigation.find_path(); inventory.take(); sensors.read(), senza cicli di import.",
-    "math_objective": "Astrazione, interfacce, composizione.",
-    "success_text": "Suite di regressione invariata e moduli riutilizzabili.",
-    "extension": "Scrivere breve documentazione per il prossimo sviluppatore."
+    "scene": "La lista dipendenze indica quali moduli usa ciascun modulo. Una catena che ritorna al modulo iniziale è un ciclo.",
+    "coding_goal": "Determina se c’è un ciclo di dipendenze. Considera anche tre o più moduli e gruppi staccati.",
+    "design_reference": "Togli ripetutamente ogni modulo che non dipende più da moduli rimasti. Se nessuno è rimovibile ma la lista non è vuota, c’è un ciclo.",
+    "math_objective": "Grafi diretti, raggiungibilità circolare e dipendenze.",
+    "success_text": "Il programma ha classificato correttamente il grafo di dipendenze dato.",
+    "extension": "Prova A→B→C→A. Togli C→A e confronta. Perché il controllo delle dipendenze non è un test di regressione?",
+    "hints": [
+      "Leggi ogni freccia come «usa». Una dipendenza non è necessariamente reciproca.",
+      "Togli i moduli che non hanno più dipendenze verso quelli rimasti; poi ricontrolla la lista.",
+      "Se non riesci a togliere altri moduli e ne restano alcuni, imposta ciclo_presente a VERO."
+    ]
   },
   "S3-10": {
     "id": "S3-10",
-    "title": "La città di Nilo",
-    "scene": "Missione finale aperta: costruire un servizio cittadino con una mappa, robot, eventi e obiettivi autodefiniti.",
-    "coding_goal": "Progettare, implementare, verificare e presentare un sistema completo riusando i moduli.",
+    "title": "Il riepilogo del servizio cittadino",
+    "scene": "Il servizio di esempio riporta tre consegne, zero collisioni, dieci prove riuscite e 12 unità di energia.",
+    "coding_goal": "Rappresenta il riepilogo dato con variabili. La progettazione di un nuovo sistema è un’attività a parte.",
     "design_reference": "Progetto con specifica, dataset, state machine, pianificazione, test e report di efficienza.",
     "math_objective": "Modellizzazione matematica, grafi, variabili, proporzionalità e ottimizzazione.",
-    "success_text": "Soddisfa contratto scelto, minimo 10 test, zero eccezioni, demo riproducibile e spiegazione del compromesso scelto.",
-    "extension": "Esportare scenario e codice in formato aperto, importabile nel laboratorio docente."
+    "success_text": "Il riepilogo riporta i conteggi attesi e l’energia non è negativa.",
+    "extension": "Progetta su carta un servizio diverso. Descrivi una prova fuori budget e spiega il compromesso tra consumo e consegne.",
+    "hint": "Chiediti quali valori provengono dal riepilogo e quali andrebbero misurati in un nuovo progetto."
   }
 }

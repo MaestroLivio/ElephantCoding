@@ -6,10 +6,10 @@
   "age_hint": "6-7 anni",
   "title": "La ricetta in cinque mosse",
   "editor": "icons",
-  "narrative": "Banco di cucina in cui occorre raggiungere acqua, semi e pentola rispettando una strada guidata.",
+  "narrative": "Raccogli i semi, poi portali al deposito e usa DEPOSITA.",
   "coding_goal": "Ordinare un algoritmo di cinque azioni e riconoscere una precondizione.",
   "math_objective": "Sequenza temporale e conteggio delle azioni.",
-  "success_text": "La pentola riceve i semi soltanto dopo il prelievo.",
+  "success_text": "Nilo ha raccolto e depositato i semi.",
   "extension": "Chiedere cosa accade invertendo PRENDI e DEPOSITA.",
   "design_reference": "AVANTI → PRENDI → DESTRA → AVANTI → DEPOSITA.",
   "grid": {
@@ -66,7 +66,10 @@
     ],
     "activate_all": [
       "p1-04-target-1_1"
-    ]
+    ],
+    "event_counts": {
+      "deposita": 1
+    }
   },
   "hints": [
     {
@@ -92,6 +95,11 @@
       "name": "incomplete_fails",
       "program": "DESTRA",
       "expect_success": false
+    },
+    {
+      "name": "activate_instead_of_deposit",
+      "program": "AVANTI 1\nPRENDI\nSINISTRA\nAVANTI 1\nTOCCA",
+      "expect_success": false
     }
   ],
   "optional_extensions": [
@@ -106,7 +114,7 @@
     "p1",
     "icons"
   ],
-  "narration_line": "La ricetta in cinque mosse. Banco di cucina in cui occorre raggiungere acqua, semi e pentola rispettando una strada guidata.",
+  "narration_line": "La ricetta in cinque mosse. Raccogli i semi, poi portali al deposito e usa DEPOSITA.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#9bdeac",

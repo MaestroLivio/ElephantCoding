@@ -7,7 +7,6 @@ extends AppScreen
 var _root: Control
 var _gate_error: Label
 var _pin_input: LineEdit
-var _confirm: ConfirmationDialog
 var _notice: Label
 var _new_pin: LineEdit
 
@@ -111,7 +110,7 @@ func _build_content() -> void:
 	t.add_child(Palette.label("CONSOLE DOCENTE · DATI LOCALI", 12, Palette.MUTED))
 	t.add_child(Palette.title("Panoramica della classe", 26))
 	h.add_child(Palette.chip(GameState.current_nickname(), Palette.YELLOW, Palette.INK))
-	var export_btn := Palette.button("ESPORTA", Palette.TEAL, 15)
+	var export_btn := Palette.button("ESPORTA PROFILO ATTIVO", Palette.TEAL, 15)
 	export_btn.custom_minimum_size = Vector2(140, 50)
 	export_btn.pressed.connect(_export)
 	h.add_child(export_btn)
@@ -169,6 +168,7 @@ func _build_content() -> void:
 	var pin_row := Palette.hbox(6)
 	lb.add_child(pin_row)
 	_new_pin = LineEdit.new()
+	_new_pin.secret = true
 	_new_pin.placeholder_text = "Nuovo PIN"
 	_new_pin.custom_minimum_size = Vector2(0, 46)
 	_new_pin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -178,13 +178,23 @@ func _build_content() -> void:
 	pin_btn.custom_minimum_size = Vector2(96, 46)
 	pin_btn.pressed.connect(_save_pin)
 	pin_row.add_child(pin_btn)
-	lb.add_child(Palette.label("Il PIN non cifra i dati: è un blocco cortese per la lavagna condivisa.", 11, Palette.MUTED, true))
+	lb.add_child(Palette.label("Il PIN non protegge i file. Su dispositivi condivisi limita l'accesso tramite le impostazioni del sistema.", 12, Palette.MUTED, true))
 
 	var reset := Palette.ghost_button("AZZERA PROGRESSI PROFILO", 13)
 	reset.custom_minimum_size = Vector2(0, 48)
 	reset.add_theme_color_override("font_color", Palette.CORAL)
-	reset.pressed.connect(func(): _confirm.popup_centered())
+	reset.pressed.connect(_confirm_reset)
 	lb.add_child(reset)
+
+	var backup := Palette.ghost_button("ESPORTA COPIA DEL GRUPPO", 13)
+	backup.custom_minimum_size = Vector2(0, 48)
+	backup.pressed.connect(_export_group)
+	lb.add_child(backup)
+	if not OS.has_feature("web"):
+		var folder := Palette.ghost_button("APRI CARTELLA ESPORTAZIONI", 13)
+		folder.custom_minimum_size = Vector2(0, 44)
+		folder.pressed.connect(_open_exports)
+		lb.add_child(folder)
 
 	_notice = Palette.label("", 12, Palette.MUTED, true)
 	lb.add_child(_notice)
@@ -225,19 +235,8 @@ func _build_content() -> void:
 		for m in MissionRepository.world_missions(str(w.get("id", ""))):
 			table.add_child(_mission_row(m))
 
-	_confirm = ConfirmationDialog.new()
-	_confirm.title = "Azzerare i progressi?"
-	_confirm.dialog_text = "Verranno cancellati progressi, creazioni e badge del profilo attivo."
-	_confirm.confirmed.connect(func():
-		GameState.reset_progress()
-		_notice.text = "Progressi azzerati."
-		_notice.add_theme_color_override("font_color", Palette.YELLOW)
-		_root.queue_free()
-		_build_content())
-	add_child(_confirm)
-
 	lb.add_child(Palette.spacer(4))
-	lb.add_child(Palette.label("Nota: il gioco non richiede account e non invia dati. L'esportazione è un file JSON locale da consegnare al docente.", 11, Palette.MUTED, true))
+	lb.add_child(Palette.label(GameState.COPY_WARNING, 12, Palette.MUTED, true))
 
 
 func _switch(label: String, key: String) -> HBoxContainer:
@@ -250,10 +249,11 @@ func _switch(label: String, key: String) -> HBoxContainer:
 	toggle.button_pressed = bool(GameState.get_setting(key, false))
 	toggle.custom_minimum_size = Vector2(66, 44)
 	toggle.toggled.connect(func(on: bool):
-		GameState.set_setting(key, on)
-		if key == "classroom_mode" and on:
-			GameState.set_setting("large_controls", true)
-			GameState.set_setting("subtitles", true))
+		var saved: bool = GameState.set_setting(key, on)
+		if saved and key == "classroom_mode" and on:
+			saved = GameState.set_setting("large_controls", true) and GameState.set_setting("subtitles", true)
+		if not saved:
+			_show_notice("Preferenza non salvata. " + GameState.storage_error, false))
 	row.add_child(toggle)
 	return row
 
@@ -287,20 +287,76 @@ func _mission_row(m: Dictionary) -> PanelContainer:
 
 func _save_pin() -> void:
 	var pin := _new_pin.text.strip_edges()
-	GameState.set_setting("teacher_pin", pin)
+	if not GameState.set_setting("teacher_pin", pin):
+		_show_notice("Modifica del PIN non salvata. " + GameState.storage_error, false)
+		return
 	_new_pin.text = ""
-	_notice.text = "PIN salvato." if pin != "" else "PIN rimosso."
-	_notice.add_theme_color_override("font_color", Palette.GREEN)
+	_show_notice("PIN salvato." if pin != "" else "PIN rimosso.", true)
 
 
 func _export() -> void:
-	var path: String = GameState.export_progress()
+	var id: String = GameState.current_profile_id()
+	var dialog := _confirmation("Esportare i progressi?", GameState.export_preview() + " Nessun appunto.\n\n" + GameState.COPY_WARNING, "Esporta")
+	dialog.confirmed.connect(func(): _show_export(GameState.export_progress(false, id)))
+	_show_confirmation(dialog)
+
+
+func _export_group() -> void:
+	var dialog := _confirmation("Esportare una copia del gruppo?", GameState.export_preview(true) + "\n\nConserva il file in un luogo con accesso limitato.\n" + GameState.COPY_WARNING, "Esporta gruppo")
+	var notes := CheckBox.new()
+	notes.text = "Includi gli appunti, se presenti"
+	notes.custom_minimum_size = Vector2(0, 44)
+	dialog.add_child(notes)
+	dialog.confirmed.connect(func(): _show_export(GameState.export_group_backup(notes.button_pressed)))
+	_show_confirmation(dialog)
+
+
+func _confirm_reset() -> void:
+	var id: String = GameState.current_profile_id()
+	var dialog := _confirmation("Azzerare «%s»?" % GameState.current_nickname(), GameState.RESET_WARNING + "\n\n" + GameState.COPY_WARNING, "Azzera")
+	dialog.confirmed.connect(func():
+		if not GameState.reset_progress(id):
+			_show_notice("Progressi non azzerati. " + GameState.storage_error, false)
+			return
+		_root.queue_free()
+		_build_content()
+		_show_notice("Progressi azzerati.", true))
+	_show_confirmation(dialog)
+
+
+func _confirmation(title: String, description: String, action: String) -> ConfirmationDialog:
+	var dialog := ConfirmationDialog.new()
+	dialog.title = title
+	dialog.dialog_text = description
+	dialog.get_label().autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialog.ok_button_text = action
+	dialog.cancel_button_text = "Annulla"
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	add_child(dialog)
+	return dialog
+
+
+func _show_confirmation(dialog: ConfirmationDialog) -> void:
+	dialog.popup_centered(Vector2i(530, 250))
+	dialog.get_cancel_button().grab_focus()
+
+
+func _open_exports() -> void:
+	var path := ProjectSettings.globalize_path(GameState.export_dir)
+	if not DirAccess.dir_exists_absolute(path):
+		_show_notice("Non c'è ancora una cartella delle esportazioni.", false)
+	elif OS.shell_open(path) != OK:
+		_show_notice("Apri la cartella dal gestore dei file: " + path, false)
+
+
+func _show_export(path: String) -> void:
 	if path.is_empty():
-		_notice.text = "Esportazione non riuscita."
-		_notice.add_theme_color_override("font_color", Palette.CORAL)
-		return
-	var abs_path := ProjectSettings.globalize_path(path)
-	DisplayServer.clipboard_set(abs_path)
-	_notice.text = "Esportato: " + abs_path
-	_notice.add_theme_color_override("font_color", Palette.GREEN)
-	OS.shell_open(ProjectSettings.globalize_path("user://exports"))
+		_show_notice("Esportazione non riuscita. Controlla i dati locali e lo spazio disponibile.", false)
+	else:
+		_show_notice(GameState.export_receipt(path), true)
+
+
+func _show_notice(message: String, success: bool) -> void:
+	_notice.text = message
+	_notice.add_theme_color_override("font_color", Palette.GREEN if success else Palette.CORAL)

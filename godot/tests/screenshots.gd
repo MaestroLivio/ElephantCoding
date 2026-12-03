@@ -1,16 +1,24 @@
 extends SceneTree
 
 ## Development helper: renders every screen to PNG for visual review.
-## Run without --headless:
-##   godot --path godot --script res://tests/screenshots.gd
+##   python3 tools/validation/run_godot_tests.py --screenshots build/screenshots
 
-const OUT := "/private/var/folders/r0/hr61pl8j4xg9rqr18ktbmvg00000gn/T/opencode/ec_shots"
-
+var output_dir: String
 var main: Node
+var failures := 0
 
 
 func _initialize() -> void:
-	DirAccess.make_dir_recursive_absolute(OUT)
+	var arguments := OS.get_cmdline_user_args()
+	if not preload("res://tests/test_sandbox.gd").is_isolated() or arguments.size() != 1:
+		printerr("Pass an output folder through the isolated screenshot runner.")
+		quit(2)
+		return
+	output_dir = arguments[0]
+	if DirAccess.make_dir_recursive_absolute(output_dir) != OK:
+		printerr("Cannot create screenshot directory: ", output_dir)
+		quit(2)
+		return
 	call_deferred("_run")
 
 
@@ -75,7 +83,7 @@ func _run() -> void:
 	await _wait(0.8)
 	await _shot("11_credits")
 
-	quit()
+	quit(0 if failures == 0 else 1)
 
 
 func _wait(seconds: float) -> void:
@@ -88,6 +96,10 @@ func _shot(name: String) -> void:
 	var img := root.get_texture().get_image()
 	if img == null:
 		printerr("No image for ", name)
+		failures += 1
 		return
-	img.save_png(OUT.path_join(name + ".png"))
+	if img.save_png(output_dir.path_join(name + ".png")) != OK:
+		printerr("Could not save ", name)
+		failures += 1
+		return
 	print("saved ", name, " ", img.get_width(), "x", img.get_height())

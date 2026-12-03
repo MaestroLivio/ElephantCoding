@@ -4,12 +4,12 @@
   "world": "cittadella",
   "school_level": "S1",
   "age_hint": "11-12 anni",
-  "title": "La torre delle potenze",
+  "title": "La torre dei gruppi uguali",
   "editor": "structured",
   "narrative": "Scala modulare: 2 piani per blocco, 4 blocchi; un parametro definisce quanti passi salire.",
   "coding_goal": "Usare funzione parametrica e iterazione numerica.",
-  "math_objective": "Prodotti, potenze introduttive, moltiplicazione ripetuta.",
-  "success_text": "L'elefantino raggiunge il livello 8 senza piani mancanti.",
+  "math_objective": "Moltiplicazione come gruppi uguali: quattro salite da due piani.",
+  "success_text": "Nilo ha raggiunto il piano 8.",
   "extension": "Confrontare 2×4 e 4×2 in termini di percorso.",
   "design_reference": "«PROCEDURA sali(n) { RIPETI n VOLTE { SU 1 } }; sali(2) x4».",
   "grid": {
@@ -88,7 +88,7 @@
     "s1",
     "structured"
   ],
-  "narration_line": "La torre delle potenze. Scala modulare: 2 piani per blocco, 4 blocchi; un parametro definisce quanti passi salire.",
+  "narration_line": "La torre dei gruppi uguali. Scala modulare: 2 piani per blocco, 4 blocchi; un parametro definisce quanti passi salire.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#bde0fe",

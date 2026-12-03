@@ -51,6 +51,11 @@ var _right_open := true
 var _left_width := 520.0
 var _right_width := 340.0
 var _goal_state := 0  # -1 failed, 0 pending, 1 complete
+var _submitted_source := ""
+var _pending_profile: Dictionary = {}
+var _run_hint_level := 0
+var _visible_variables: Dictionary = {}
+var _visible_ticks := 0
 
 
 func build() -> void:
@@ -84,6 +89,9 @@ func build() -> void:
 
 
 func leave() -> void:
+	if playback != null:
+		playback.discard()
+	_pending_profile = {}
 	_subtitle_token += 1
 	if Narration.subtitle.is_connected(_on_narration_subtitle):
 		Narration.subtitle.disconnect(_on_narration_subtitle)
@@ -138,7 +146,8 @@ func _build_ui() -> void:
 
 	playback = Playback.new()
 	playback.name = "Playback"
-	playback.speed = 8.0 if bool(GameState.get_setting("reduce_motion", false)) else 3.0
+	playback.immediate_motion = bool(GameState.get_setting("reduce_motion", false))
+	playback.speed = 3.0
 	playback.event_applied.connect(_on_event)
 	playback.finished.connect(_on_playback_finished)
 	playback.state_changed.connect(_on_playback_state)
@@ -563,9 +572,12 @@ func _on_run() -> void:
 	if playback.playing:
 		playback.pause()
 		return
-	if not result.is_empty() and playback.index > 0 and not playback.is_finished():
+	if not playback.is_finished():
 		playback.play()
 		_set_status("Riprendo l'esecuzione…", Palette.CREAM)
+		return
+	if _can_replay():
+		_replay(true)
 		return
 	_execute(true)
 
@@ -573,45 +585,64 @@ func _on_run() -> void:
 func _on_step() -> void:
 	if playback == null:
 		return
-	if result.is_empty() or playback.is_finished():
-		_execute(false)
-		if result.is_empty():
-			return
-		if not playback.step() and playback.is_finished():
-			_on_playback_finished()
-	else:
-		playback.pause()
-		if not playback.step() and playback.is_finished():
-			_on_playback_finished()
+	if playback.is_finished():
+		if _can_replay():
+			_replay(false)
+		else:
+			_execute(false)
+	playback.step()
+
+
+func _can_replay() -> bool:
+	return not playback.events.is_empty() and _submitted_source == editor.get_source()
+
+
+func _replay(auto_play: bool) -> void:
+	_hide_success()
+	_pending_profile = {}
+	_start_presentation(auto_play)
 
 
 func _execute(auto_play: bool) -> void:
 	_hide_success()
+	playback.discard()
+	_pending_profile = {}
+	result = {}
 	var source := editor.get_source()
 	if source.strip_edges().is_empty():
 		toast("Tocca almeno un comando per Nilo." if _graphic else "Scrivi almeno un comando per Nilo.", 3.0, Palette.YELLOW)
 		_set_status("Il programma è vuoto.", Palette.YELLOW)
 		return
 	editor.clear_error()
-	_rebuild_stage()
-	playback.reset()
 	sim = CodingSimulator.new()
 	sim.setup(mission)
 	result = sim.run(source)
-	_refresh_goals(result.get("checks", {}), true)
-	_update_debug()
-	_set_status("Programma eseguito: osserva Nilo.", Palette.CREAM)
+	_submitted_source = source
 	if not result.parse_error.is_empty():
+		_rebuild_stage()
+		_refresh_goals({}, false)
+		_update_debug()
 		var line := int(result.parse_error.get("line", 0))
 		editor.show_error_line(line, str(result.parse_error.get("message", "Errore di sintassi.")))
 		_set_status("Errore di sintassi alla riga %d." % line, Palette.CORAL)
 		Narration.speak("errore", "C'è un errore alla riga %d. Controlla il comando e riprova." % line, 4.0)
 		return
+	_pending_profile = GameState.current_profile()
+	_run_hint_level = _hint_level
+	_start_presentation(auto_play)
+
+
+func _start_presentation(auto_play: bool) -> void:
+	_visible_variables = mission.get("initial_vars", {}).duplicate(true)
+	_visible_ticks = 0
+	_rebuild_stage()
+	_refresh_goals({}, false)
 	var events: Array = result.get("events", [])
 	playback.load_events(events, builder)
+	_update_debug()
+	_set_status("Programma pronto: osserva Nilo.", Palette.CREAM)
 	if auto_play:
 		playback.play()
-		_set_run_button("pausa", "PAUSA")
 	else:
 		_set_run_button("play", "CONTINUA")
 	if events.is_empty():
@@ -621,8 +652,9 @@ func _execute(auto_play: bool) -> void:
 func _on_reset() -> void:
 	_hide_success()
 	result = {}
+	_pending_profile = {}
 	if playback != null:
-		playback.reset()
+		playback.discard()
 	_rebuild_stage()
 	editor.clear_error()
 	_refresh_goals({}, false)
@@ -640,17 +672,7 @@ func _on_playback_state(playing: bool, index: int, total: int) -> void:
 		else:
 			_set_run_button("play", "CONTINUA" if index > 0 else ("GIOCA" if _graphic else "ESEGUI"))
 	if _steps_label != null:
-		_steps_label.text = "passi %d" % _count_steps(index)
-
-
-func _count_steps(index: int) -> int:
-	if playback == null:
-		return 0
-	var n := 0
-	for i in range(mini(index, playback.events.size())):
-		if str(playback.events[i].get("kind", "")) == "step":
-			n += 1
-	return n
+		_steps_label.text = "celle %d" % playback.cells_moved
 
 
 func _on_playback_finished() -> void:
@@ -660,14 +682,16 @@ func _on_playback_finished() -> void:
 	var success := bool(result.get("success", false))
 	_refresh_goals(result.get("checks", {}), true)
 	_update_debug()
-	GameState.record_attempt(mission_id, success, steps, _hint_level)
+	var can_store := not _pending_profile.is_empty() and is_same(_pending_profile, GameState.current_profile())
+	_pending_profile = {}
+	if can_store and not GameState.record_attempt(mission_id, success, steps, _run_hint_level, mission_id):
+		toast("Il tentativo non è stato salvato. " + GameState.storage_error, 5.0, Palette.CORAL)
 	if success:
 		editor.mark_success()
-		_set_status("Missione compiuta in %d passi!" % steps, Palette.GREEN)
+		_set_status("Missione compiuta! Celle percorse: %d." % playback.cells_moved, Palette.GREEN)
 		_set_run_button("ripeti", "RIPETI")
-		if builder != null and builder.nilo != null:
+		if builder != null and builder.nilo != null and not playback.immediate_motion:
 			builder.nilo.celebrate()
-		GameState.award_badge(mission_id)
 		Narration.speak(mission_id.to_lower() + "_ok", str(mission.get("success_text", "Missione compiuta!")), 6.0)
 		_show_success(steps)
 	else:
@@ -684,12 +708,15 @@ func _on_playback_finished() -> void:
 
 func _on_event(ev: Dictionary) -> void:
 	var kind := str(ev.get("kind", ""))
+	_visible_ticks = int(ev.get("tick", _visible_ticks))
 	if kind == "variable_change":
-		_update_debug()
+		_visible_variables[str(ev.get("name", ""))] = ev.get("value")
 	elif kind == "no_effect":
 		var msg := str(ev.get("message", ""))
 		if msg != "":
 			_set_status(msg, Palette.YELLOW)
+	if kind in ["variable_change", "aspetta"] or playback.is_finished():
+		_update_debug()
 
 
 # ---------------------------------------------------------------------------
@@ -813,11 +840,10 @@ func _update_hint_button() -> void:
 func _update_debug() -> void:
 	if _debug_label == null:
 		return
-	if result.is_empty():
+	if result.is_empty() or not result.get("parse_error", {}).is_empty():
 		_debug_label.text = "Nessuna esecuzione. Premi %s per vedere le variabili." % ("GIOCA" if _graphic else "ESEGUI")
 		return
-	var state: Dictionary = result.get("state", {})
-	var vars: Dictionary = state.get("vars", {})
+	var vars := _visible_variables
 	var lines: Array = []
 	var count := 0
 	for k in vars:
@@ -830,7 +856,10 @@ func _update_debug() -> void:
 		else:
 			lines.append("%s = %s" % [str(k), str(v)])
 		count += 1
-	lines.append("passi: %d · tick: %d" % [int(result.get("steps", 0)), int(result.get("ticks", 0))])
+	if playback.is_finished():
+		lines.append("Istruzioni eseguite: %d · Tick: %d" % [int(result.get("steps", 0)), int(result.get("ticks", 0))])
+	else:
+		lines.append("Evento: %d di %d · Tick: %d" % [playback.index, playback.events.size(), _visible_ticks])
 	_debug_label.text = "\n".join(lines)
 
 
@@ -870,18 +899,16 @@ func _show_success(steps: int) -> void:
 	var box := Palette.vbox(14)
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(box)
-	var stars := 3 - mini(2, _hint_level)
-	var star_text := "★".repeat(stars) + "☆".repeat(3 - stars)
-	var star_label := Palette.label(star_text, 40, Palette.YELLOW)
-	star_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(star_label)
+	var achievement := Palette.label("★", 40, Palette.YELLOW)
+	achievement.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(achievement)
 	var title := Palette.title("MISSIONE COMPIUTA!", 34)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var sub := Palette.label(str(mission.get("success_text", "")), 17, Palette.CREAM, true)
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(sub)
-	var stats := Palette.label("Passi simulati: %d · Aiuti usati: %d" % [steps, _hint_level], 14, Palette.MUTED)
+	var stats := Palette.label("Celle percorse: %d · Istruzioni eseguite: %d" % [playback.cells_moved, steps], 14, Palette.MUTED)
 	stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(stats)
 

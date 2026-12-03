@@ -6,11 +6,11 @@
   "age_hint": "4-6 anni",
   "title": "I fiori in fila",
   "editor": "icons",
-  "narrative": "Tre aiuole in successione giallo-blu-giallo; Nilo deve visitarle una alla volta.",
-  "coding_goal": "Seguire una sequenza ordinata e riconoscere un pattern.",
+  "narrative": "Ci sono tre fiori lungo il sentiero. Raggiungili e raccoglili.",
+  "coding_goal": "Alternare un passo e un’azione di raccolta.",
   "math_objective": "Alternanza AB/A; ordine e colori.",
-  "success_text": "Sono raccolti tre fiori nell'ordine richiesto.",
-  "extension": "Predire e posizionare il quarto colore.",
+  "success_text": "Nilo ha raccolto tutti e tre i fiori ed è arrivato in fondo al sentiero.",
+  "extension": "Su carta, disegna tre fiori con forme cerchio, stella, cerchio. Quale forma viene dopo?",
   "design_reference": "AVANTI → RACCOGLI → AVANTI → RACCOGLI → AVANTI → RACCOGLI.",
   "grid": {
     "min_x": 0,
@@ -105,7 +105,7 @@
     }
   ],
   "optional_extensions": [
-    "Predire e posizionare il quarto colore."
+    "Su carta, disegna tre fiori con forme cerchio, stella, cerchio. Quale forma viene dopo?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -116,7 +116,7 @@
     "inf",
     "icons"
   ],
-  "narration_line": "I fiori in fila. Tre aiuole in successione giallo-blu-giallo; Nilo deve visitarle una alla volta.",
+  "narration_line": "I fiori in fila. Ci sono tre fiori lungo il sentiero. Raggiungili e raccoglili.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#b1ccd8",

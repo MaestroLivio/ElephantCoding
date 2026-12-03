@@ -7,10 +7,10 @@
   "title": "La macchina degli stati",
   "editor": "systems",
   "narrative": "Metropoli dei sistemi: un ponte robotico può essere CHIUSO, APERTO o IN_MOVIMENTO.",
-  "coding_goal": "Modellare uno stato finito con transizioni lecite.",
+  "coding_goal": "Modella l’apertura con tre stati: CHIUSO, IN_MOVIMENTO e APERTO.",
   "math_objective": "Insiemi finiti, relazioni, grafi orientati.",
-  "success_text": "Nessuna transizione impossibile; replay degli stati completo.",
-  "extension": "Aggiungere stato GUASTO con uscita controllata.",
+  "success_text": "Lo stato finale del ponte è APERTO.",
+  "extension": "Nel replay, osserva lo stato intermedio. Disegna una tabella per apertura, chiusura e una transizione vietata.",
   "design_reference": "Definire stati e tabella degli eventi APRI, CHIUDI, FINE_MOVIMENTO.",
   "grid": {
     "min_x": 0,
@@ -65,7 +65,7 @@
     }
   ],
   "optional_extensions": [
-    "Aggiungere stato GUASTO con uscita controllata."
+    "Nel replay, osserva lo stato intermedio. Disegna una tabella per apertura, chiusura e una transizione vietata."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

@@ -7,10 +7,10 @@
   "title": "La lista delle consegne",
   "editor": "data",
   "narrative": "Arcipelago degli algoritmi, magazzino con sei coordinate di consegna.",
-  "coding_goal": "Iterare su una struttura dati indicizzata.",
+  "coding_goal": "Scorri la lista delle coordinate e consegna in ogni tappa.",
   "math_objective": "Liste ordinate, indici a base 0 presentati esplicitamente.",
-  "success_text": "Sei consegne in ordine; log distingue indice e coordinata.",
-  "extension": "Cambiare ordine delle tappe e confrontare costo di viaggio.",
+  "success_text": "Nilo ha visitato le tappe nell’ordine richiesto e ha fatto le consegne.",
+  "extension": "Su carta, indica l’indice di ciascuna tappa iniziando da 0. Confronta indice e coordinate.",
   "design_reference": "«PER OGNI punto IN consegne { VAI A punto; LASCIA }».",
   "grid": {
     "min_x": 0,
@@ -197,7 +197,7 @@
     }
   ],
   "optional_extensions": [
-    "Cambiare ordine delle tappe e confrontare costo di viaggio."
+    "Su carta, indica l’indice di ciascuna tappa iniziando da 0. Confronta indice e coordinate."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

@@ -1,5 +1,23 @@
 # ElephantCoding
 
+> ## ⚠️ Avvertenza: progetto in sviluppo iniziale
+>
+> ElephantCoding è in **fase di sviluppo iniziale** e non è ancora pronto per
+> un uso didattico continuativo o in produzione.
+>
+> Le versioni pubblicate sono **sperimentali**: scaricale, installale e usale
+> **a tuo rischio**. Possono contenere errori, funzionare in modo incompleto,
+> cambiare senza preavviso o perdere i dati salvati sul dispositivo.
+>
+> Prima di provarle su un computer di scuola:
+>
+> - fai un backup di profili, progressi e creazioni;
+> - provale su una macchina di test, non sull'unico dispositivo disponibile;
+> - non affidare loro dati personali reali di studenti senza un backup
+>   verificato.
+>
+> Per lo stato verificato e i limiti noti vedi [Stato del progetto](#stato-del-progetto).
+
 **Nilo l'elefantino che programma** — un gioco educativo 3D per imparare il
 pensiero computazionale, la logica e la matematica dalla scuola dell'infanzia
 alla secondaria di primo grado.
@@ -55,25 +73,24 @@ lavagne interattive.
 
 ## Distribuzioni
 
-Le build per macOS, Windows, Linux, Android (sideload) e web si generano con:
+Le build si generano da un checkout Git pulito. Per includere Android,
+indicarlo esplicitamente:
 
 ```bash
-./tools/dist/build_distributions.sh
+./tools/dist/build_distributions.sh macOS Windows Linux Web Android
 ```
 
 Gli artefatti finiscono in `dist/`: DMG e ZIP per macOS, installer NSIS e ZIP
 portatile per Windows, `.deb` e `.tar.gz` per Linux, APK per Android, ZIP per
-il web, più `SHA256SUMS.txt`. Istruzioni, requisiti e limiti in
+il web, più `build-provenance.json` e `SHA256SUMS.txt`. Istruzioni, requisiti e limiti in
 [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
 Le build verificate di questa versione sono pubblicate nella
 [release v0.1.1](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.1.1).
 
-Gli artefatti non hanno una firma commerciale, quindi al primo avvio il sistema
-può bloccarli: su macOS si sbloccano da *Impostazioni di Sistema → Privacy e
-Sicurezza → Apri comunque* (il DMG contiene un `LEGGIMI.txt` con i passi), su
-Windows da *Ulteriori informazioni → Esegui comunque*. Dettagli e pipeline di
-notarizzazione in [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
+Gli artefatti pubblicati in `v0.1.1` non hanno una firma commerciale. Se il
+dispositivo ne blocca l’avvio, usa una build con firma accettata dal sistema.
+Dettagli in [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
 ## Comandi
 
@@ -218,6 +235,12 @@ redistribuita. Dettagli in [`docs/VOICE_PACK.md`](docs/VOICE_PACK.md).
   di sicurezza.
 
 ## Stato del progetto
+
+**Fase: sviluppo iniziale.** Questa non è una versione stabile né un prodotto
+finito. Il codice e i contenuti possono cambiare in modo sostanziale e le
+versioni pubblicate vanno provate a proprio rischio (vedi l'avvertenza in cima
+a questo documento). I dati seguenti descrivono solo ciò che è stato verificato
+su una singola macchina di sviluppo e non sostituiscono un collaudo in aula.
 
 Verificato su questa macchina con Godot 4.7.2:
 

@@ -25,6 +25,7 @@ var _ignore := false
 var _tabs: HBoxContainer
 var _blocks_tab: Button
 var _text_tab: Button
+var _restore_starter: Button
 var _stack: Control
 var _block_scroll: ScrollContainer
 var _block_list: VBoxContainer
@@ -37,6 +38,8 @@ var _target_label: Label
 var _root_btn: Button
 var _error_line := 0
 var _graphic := false
+var _source_notice: Label
+var _row_focus: Array = []
 
 
 func _ready() -> void:
@@ -62,6 +65,11 @@ func _build_chrome() -> void:
 	_text_tab.custom_minimum_size = Vector2(132, 44)
 	_text_tab.pressed.connect(func(): _switch_tab("text"))
 	_tabs.add_child(_text_tab)
+
+	_restore_starter = Palette.ghost_button("Ripristina l’inizio", 13)
+	_restore_starter.hide()
+	_restore_starter.pressed.connect(func(): set_source(str(mission.get("starter_program", ""))))
+	head.add_child(_restore_starter)
 
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -91,13 +99,20 @@ func _build_chrome() -> void:
 	_target_bar.add_child(_target_label)
 	_root_btn = Palette.icon_button("chevron_up", "", Palette.CARD_LIGHT, 14, Vector2(48, 40), 18)
 	_root_btn.tooltip_text = "Torna al programma principale"
+	_root_btn.accessibility_name = _root_btn.tooltip_text
+	_root_btn.add_theme_stylebox_override("focus", _focus_ring())
 	_root_btn.pressed.connect(func():
+		var had_focus := _root_btn.has_focus()
 		_target = blocks
 		_target_name = "programma"
-		_rebuild())
+		_rebuild()
+		if had_focus and not _root_btn.is_visible_in_tree():
+			_focus_palette())
 	_target_bar.add_child(_root_btn)
 
 	_block_scroll = Palette.scroll()
+	_block_scroll.follow_focus = true
+	_block_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	block_box.add_child(_block_scroll)
 	_block_list = Palette.vbox(8)
 	_block_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -114,6 +129,10 @@ func _build_chrome() -> void:
 	_text_panel.mouse_filter = Control.MOUSE_FILTER_PASS
 	_text_panel.visible = false
 	_stack.add_child(_text_panel)
+
+	_source_notice = Palette.label("Il programma contiene istruzioni non disponibili come tessere. Il testo completo è conservato qui.", 14, Palette.CREAM, true)
+	_source_notice.hide()
+	_text_panel.add_child(_source_notice)
 
 	_code = CodeEdit.new()
 	_code.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -150,17 +169,16 @@ func set_mission(p_mission: Dictionary) -> void:
 	mode = str(mission.get("editor", "text"))
 	_graphic = mode in ["icons", "beads"]
 	current_tab = "blocks" if _graphic else "text"
-	blocks = []
-	_target = blocks
-	_target_name = "programma"
-	var starter := str(mission.get("starter_program", ""))
-	_text_source = starter
-	if _code != null:
-		_code.text = starter
+	if not _graphic:
+		_reset_block_model()
+	_load_source(str(mission.get("starter_program", "")), true)
+	_restore_starter.visible = _graphic and not str(mission.get("starter_program", "")).is_empty()
 	_apply_mode_visibility()
 	_rebuild_palette()
 	_rebuild()
 	_switch_tab(current_tab)
+	if _graphic and current_tab == "blocks":
+		_focus_palette()
 
 
 func _apply_mode_visibility() -> void:
@@ -181,17 +199,50 @@ func get_source() -> String:
 
 
 func set_source(text: String, sync_text_tab := true) -> void:
+	_load_source(text, sync_text_tab)
+	if _graphic:
+		_rebuild()
+		_switch_tab(current_tab)
+	source_changed.emit(get_source())
+
+
+func _reset_block_model() -> void:
+	blocks = []
+	_target = blocks
+	_target_name = "programma"
+
+
+func _load_source(text: String, sync_text_tab: bool) -> void:
 	_text_source = text
-	if _code != null and sync_text_tab:
+	if _code != null and (sync_text_tab or _graphic):
 		_ignore = true
 		_code.text = text
 		_ignore = false
-	source_changed.emit(get_source())
+	if not _graphic:
+		if _source_notice != null:
+			_source_notice.hide()
+		return
+	_reset_block_model()
+	var parsed := DSLParser.new().parse(text)
+	var allowed := {}
+	for entry in _graphic_entries():
+		allowed[entry.op] = true
+	var converted: Variant = null
+	if parsed.ok and parsed.definitions.is_empty():
+		converted = _blocks_from_ast(parsed.program, allowed)
+	# Conversion is atomic: an unsupported command must never disappear into
+	# a shorter block program. Keep the entire original source editable in text.
+	if converted != null:
+		blocks = converted
+		_target = blocks
+	current_tab = "blocks" if converted != null else "text"
+	if _source_notice != null:
+		_source_notice.visible = converted == null
 
 
 func show_error_line(line: int, message := "") -> void:
 	_error_line = line
-	if line > 0 and _code != null:
+	if line > 0 and _code != null and current_tab == "text" and line <= _code.get_line_count():
 		_code.set_line_background_color(line - 1, Color(0.94, 0.28, 0.43, 0.28))
 		_code.set_caret_line(line - 1)
 		_code.set_caret_column(0)
@@ -221,6 +272,8 @@ func mark_success() -> void:
 # ---------------------------------------------------------------------------
 func _switch_tab(tab: String) -> void:
 	current_tab = tab
+	if _stack == null:
+		return
 	if _block_scroll != null:
 		_block_scroll.get_parent().visible = tab == "blocks"
 	if _text_panel != null:
@@ -245,6 +298,7 @@ func _rebuild_palette() -> void:
 	if _palette == null:
 		return
 	for c in _palette.get_children():
+		_palette.remove_child(c)
 		c.queue_free()
 	var entries := _palette_entries()
 	for e in entries:
@@ -318,12 +372,13 @@ func _graphic_tile(entry: Dictionary) -> Button:
 	var tint: Color = entry.get("color", Palette.CARD_LIGHT)
 	var b := Button.new()
 	b.custom_minimum_size = Vector2(88, 84)
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	b.tooltip_text = str(entry.get("label", entry.get("op", "")))
+	b.accessibility_name = b.tooltip_text
 	b.add_theme_stylebox_override("normal", _tile_style(tint.darkened(0.66), tint, 2))
 	b.add_theme_stylebox_override("hover", _tile_style(tint.darkened(0.54), Palette.CREAM, 2))
 	b.add_theme_stylebox_override("pressed", _tile_style(tint.darkened(0.74), tint, 2))
-	b.add_theme_stylebox_override("focus", _tile_style(tint.darkened(0.54), Palette.CREAM, 2))
+	b.add_theme_stylebox_override("focus", _focus_ring(16))
 
 	var box := VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -344,6 +399,17 @@ func _graphic_tile(entry: Dictionary) -> Button:
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(caption)
 	return b
+
+
+func _focus_ring(radius := 10) -> StyleBoxFlat:
+	var ring := Palette.style(Color.TRANSPARENT, radius, Palette.WHITE, 4)
+	ring.shadow_size = 0
+	return ring
+
+
+func _focus_palette() -> void:
+	if _palette != null and _palette.is_visible_in_tree() and _palette.get_child_count() > 0:
+		(_palette.get_child(0) as Button).grab_focus()
 
 
 func _tile_style(bg: Color, border: Color, border_width: int) -> StyleBoxFlat:
@@ -400,15 +466,14 @@ func _model_changed() -> void:
 	source_changed.emit(get_source())
 
 
-func _remove_block(arr: Array, block: Dictionary) -> void:
-	for i in range(arr.size()):
-		if is_same(arr[i], block):
-			arr.remove_at(i)
-			return
-		var child: Dictionary = arr[i]
+func _contains_target(arr: Array) -> bool:
+	if is_same(arr, _target):
+		return true
+	for block in arr:
 		for key in ["body", "else_body"]:
-			if child.get(key) is Array:
-				_remove_block(child[key], block)
+			if block.get(key) is Array and _contains_target(block[key]):
+				return true
+	return false
 
 
 func _move_block(arr: Array, block: Dictionary, delta: int) -> bool:
@@ -429,11 +494,14 @@ func _move_block(arr: Array, block: Dictionary, delta: int) -> bool:
 	return false
 
 
-func _rebuild() -> void:
+func _rebuild(deletion_fallback: Variant = null, parent_body: Variant = null) -> void:
 	if _block_list == null:
 		return
+	var prior := _focused_row_action()
+	_row_focus.clear()
 	_ignore = true
 	for c in _block_list.get_children():
+		_block_list.remove_child(c)
 		c.queue_free()
 	if blocks.is_empty():
 		if _graphic:
@@ -443,7 +511,7 @@ func _rebuild() -> void:
 			var hint_icon := GameIcon.new("chevron_down", 42, Palette.MUTED)
 			hint_icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			empty_box.add_child(hint_icon)
-			var empty := Palette.label("Tocca un comando qui sotto", 15, Palette.MUTED, true)
+			var empty := Palette.label("Scegli un comando qui sotto: toccalo oppure usa Tab e Invio.", 15, Palette.MUTED, true)
 			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			empty_box.add_child(empty)
 			_block_list.add_child(empty_box)
@@ -452,7 +520,7 @@ func _rebuild() -> void:
 			empty.custom_minimum_size = Vector2(0, 70)
 			_block_list.add_child(empty)
 	else:
-		_render_into(blocks, _block_list, 0)
+		_render_into(blocks, _block_list)
 	if not _graphic:
 		_block_list.add_child(_tail_button(blocks, "fine programma"))
 	_ignore = false
@@ -460,24 +528,63 @@ func _rebuild() -> void:
 		_target_label.text = ("Dentro " if _graphic else "Sto aggiungendo a: ") + _target_name
 	if _target_bar != null:
 		_target_bar.visible = not _graphic or not is_same(_target, blocks)
-	# The tray is rebuilt only when the mission changes: recreating the tiles on
-	# every edit left the old buttons alive until the end of the frame, so a
-	# quick second tap could hit a dying tile and append the command twice.
+	# Palette controls stay in place across edits; only the row controls need
+	# their focus restored after rebuilding.
+	if not prior.is_empty():
+		_restore_row_focus(prior, deletion_fallback, parent_body)
 
 
-func _render_into(arr: Array, parent: VBoxContainer, depth: int) -> void:
-	for block in arr:
-		parent.add_child(_row(block, arr, depth))
+func _register_row_action(b: Button, owner: Variant, action: String) -> void:
+	_row_focus.append({"owner": owner, "action": action, "button": b})
+
+
+func _focused_row_action() -> Dictionary:
+	for entry in _row_focus:
+		if entry.button.has_focus():
+			return entry
+	return {}
+
+
+func _find_row_action(owner: Variant, action: String) -> Button:
+	for entry in _row_focus:
+		if is_same(entry.owner, owner) and entry.action == action and not entry.button.disabled:
+			return entry.button
+	return null
+
+
+func _restore_row_focus(prior: Dictionary, deletion_fallback: Variant, parent_body: Variant) -> void:
+	var focus := _find_row_action(prior.owner, prior.action)
+	if focus == null:
+		var opposite: String = {"minus": "plus", "plus": "minus", "up": "down", "down": "up"}.get(prior.action, "")
+		focus = _find_row_action(prior.owner, opposite)
+	if focus == null and deletion_fallback != null:
+		focus = _find_row_action(deletion_fallback, "delete")
+	if focus == null and parent_body != null:
+		focus = _find_row_action(parent_body, "body")
+	if focus == null:
+		_focus_palette()
+		return
+	focus.grab_focus()
+	# Newly rebuilt rows are positioned only after the containers sort again.
+	await get_tree().process_frame
+	if is_instance_valid(focus) and focus.has_focus():
+		_block_scroll.ensure_control_visible(focus)
+
+
+func _render_into(arr: Array, parent: VBoxContainer) -> void:
+	for i in range(arr.size()):
+		var block: Dictionary = arr[i]
+		parent.add_child(_row(block, arr, i))
 		if block.get("body") is Array:
 			var label := "corpo"
 			if block.op == "SE":
 				label = "allora"
-			parent.add_child(_body_panel(block.body, label, arr, depth + 1))
+			parent.add_child(_body_panel(block.body, label))
 		if block.get("else_body") is Array:
-			parent.add_child(_body_panel(block.else_body, "altrimenti", arr, depth + 1))
+			parent.add_child(_body_panel(block.else_body, "altrimenti"))
 
 
-func _body_panel(body: Array, label: String, parent_arr: Array, depth: int) -> PanelContainer:
+func _body_panel(body: Array, label: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	var style := Palette.style(Color(1, 1, 1, 0.05), 12)
 	style.content_margin_left = 12
@@ -505,7 +612,9 @@ func _body_panel(body: Array, label: String, parent_arr: Array, depth: int) -> P
 	var add_btn: Button
 	if _graphic:
 		add_btn = Palette.icon_button("plus", "", Palette.CARD_LIGHT, 12, Vector2(40, 34), 16)
-		add_btn.tooltip_text = "Aggiungi qui"
+		add_btn.tooltip_text = "Aggiungi qui: " + label
+		add_btn.accessibility_name = add_btn.tooltip_text
+		add_btn.add_theme_stylebox_override("focus", _focus_ring())
 	else:
 		add_btn = Palette.ghost_button("+ AGGIUNGI QUI", 12)
 		add_btn.custom_minimum_size = Vector2(0, 34)
@@ -514,6 +623,7 @@ func _body_panel(body: Array, label: String, parent_arr: Array, depth: int) -> P
 		_target_name = label
 		_rebuild())
 	header.add_child(add_btn)
+	_register_row_action(add_btn, body, "body")
 	if body.is_empty():
 		var empty := Palette.label("(vuoto)", 13, Palette.MUTED)
 		empty.custom_minimum_size = Vector2(0, 22)
@@ -521,7 +631,7 @@ func _body_panel(body: Array, label: String, parent_arr: Array, depth: int) -> P
 	else:
 		var inner := Palette.vbox(6)
 		box.add_child(inner)
-		_render_into(body, inner, depth)
+		_render_into(body, inner)
 	# Re-rendering nested containers needs the recursive tail too.
 	box.add_child(_tail_button(body, label))
 	return panel
@@ -544,7 +654,7 @@ func _tail_button(_arr: Array, label: String) -> Control:
 	return row
 
 
-func _row(block: Dictionary, arr: Array, depth: int) -> PanelContainer:
+func _row(block: Dictionary, arr: Array, index: int) -> PanelContainer:
 	var op := str(block.get("op", "?"))
 	var tint := Palette.CARD_LIGHT
 	match op:
@@ -577,9 +687,22 @@ func _row(block: Dictionary, arr: Array, depth: int) -> PanelContainer:
 		glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		h.add_child(glyph)
 
-	var title := Palette.label(_title(op), 13 if _graphic else 16, Palette.CREAM)
-	title.custom_minimum_size = Vector2(0 if _graphic else 82, 0)
-	h.add_child(title)
+	if _graphic and op in ["DESTRA", "SINISTRA"]:
+		var opposite := "SINISTRA" if op == "DESTRA" else "DESTRA"
+		var turn := Palette.ghost_button(_title(op), 13)
+		turn.tooltip_text = "Cambia %s in %s (tessera %d)" % [op, opposite, index + 1]
+		turn.accessibility_name = turn.tooltip_text
+		turn.add_theme_stylebox_override("focus", _focus_ring())
+		turn.pressed.connect(func():
+			block.op = opposite
+			_model_changed()
+			_rebuild())
+		_register_row_action(turn, block, "turn")
+		h.add_child(turn)
+	else:
+		var title := Palette.label(_title(op), 13 if _graphic else 16, Palette.CREAM)
+		title.custom_minimum_size = Vector2(0 if _graphic else 82, 0)
+		h.add_child(title)
 
 	match op:
 		"AVANTI", "ASPETTA", "RIPETI":
@@ -676,53 +799,63 @@ func _row(block: Dictionary, arr: Array, depth: int) -> PanelContainer:
 	grow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(grow)
 
-	var up := _mini("↑")
+	var context := "%s, posizione %d di %d" % [op, index + 1, arr.size()]
+	var up := _mini("↑", "Sposta su: " + context, index == 0)
 	up.pressed.connect(func():
 		if _move_block(blocks, block, -1):
 			_model_changed()
 			_rebuild())
 	h.add_child(up)
-	var down := _mini("↓")
+	_register_row_action(up, block, "up")
+	var down := _mini("↓", "Sposta giù: " + context, index == arr.size() - 1)
 	down.pressed.connect(func():
 		if _move_block(blocks, block, 1):
 			_model_changed()
 			_rebuild())
 	h.add_child(down)
-	var del := _mini("✕")
+	_register_row_action(down, block, "down")
+	var del := _mini("✕", "Elimina: " + context)
 	del.add_theme_color_override("font_color", Palette.CORAL)
 	del.pressed.connect(func():
-		_remove_block(blocks, block)
+		arr.remove_at(index)
+		if not _contains_target(blocks):
+			_target = blocks
+			_target_name = "programma"
 		_model_changed()
-		_rebuild())
+		var neighbor: Variant = arr[mini(index, arr.size() - 1)] if not arr.is_empty() else null
+		_rebuild(neighbor, arr))
 	h.add_child(del)
+	_register_row_action(del, block, "delete")
 	return panel
 
 
-## Graphic counter used by the first worlds: − number +, no keyboard or spinner.
+## Graphic counter: native buttons support touch, mouse and keyboard.
 func _stepper(block: Dictionary, key: String, min_value: int) -> HBoxContainer:
 	var value := int(block.get(key, 1))
 	var row := Palette.hbox(2)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var minus := _mini("−")
+	var op := str(block.get("op", ""))
+	var minus := _mini("−", "Diminuisci %s: %d" % [op, value], value <= min_value)
 	minus.custom_minimum_size = Vector2(34, 34)
-	minus.disabled = value <= min_value
 	minus.pressed.connect(func():
 		if int(block.get(key, 1)) > min_value:
 			block[key] = int(block.get(key, 1)) - 1
 			_model_changed()
 			_rebuild())
 	row.add_child(minus)
+	_register_row_action(minus, block, "minus")
 	var number := Palette.label(str(value), 18, Palette.CREAM)
 	number.custom_minimum_size = Vector2(34, 0)
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(number)
-	var plus := _mini("+")
+	var plus := _mini("+", "Aumenta %s: %d" % [op, value], value >= 50)
 	plus.custom_minimum_size = Vector2(34, 34)
 	plus.pressed.connect(func():
 		block[key] = mini(50, int(block.get(key, 1)) + 1)
 		_model_changed()
 		_rebuild())
 	row.add_child(plus)
+	_register_row_action(plus, block, "plus")
 	return row
 
 
@@ -751,15 +884,20 @@ func _icon_for(op: String) -> String:
 		_: return "forward"
 
 
-func _mini(text: String) -> Button:
+func _mini(text: String, action_label: String, unavailable := false) -> Button:
 	var b := Button.new()
 	b.text = text
+	b.tooltip_text = action_label
+	b.accessibility_name = action_label
 	b.custom_minimum_size = Vector2(40, 40)
-	b.focus_mode = Control.FOCUS_NONE
+	b.disabled = unavailable
+	b.focus_mode = Control.FOCUS_NONE if unavailable else Control.FOCUS_ALL
+	b.add_theme_stylebox_override("focus", _focus_ring())
+	b.add_theme_stylebox_override("disabled", _tile_style(Color(1, 1, 1, 0.04), Color.TRANSPARENT, 0))
 	b.add_theme_font_size_override("font_size", 18)
 	b.add_theme_color_override("font_color", Palette.CREAM)
-	b.add_theme_stylebox_override("normal", Palette.style(Color(1, 1, 1, 0.07), 10))
-	b.add_theme_stylebox_override("pressed", Palette.style(Color(1, 1, 1, 0.16), 10))
+	b.add_theme_stylebox_override("normal", _tile_style(Color(1, 1, 1, 0.07), Color.TRANSPARENT, 0))
+	b.add_theme_stylebox_override("pressed", _tile_style(Color(1, 1, 1, 0.16), Color.TRANSPARENT, 0))
 	return b
 
 
@@ -810,6 +948,48 @@ func _glyph(op: String) -> String:
 # ---------------------------------------------------------------------------
 # Serialisation
 # ---------------------------------------------------------------------------
+func _blocks_from_ast(program: Array, allowed: Dictionary) -> Variant:
+	var result := []
+	for stmt in program:
+		# Suffix repetitions, expressions and targeted actions are not editable
+		# as these tiles; do not silently change their meaning.
+		if stmt.has("repeat"):
+			return null
+		var block := {}
+		match stmt.type:
+			"forward":
+				var count := _graphic_count(stmt.steps, 1)
+				if count < 0:
+					return null
+				block = {"op": "AVANTI", "n": count}
+			"turn":
+				block = {"op": "DESTRA" if stmt.dir == 1 else "SINISTRA"}
+			"action":
+				if stmt.target != null:
+					return null
+				block = {"op": stmt.action}
+			"repeat":
+				var count := _graphic_count(stmt.count, 1)
+				var body: Variant = _blocks_from_ast(stmt.body, allowed)
+				if count < 0 or body == null:
+					return null
+				block = {"op": "RIPETI", "n": count, "body": body}
+			_:
+				return null
+		if not allowed.has(block.op):
+			return null
+		result.append(block)
+	return result
+
+
+func _graphic_count(expr: Variant, default_value: int) -> int:
+	if expr == null:
+		return default_value
+	if expr.get("type") == "literal" and expr.value is int and expr.value >= 1 and expr.value <= 50:
+		return expr.value
+	return -1
+
+
 func _serialize(arr: Array, depth: int) -> String:
 	var pad := "\t".repeat(depth)
 	var lines: Array = []

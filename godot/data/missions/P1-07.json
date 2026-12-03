@@ -6,11 +6,11 @@
   "age_hint": "6-7 anni",
   "title": "Il mosaico alternato",
   "editor": "icons",
-  "narrative": "Pavimento con stelle e cerchi alternati, da attivare con l'azione TOCCA.",
+  "narrative": "Tre piastrelle lungo il sentiero si accendono quando Nilo le tocca.",
   "coding_goal": "Unire spostamento e interazione in pattern ripetuti.",
   "math_objective": "Sequenze regolari, classificazione di forme.",
-  "success_text": "Le tre piastrelle previste si illuminano in ordine.",
-  "extension": "Disegnare un diverso motivo geometrico nella sandbox.",
+  "success_text": "Nilo è arrivato in fondo e ha acceso tutte e tre le piastrelle.",
+  "extension": "Disegna stelle e cerchi alternati su carta. Confronta questo motivo con le azioni che si ripetono nel programma.",
   "design_reference": "[AVANTI → TOCCA] ripetuto 3 volte con icone.",
   "grid": {
     "min_x": 0,
@@ -105,7 +105,7 @@
     }
   ],
   "optional_extensions": [
-    "Disegnare un diverso motivo geometrico nella sandbox."
+    "Disegna stelle e cerchi alternati su carta. Confronta questo motivo con le azioni che si ripetono nel programma."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -116,7 +116,7 @@
     "p1",
     "icons"
   ],
-  "narration_line": "Il mosaico alternato. Pavimento con stelle e cerchi alternati, da attivare con l'azione TOCCA.",
+  "narration_line": "Il mosaico alternato. Tre piastrelle lungo il sentiero si accendono quando Nilo le tocca.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#9bdeac",

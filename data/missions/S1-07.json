@@ -6,11 +6,11 @@
   "age_hint": "11-12 anni",
   "title": "Il sensore affidabile",
   "editor": "structured",
-  "narrative": "Tre misure successive possono oscillare; usare un controllo prima di azionare la leva.",
+  "narrative": "Controlla tre misure: -1, 101 e 50. Conta quante sono nell’intervallo da 0 a 100, estremi inclusi.",
   "coding_goal": "Separare acquisizione, validazione e azione in una procedura.",
   "math_objective": "Intervalli numerici chiusi e stima.",
-  "success_text": "Valori -1 e 101 rifiutati; 0,50,100 accettati.",
-  "extension": "Usare condizioni composte invece dell'operatore intervallo.",
+  "success_text": "Il programma ha contato 1 misura valida e 2 fuori intervallo.",
+  "extension": "Nel laboratorio, prova anche 0 e 100. Quale ramo deve accettarli?",
   "design_reference": "«LEGGI sensore; SE valore IN [0,100] ... ALTRIMENTI ERRORE».",
   "grid": {
     "min_x": 0,
@@ -72,7 +72,7 @@
     }
   ],
   "optional_extensions": [
-    "Usare condizioni composte invece dell'operatore intervallo."
+    "Nel laboratorio, prova anche 0 e 100. Quale ramo deve accettarli?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -83,7 +83,7 @@
     "s1",
     "structured"
   ],
-  "narration_line": "Il sensore affidabile. Tre misure successive possono oscillare; usare un controllo prima di azionare la leva.",
+  "narration_line": "Il sensore affidabile. Controlla tre misure: -1, 101 e 50. Conta quante sono nell’intervallo da 0 a 100, estremi inclusi.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#bde0fe",

@@ -6,7 +6,7 @@
   "age_hint": "4-6 anni",
   "title": "Il tamburo nascosto",
   "editor": "icons",
-  "narrative": "Un tamburo è dietro una siepe sul lato sinistro di Nilo, che parte rivolto in avanti.",
+  "narrative": "Nilo guarda a destra, ma il tamburo è sopra di lui. Prima gira, poi raggiungi il tamburo e toccalo.",
   "coding_goal": "Selezionare e combinare orientamento e avanzamento.",
   "math_objective": "Lateralità e percezione spaziale.",
   "success_text": "Nilo si ferma sulla piattaforma sonora e attiva il tamburo.",
@@ -92,7 +92,7 @@
     "inf",
     "icons"
   ],
-  "narration_line": "Il tamburo nascosto. Un tamburo è dietro una siepe sul lato sinistro di Nilo, che parte rivolto in avanti.",
+  "narration_line": "Il tamburo nascosto. Nilo guarda a destra, ma il tamburo è sopra di lui. Prima gira, poi raggiungi il tamburo e toccalo.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#b1ccd8",

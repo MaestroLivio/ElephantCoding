@@ -6,10 +6,10 @@
   "age_hint": "11-12 anni",
   "title": "Il controllo degli ingressi",
   "editor": "structured",
-  "narrative": "Cittadella delle funzioni: tre cancelli ricevono codice di apertura e parametri diversi.",
-  "coding_goal": "Definire procedura parametrica «apri(id)» e chiamarla da più punti.",
+  "narrative": "I tre cancelli stanno sulla stessa riga. Cambia la coordinata X per raggiungere ciascun cancello.",
+  "coding_goal": "Definisci apri(x) e riusala per attivare i tre cancelli.",
   "math_objective": "Parametri e sostituzione di valori; corrispondenza.",
-  "success_text": "Si attivano esattamente le tre porte richieste.",
+  "success_text": "Nilo ha attivato i tre cancelli ed è arrivato all’ultimo.",
   "extension": "Aggiungere un cancello senza copiare il corpo della funzione.",
   "design_reference": "«PROCEDURA apri(id) { VAI A cancello[id]; ATTIVA id }; apri(1); apri(2); apri(3)».",
   "grid": {
@@ -116,7 +116,7 @@
     "s1",
     "structured"
   ],
-  "narration_line": "Il controllo degli ingressi. Cittadella delle funzioni: tre cancelli ricevono codice di apertura e parametri diversi.",
+  "narration_line": "Il controllo degli ingressi. I tre cancelli stanno sulla stessa riga. Cambia la coordinata X per raggiungere ciascun cancello.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#bde0fe",

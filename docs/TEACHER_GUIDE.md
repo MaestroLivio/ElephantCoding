@@ -1,5 +1,11 @@
 # Guida per l'insegnante
 
+> **Progetto in sviluppo iniziale.** ElephantCoding non è ancora un prodotto
+> finito e le versioni pubblicate sono sperimentali: scaricale, installale e
+> usale **a proprio rischio**. Possono contenere errori o perdere i dati
+> salvati, quindi esporta e conserva una copia dei profili prima di ogni
+> utilizzo in classe. Vedi [Stato del progetto](../README.md#stato-del-progetto).
+
 ## In tre minuti
 
 1. Avvia il gioco su PC, tablet o lavagna interattiva.

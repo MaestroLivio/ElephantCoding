@@ -6,11 +6,11 @@
   "age_hint": "6-7 anni",
   "title": "Il bivio dei numeri",
   "editor": "icons",
-  "narrative": "Due porte contengono 6 e 9 gettoni, l'obiettivo è la porta con più gettoni.",
+  "narrative": "Due porte riportano 6 e 9. Raggiungi e apri quella con il numero più grande.",
   "coding_goal": "Scegliere un percorso a partire da un confronto effettuato dal bambino, non da un SE automatico.",
   "math_objective": "Maggiore/minore fino a 20.",
-  "success_text": "Si apre la porta con il gruppo più numeroso.",
-  "extension": "Invertire le quantità mantenendo la stessa scena.",
+  "success_text": "Nilo è arrivato e ha aperto la porta con il 9.",
+  "extension": "Forma due gruppi da 6 e 9 gettoni su carta. Abbina un gettone di un gruppo a uno dell’altro: in quale gruppo ne avanzano?",
   "design_reference": "Tracciare la strada verso la porta 9 e premere APRI.",
   "grid": {
     "min_x": 0,
@@ -100,7 +100,7 @@
     }
   ],
   "optional_extensions": [
-    "Invertire le quantità mantenendo la stessa scena."
+    "Forma due gruppi da 6 e 9 gettoni su carta. Abbina un gettone di un gruppo a uno dell’altro: in quale gruppo ne avanzano?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -111,7 +111,7 @@
     "p1",
     "icons"
   ],
-  "narration_line": "Il bivio dei numeri. Due porte contengono 6 e 9 gettoni, l'obiettivo è la porta con più gettoni.",
+  "narration_line": "Il bivio dei numeri. Due porte riportano 6 e 9. Raggiungi e apri quella con il numero più grande.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#9bdeac",

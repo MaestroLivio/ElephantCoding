@@ -9,8 +9,8 @@
   "narrative": "Griglia vuota 5×5; una destinazione (4,3) può essere raggiunta con due ordini di spostamento.",
   "coding_goal": "Riconoscere equivalenza di posizione ma differenza di traiettoria.",
   "math_objective": "Proprietà degli spostamenti su assi ortogonali.",
-  "success_text": "Entrambi i programmi giungono a (4,3), replay mostra due tracce.",
-  "extension": "Posizionare un ostacolo e scoprire perché l'ordine conta.",
+  "success_text": "Nilo ha raggiunto (4,3).",
+  "extension": "Esegui X poi Y, quindi Y poi X. Segna una casella attraversata soltanto da una delle due soluzioni.",
   "design_reference": "«MUOVI X +4; MUOVI Y +3» vs «MUOVI Y +3; MUOVI X +4».",
   "grid": {
     "min_x": 0,
@@ -74,10 +74,15 @@
       "name": "incomplete_fails",
       "program": "DESTRA",
       "expect_success": false
+    },
+    {
+      "name": "y_then_x_also_succeeds",
+      "program": "MUOVI Y +3\nMUOVI X +4",
+      "expect_success": true
     }
   ],
   "optional_extensions": [
-    "Posizionare un ostacolo e scoprire perché l'ordine conta."
+    "Esegui X poi Y, quindi Y poi X. Segna una casella attraversata soltanto da una delle due soluzioni."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

@@ -6,12 +6,12 @@
   "age_hint": "7-8 anni",
   "title": "La perla fuori posto",
   "editor": "beads",
-  "narrative": "Stringa iniziale [↑ ↱ ↑ ↰ ↑] ma il campo richiede [↑ ↰ ↑ ↱ ↑].",
-  "coding_goal": "Localizzare e riparare un difetto di sequenza per confronto di trace.",
+  "narrative": "Il filo ha sei perle. Una svolta è sbagliata e in fondo manca un passo.",
+  "coding_goal": "Usa il replay per trovare la svolta da sostituire, poi aggiungi un passo alla fine.",
   "math_objective": "Posizione ordinale, inversione e confronto.",
-  "success_text": "Replay passo-passo mostra percorso corretto e nessuna collisione.",
-  "extension": "Introdurre un secondo errore creato dall'alunno.",
-  "design_reference": "Scambiare le due perle di svolta; mantenere le altre tre.",
+  "success_text": "Nilo ha raggiunto la meta con il filo riparato.",
+  "extension": "Prova a spiegare perché cambiare solo la svolta o aggiungere solo il passo non basta.",
+  "design_reference": "La quarta perla deve girare a DESTRA. Dopo l’ultima svolta va aggiunta una perla AVANTI.",
   "grid": {
     "min_x": 0,
     "min_y": 0,
@@ -43,7 +43,7 @@
   "timers": [],
   "allowed_ops": [],
   "reference_program": "AVANTI 1\nSINISTRA\nAVANTI 1\nDESTRA\nAVANTI 1\nSINISTRA\nAVANTI 1",
-  "starter_program": "AVANTI 1\nSINISTRA\nAVANTI 1\nSINISTRA\nAVANTI 1",
+  "starter_program": "AVANTI 1\nSINISTRA\nAVANTI 1\nSINISTRA\nAVANTI 1\nSINISTRA",
   "goal": {
     "reach": [
       2,
@@ -72,12 +72,22 @@
     },
     {
       "name": "incomplete_fails",
-      "program": "DESTRA",
+      "program": "AVANTI 1\nSINISTRA\nAVANTI 1\nSINISTRA\nAVANTI 1\nSINISTRA",
+      "expect_success": false
+    },
+    {
+      "name": "replacement_only_stops_short",
+      "program": "AVANTI 1\nSINISTRA\nAVANTI 1\nDESTRA\nAVANTI 1\nSINISTRA",
+      "expect_success": false
+    },
+    {
+      "name": "append_only_goes_wrong_way",
+      "program": "AVANTI 1\nSINISTRA\nAVANTI 1\nSINISTRA\nAVANTI 1\nSINISTRA\nAVANTI 1",
       "expect_success": false
     }
   ],
   "optional_extensions": [
-    "Introdurre un secondo errore creato dall'alunno."
+    "Prova a spiegare perché cambiare solo la svolta o aggiungere solo il passo non basta."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -88,7 +98,7 @@
     "p2",
     "beads"
   ],
-  "narration_line": "La perla fuori posto. Stringa iniziale [↑ ↱ ↑ ↰ ↑] ma il campo richiede [↑ ↰ ↑ ↱ ↑].",
+  "narration_line": "La perla fuori posto. Il filo ha sei perle. Una svolta è sbagliata e in fondo manca un passo.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#c7b9ff",

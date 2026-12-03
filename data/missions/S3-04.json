@@ -6,17 +6,17 @@
   "age_hint": "13-14 anni",
   "title": "La ricerca in ampiezza",
   "editor": "systems",
-  "narrative": "Labirinto non pesato con percorso minimo misurato in archi.",
-  "coding_goal": "Implementare BFS con coda, insieme visitati e predecessori.",
+  "narrative": "Ogni passo ortogonale costa 1. Usa la matrice dei muri per cercare un percorso e poi farlo seguire a Nilo.",
+  "coding_goal": "Usa la ricerca in ampiezza: accoda i vicini nuovi, registra chi li ha scoperti e ricostruisci il percorso.",
   "math_objective": "Distanza minima in grafo non pesato, invarianti.",
-  "success_text": "Il percorso trovato è minimo e coincide con l'oracolo su cinque mappe.",
-  "extension": "Confrontare BFS con esplorazione a caso.",
-  "design_reference": "«CODA.enqueue(start); finché coda non vuota: estrai; visita vicini nuovi».",
+  "success_text": "Nilo ha raggiunto l’uscita e la distanza calcolata corrisponde a quella minima.",
+  "extension": "Confronta due tragitti minimi. Su una mappa senza uscita, il programma deve lasciare Nilo alla partenza e indicare distanza -1.",
+  "design_reference": "Leggi le celle in ordine di ingresso nella coda. Risali dai predecessori fino alla partenza, quindi percorri la lista al contrario.",
   "grid": {
     "min_x": 0,
     "min_y": 0,
-    "max_x": 6,
-    "max_y": 6
+    "max_x": 3,
+    "max_y": 3
   },
   "spawn": {
     "cell": [
@@ -27,16 +27,12 @@
   },
   "obstacles": [
     [
-      2,
+      1,
       0
     ],
     [
-      3,
+      2,
       1
-    ],
-    [
-      1,
-      3
     ]
   ],
   "entities": [
@@ -44,79 +40,521 @@
       "id": "s304-target",
       "kind": "target",
       "cell": [
-        4,
-        4
+        3,
+        1
       ],
       "label": "Uscita",
       "glyph": "U"
     }
   ],
-  "initial_vars": {},
-  "sensors": {},
-  "timers": [],
-  "allowed_ops": [],
-  "reference_program": "VAI A (1,0)\nVAI A (1,1)\nVAI A (2,1)\nVAI A (2,2)\nVAI A (4,2)\nVAI A (4,4)",
-  "starter_program": "",
-  "goal": {
-    "reach": [
-      4,
-      4
+  "initial_vars": {
+    "muri": [
+      [
+        false,
+        true,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        true,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false
+      ],
+      [
+        false,
+        false,
+        false,
+        false
+      ]
     ],
-    "visit_order": [
+    "partenza": [
+      0,
+      0
+    ],
+    "meta": [
+      3,
+      1
+    ],
+    "direzioni": [
       [
         1,
         0
       ],
       [
-        1,
+        -1,
+        0
+      ],
+      [
+        0,
         1
       ],
       [
-        2,
-        1
-      ],
-      [
-        2,
-        2
-      ],
-      [
-        4,
-        2
-      ],
-      [
-        4,
-        4
+        0,
+        -1
       ]
     ]
+  },
+  "sensors": {},
+  "timers": [],
+  "allowed_ops": [],
+  "reference_program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA coda = [0]\nIMPOSTA visitati = [partenza]\nIMPOSTA padri = [-1]\nIMPOSTA arrivo = -1\nFINCHÉ NON VUOTA(coda) E arrivo < 0 {\n  IMPOSTA indice = ESTRAI(coda)\n  IMPOSTA cella = visitati[indice]\n  SE cella == meta ALLORA { arrivo = indice } ALTRIMENTI {\n    PER OGNI delta IN direzioni {\n      IMPOSTA vicino = [cella.x + delta.x, cella.y + delta.y]\n      SE libera(vicino.x, vicino.y) E NON CONTIENE(visitati, vicino) ALLORA {\n        AGGIUNGI(coda, LUNGHEZZA(visitati))\n        AGGIUNGI(visitati, vicino)\n        AGGIUNGI(padri, indice)\n      }\n    }\n  }\n}\nIMPOSTA inverso = []\nIMPOSTA distanza = -1\nFINCHÉ arrivo >= 0 {\n  AGGIUNGI(inverso, visitati[arrivo])\n  distanza = distanza + 1\n  arrivo = padri[arrivo]\n}\nIMPOSTA passo = LUNGHEZZA(inverso) - 2\nFINCHÉ passo >= 0 {\n  VAI A inverso[passo]\n  passo = passo - 1\n}",
+  "starter_program": "",
+  "goal": {
+    "reach": [
+      3,
+      1
+    ],
+    "vars": {
+      "distanza": 6
+    }
   },
   "hints": [
     {
       "level": 1,
-      "text": "Osserva la meta e la direzione in cui guarda Nilo: AVANTI è sempre rispetto al suo muso."
+      "text": "Leggi l'obiettivo matematico e individua quali dati hai già nella scena."
     },
     {
       "level": 2,
-      "text": "Ripeti il percorso con il passo-passo e cerca la prima istruzione in cui la traccia si allontana dalla meta."
+      "text": "Controlla una variabile alla volta: esegui, osserva il pannello e correggi la prima differenza."
     },
     {
       "level": 3,
-      "text": "Scomponi il percorso: prima raggiungi la prima svolta, poi conta le caselle e completa la sequenza."
+      "text": "Scrivi prima il caso più semplice, verificalo, poi aggiungi condizioni e cicli."
     }
   ],
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "VAI A (1,0)\nVAI A (1,1)\nVAI A (2,1)\nVAI A (2,2)\nVAI A (4,2)\nVAI A (4,4)",
+      "program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA coda = [0]\nIMPOSTA visitati = [partenza]\nIMPOSTA padri = [-1]\nIMPOSTA arrivo = -1\nFINCHÉ NON VUOTA(coda) E arrivo < 0 {\n  IMPOSTA indice = ESTRAI(coda)\n  IMPOSTA cella = visitati[indice]\n  SE cella == meta ALLORA { arrivo = indice } ALTRIMENTI {\n    PER OGNI delta IN direzioni {\n      IMPOSTA vicino = [cella.x + delta.x, cella.y + delta.y]\n      SE libera(vicino.x, vicino.y) E NON CONTIENE(visitati, vicino) ALLORA {\n        AGGIUNGI(coda, LUNGHEZZA(visitati))\n        AGGIUNGI(visitati, vicino)\n        AGGIUNGI(padri, indice)\n      }\n    }\n  }\n}\nIMPOSTA inverso = []\nIMPOSTA distanza = -1\nFINCHÉ arrivo >= 0 {\n  AGGIUNGI(inverso, visitati[arrivo])\n  distanza = distanza + 1\n  arrivo = padri[arrivo]\n}\nIMPOSTA passo = LUNGHEZZA(inverso) - 2\nFINCHÉ passo >= 0 {\n  VAI A inverso[passo]\n  passo = passo - 1\n}",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
-      "program": "VAI A (6,0)",
+      "program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA coda = [0]\nIMPOSTA visitati = [partenza]\nIMPOSTA padri = [-1]\nIMPOSTA arrivo = -1\nFINCHÉ NON VUOTA(coda) E arrivo < 0 {\n  IMPOSTA indice = ESTRAI(coda)\n  IMPOSTA cella = visitati[indice]\n  SE cella == meta ALLORA { arrivo = indice } ALTRIMENTI {\n    PER OGNI delta IN direzioni {\n      IMPOSTA vicino = [cella.x + delta.x, cella.y + delta.y]\n      SE libera(vicino.x, vicino.y) E NON CONTIENE(visitati, vicino) ALLORA {\n        AGGIUNGI(coda, LUNGHEZZA(visitati))\n        AGGIUNGI(visitati, vicino)\n        AGGIUNGI(padri, indice)\n      }\n    }\n  }\n}\nIMPOSTA inverso = []\nIMPOSTA distanza = -1\nFINCHÉ arrivo >= 0 {\n  AGGIUNGI(inverso, visitati[arrivo])\n  distanza = distanza + 1\n  arrivo = padri[arrivo]\n}",
       "expect_success": false
+    },
+    {
+      "name": "alternate_shortest_path",
+      "program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA coda = [0]\nIMPOSTA visitati = [partenza]\nIMPOSTA padri = [-1]\nIMPOSTA arrivo = -1\nFINCHÉ NON VUOTA(coda) E arrivo < 0 {\n  IMPOSTA indice = ESTRAI(coda)\n  IMPOSTA cella = visitati[indice]\n  SE cella == meta ALLORA { arrivo = indice } ALTRIMENTI {\n    PER OGNI delta IN direzioni {\n      IMPOSTA vicino = [cella.x + delta.x, cella.y + delta.y]\n      SE libera(vicino.x, vicino.y) E NON CONTIENE(visitati, vicino) ALLORA {\n        AGGIUNGI(coda, LUNGHEZZA(visitati))\n        AGGIUNGI(visitati, vicino)\n        AGGIUNGI(padri, indice)\n      }\n    }\n  }\n}\nIMPOSTA inverso = []\nIMPOSTA distanza = -1\nFINCHÉ arrivo >= 0 {\n  AGGIUNGI(inverso, visitati[arrivo])\n  distanza = distanza + 1\n  arrivo = padri[arrivo]\n}\nIMPOSTA passo = LUNGHEZZA(inverso) - 2\nFINCHÉ passo >= 0 {\n  VAI A inverso[passo]\n  passo = passo - 1\n}",
+      "expect_success": true,
+      "override": {
+        "grid": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3,
+          "max_y": 3
+        },
+        "obstacles": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ]
+        ],
+        "initial_vars": {
+          "muri": [
+            [
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "partenza": [
+            0,
+            0
+          ],
+          "meta": [
+            3,
+            1
+          ],
+          "direzioni": [
+            [
+              0,
+              -1
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ]
+        },
+        "entities": [
+          {
+            "id": "s304-target",
+            "kind": "target",
+            "cell": [
+              3,
+              1
+            ],
+            "label": "Uscita",
+            "glyph": "U"
+          }
+        ],
+        "goal": {
+          "reach": [
+            3,
+            1
+          ],
+          "vars": {
+            "distanza": 6
+          }
+        }
+      }
+    },
+    {
+      "name": "detour_through_gap",
+      "program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA coda = [0]\nIMPOSTA visitati = [partenza]\nIMPOSTA padri = [-1]\nIMPOSTA arrivo = -1\nFINCHÉ NON VUOTA(coda) E arrivo < 0 {\n  IMPOSTA indice = ESTRAI(coda)\n  IMPOSTA cella = visitati[indice]\n  SE cella == meta ALLORA { arrivo = indice } ALTRIMENTI {\n    PER OGNI delta IN direzioni {\n      IMPOSTA vicino = [cella.x + delta.x, cella.y + delta.y]\n      SE libera(vicino.x, vicino.y) E NON CONTIENE(visitati, vicino) ALLORA {\n        AGGIUNGI(coda, LUNGHEZZA(visitati))\n        AGGIUNGI(visitati, vicino)\n        AGGIUNGI(padri, indice)\n      }\n    }\n  }\n}\nIMPOSTA inverso = []\nIMPOSTA distanza = -1\nFINCHÉ arrivo >= 0 {\n  AGGIUNGI(inverso, visitati[arrivo])\n  distanza = distanza + 1\n  arrivo = padri[arrivo]\n}\nIMPOSTA passo = LUNGHEZZA(inverso) - 2\nFINCHÉ passo >= 0 {\n  VAI A inverso[passo]\n  passo = passo - 1\n}",
+      "expect_success": true,
+      "override": {
+        "grid": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3,
+          "max_y": 3
+        },
+        "obstacles": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "initial_vars": {
+          "muri": [
+            [
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "partenza": [
+            0,
+            0
+          ],
+          "meta": [
+            3,
+            0
+          ],
+          "direzioni": [
+            [
+              1,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        },
+        "entities": [
+          {
+            "id": "s304-target",
+            "kind": "target",
+            "cell": [
+              3,
+              0
+            ],
+            "label": "Uscita",
+            "glyph": "U"
+          }
+        ],
+        "goal": {
+          "reach": [
+            3,
+            0
+          ],
+          "vars": {
+            "distanza": 9
+          },
+          "visit_order": [
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "blocked_direct_route",
+      "program": "IMPOSTA distanza = 9\nVAI A (3,0)",
+      "expect_success": false,
+      "override": {
+        "grid": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3,
+          "max_y": 3
+        },
+        "obstacles": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            2
+          ]
+        ],
+        "initial_vars": {
+          "muri": [
+            [
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "partenza": [
+            0,
+            0
+          ],
+          "meta": [
+            3,
+            0
+          ],
+          "direzioni": [
+            [
+              1,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        },
+        "entities": [
+          {
+            "id": "s304-target",
+            "kind": "target",
+            "cell": [
+              3,
+              0
+            ],
+            "label": "Uscita",
+            "glyph": "U"
+          }
+        ],
+        "goal": {
+          "reach": [
+            3,
+            0
+          ],
+          "vars": {
+            "distanza": 9
+          },
+          "visit_order": [
+            [
+              1,
+              3
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "name": "unreachable_stays_at_start",
+      "program": "FUNZIONE libera(x, y) {\n  SE y < 0 O y >= LUNGHEZZA(muri) ALLORA { RITORNA FALSO }\n  SE x < 0 O x >= LUNGHEZZA(muri[y]) ALLORA { RITORNA FALSO }\n  RITORNA NON muri[y][x]\n}\nIMPOSTA coda = [0]\nIMPOSTA visitati = [partenza]\nIMPOSTA padri = [-1]\nIMPOSTA arrivo = -1\nFINCHÉ NON VUOTA(coda) E arrivo < 0 {\n  IMPOSTA indice = ESTRAI(coda)\n  IMPOSTA cella = visitati[indice]\n  SE cella == meta ALLORA { arrivo = indice } ALTRIMENTI {\n    PER OGNI delta IN direzioni {\n      IMPOSTA vicino = [cella.x + delta.x, cella.y + delta.y]\n      SE libera(vicino.x, vicino.y) E NON CONTIENE(visitati, vicino) ALLORA {\n        AGGIUNGI(coda, LUNGHEZZA(visitati))\n        AGGIUNGI(visitati, vicino)\n        AGGIUNGI(padri, indice)\n      }\n    }\n  }\n}\nIMPOSTA inverso = []\nIMPOSTA distanza = -1\nFINCHÉ arrivo >= 0 {\n  AGGIUNGI(inverso, visitati[arrivo])\n  distanza = distanza + 1\n  arrivo = padri[arrivo]\n}\nIMPOSTA passo = LUNGHEZZA(inverso) - 2\nFINCHÉ passo >= 0 {\n  VAI A inverso[passo]\n  passo = passo - 1\n}",
+      "expect_success": true,
+      "override": {
+        "grid": {
+          "min_x": 0,
+          "min_y": 0,
+          "max_x": 3,
+          "max_y": 3
+        },
+        "obstacles": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "initial_vars": {
+          "muri": [
+            [
+              false,
+              true,
+              false,
+              false
+            ],
+            [
+              true,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              false,
+              false,
+              false
+            ]
+          ],
+          "partenza": [
+            0,
+            0
+          ],
+          "meta": [
+            3,
+            1
+          ],
+          "direzioni": [
+            [
+              1,
+              0
+            ],
+            [
+              -1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              -1
+            ]
+          ]
+        },
+        "entities": [
+          {
+            "id": "s304-target",
+            "kind": "target",
+            "cell": [
+              3,
+              1
+            ],
+            "label": "Uscita",
+            "glyph": "U"
+          }
+        ],
+        "goal": {
+          "reach": [
+            0,
+            0
+          ],
+          "vars": {
+            "distanza": -1
+          }
+        }
+      }
     }
   ],
   "optional_extensions": [
-    "Confrontare BFS con esplorazione a caso."
+    "Confronta due tragitti minimi. Su una mappa senza uscita, il programma deve lasciare Nilo alla partenza e indicare distanza -1."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -127,7 +565,7 @@
     "s3",
     "systems"
   ],
-  "narration_line": "La ricerca in ampiezza. Labirinto non pesato con percorso minimo misurato in archi.",
+  "narration_line": "La ricerca in ampiezza. Ogni passo ortogonale costa 1. Usa la matrice dei muri per cercare un percorso e poi farlo seguire a Nilo.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#22223b",

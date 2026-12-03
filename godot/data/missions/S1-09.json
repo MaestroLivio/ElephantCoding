@@ -6,11 +6,11 @@
   "age_hint": "11-12 anni",
   "title": "Il ponte da riparare",
   "editor": "structured",
-  "narrative": "Funzione di distanza assoluta è sbagliata per coordinate negative; test fallisce.",
-  "coding_goal": "Debug guidato con assert, controesempio e watch.",
+  "narrative": "La funzione iniziale sottrae a da b. Provala: in uno dei casi il risultato è negativo, ma una distanza non lo è.",
+  "coding_goal": "Correggi la funzione e controlla i risultati sui cinque casi forniti.",
   "math_objective": "Valore assoluto e distanza sulla retta.",
-  "success_text": "Superati almeno cinque casi: uguali, crescenti, decrescenti, negativi, zero.",
-  "extension": "Scrivere un nuovo test che prima falliva.",
+  "success_text": "Le cinque distanze richieste sono corrette.",
+  "extension": "Scrivi un nuovo caso invertendo i due punti. Prevedi se la distanza cambia.",
   "design_reference": "«FUNZIONE distanzaX(a,b) { RITORNA ASS(b-a) }» con test (−2,3)→5.",
   "grid": {
     "min_x": 0,
@@ -32,7 +32,7 @@
   "timers": [],
   "allowed_ops": [],
   "reference_program": "FUNZIONE distanzaX(a, b) { RITORNA ASS(b - a) }\nIMPOSTA d1 = distanzaX(-2,3)\nIMPOSTA d2 = distanzaX(0,0)\nIMPOSTA d3 = distanzaX(5,2)\nIMPOSTA d4 = distanzaX(-4,-1)\nIMPOSTA d5 = distanzaX(6,6)",
-  "starter_program": "",
+  "starter_program": "FUNZIONE distanzaX(a, b) { RITORNA b - a }\nIMPOSTA d1 = distanzaX(-2,3)\nIMPOSTA d2 = distanzaX(0,0)\nIMPOSTA d3 = distanzaX(5,2)\nIMPOSTA d4 = distanzaX(-4,-1)\nIMPOSTA d5 = distanzaX(6,6)",
   "goal": {
     "vars": {
       "d1": 5,
@@ -64,12 +64,12 @@
     },
     {
       "name": "incomplete_fails",
-      "program": "IMPOSTA d1 = 0",
+      "program": "FUNZIONE distanzaX(a, b) { RITORNA b - a }\nIMPOSTA d1 = distanzaX(-2,3)\nIMPOSTA d2 = distanzaX(0,0)\nIMPOSTA d3 = distanzaX(5,2)\nIMPOSTA d4 = distanzaX(-4,-1)\nIMPOSTA d5 = distanzaX(6,6)",
       "expect_success": false
     }
   ],
   "optional_extensions": [
-    "Scrivere un nuovo test che prima falliva."
+    "Scrivi un nuovo caso invertendo i due punti. Prevedi se la distanza cambia."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -80,7 +80,7 @@
     "s1",
     "structured"
   ],
-  "narration_line": "Il ponte da riparare. Funzione di distanza assoluta è sbagliata per coordinate negative; test fallisce.",
+  "narration_line": "Il ponte da riparare. La funzione iniziale sottrae a da b. Provala: in uno dei casi il risultato è negativo, ma una distanza non lo è.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#bde0fe",

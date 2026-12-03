@@ -6,21 +6,21 @@
   "age_hint": "7-8 anni",
   "title": "Il filo allo specchio",
   "editor": "beads",
-  "narrative": "Un percorso è riflesso rispetto a una linea; è necessario sostituire le perle di svolta.",
-  "coding_goal": "Trasformare un algoritmo analogico in uno speculare.",
+  "narrative": "Rispetto alla pista Perle che girano, la meta è dall’altro lato della colonna centrale. Nilo parte nello stesso punto.",
+  "coding_goal": "Specchia il percorso: conserva i passi e usa la svolta opposta.",
   "math_objective": "Simmetria assiale e relazioni spaziali.",
-  "success_text": "Il nuovo tragitto arriva alla meta speculare.",
-  "extension": "Confrontare visivamente le due stringhe affiancate.",
+  "success_text": "Nilo ha seguito la pista riflessa e ha raggiunto la meta a sinistra.",
+  "extension": "Confronta i due replay: le distanze restano uguali e il gomito è dall’altra parte della colonna centrale.",
   "design_reference": "Sostituire ogni ↱ con ↰ lasciando invariati i passi.",
   "grid": {
     "min_x": 0,
     "min_y": 0,
-    "max_x": 9,
-    "max_y": 7
+    "max_x": 4,
+    "max_y": 2
   },
   "spawn": {
     "cell": [
-      0,
+      2,
       0
     ],
     "heading": "N"
@@ -31,7 +31,7 @@
       "id": "p205-target",
       "kind": "target",
       "cell": [
-        2,
+        0,
         1
       ],
       "label": "Meta speculare",
@@ -42,12 +42,26 @@
   "sensors": {},
   "timers": [],
   "allowed_ops": [],
-  "reference_program": "AVANTI 1\nDESTRA\nAVANTI 1\nAVANTI 1",
+  "reference_program": "AVANTI 1\nSINISTRA\nAVANTI 1\nAVANTI 1",
   "starter_program": "",
   "goal": {
     "reach": [
-      2,
+      0,
       1
+    ],
+    "visit_order": [
+      [
+        2,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
     ]
   },
   "hints": [
@@ -67,17 +81,22 @@
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "AVANTI 1\nDESTRA\nAVANTI 1\nAVANTI 1",
+      "program": "AVANTI 1\nSINISTRA\nAVANTI 1\nAVANTI 1",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
-      "program": "DESTRA",
+      "program": "AVANTI 1\nDESTRA\nAVANTI 1\nAVANTI 1",
       "expect_success": false
+    },
+    {
+      "name": "equivalent_two_cell_instruction",
+      "program": "AVANTI 1\nSINISTRA\nAVANTI 2",
+      "expect_success": true
     }
   ],
   "optional_extensions": [
-    "Confrontare visivamente le due stringhe affiancate."
+    "Confronta i due replay: le distanze restano uguali e il gomito è dall’altra parte della colonna centrale."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -88,7 +107,7 @@
     "p2",
     "beads"
   ],
-  "narration_line": "Il filo allo specchio. Un percorso è riflesso rispetto a una linea; è necessario sostituire le perle di svolta.",
+  "narration_line": "Il filo allo specchio. Rispetto alla pista Perle che girano, la meta è dall’altro lato della colonna centrale. Nilo parte nello stesso punto.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#c7b9ff",

@@ -9,8 +9,8 @@
   "narrative": "Cinque sentieri hanno lunghezze [7,4,9,3,6]; scegliere quello minimo senza usare MIN predefinito.",
   "coding_goal": "Programmare scansione lineare con variabile minimo.",
   "math_objective": "Ordinamento, confronto, minimo 3.",
-  "success_text": "Indice o valore del percorso minimo corrispondente a 3.",
-  "extension": "Gestire due sentieri di stessa lunghezza minima.",
+  "success_text": "Il valore minimo è 3 e il suo indice, contando da 0, è 3.",
+  "extension": "Con due minimi uguali scegli il primo. Come cambieresti il confronto per scegliere l’ultimo?",
   "design_reference": "«min=lunghezze[0]; PER OGNI d IN lunghezze { SE d<min { min=d } }».",
   "grid": {
     "min_x": 0,
@@ -39,7 +39,7 @@
   "sensors": {},
   "timers": [],
   "allowed_ops": [],
-  "reference_program": "IMPOSTA minimo = lunghezze[0]\nIMPOSTA indice = 0\nPER i DA 0 A 4 { SE lunghezze[i] < minimo ALLORA { minimo = lunghezze[i]; indice = i } }",
+  "reference_program": "IMPOSTA minimo = lunghezze[0]\nIMPOSTA indice = 0\nPER i DA 0 A LUNGHEZZA(lunghezze) - 1 { SE lunghezze[i] < minimo ALLORA { minimo = lunghezze[i]; indice = i } }",
   "starter_program": "",
   "goal": {
     "vars": {
@@ -64,17 +64,38 @@
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "IMPOSTA minimo = lunghezze[0]\nIMPOSTA indice = 0\nPER i DA 0 A 4 { SE lunghezze[i] < minimo ALLORA { minimo = lunghezze[i]; indice = i } }",
+      "program": "IMPOSTA minimo = lunghezze[0]\nIMPOSTA indice = 0\nPER i DA 0 A LUNGHEZZA(lunghezze) - 1 { SE lunghezze[i] < minimo ALLORA { minimo = lunghezze[i]; indice = i } }",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
       "program": "IMPOSTA minimo = 7",
       "expect_success": false
+    },
+    {
+      "name": "first_minimum_on_tie",
+      "program": "IMPOSTA minimo = lunghezze[0]\nIMPOSTA indice = 0\nPER i DA 0 A LUNGHEZZA(lunghezze) - 1 { SE lunghezze[i] < minimo ALLORA { minimo = lunghezze[i]; indice = i } }",
+      "expect_success": true,
+      "override": {
+        "initial_vars": {
+          "lunghezze": [
+            9,
+            2,
+            5,
+            2
+          ]
+        },
+        "goal": {
+          "vars": {
+            "minimo": 2,
+            "indice": 1
+          }
+        }
+      }
     }
   ],
   "optional_extensions": [
-    "Gestire due sentieri di stessa lunghezza minima."
+    "Con due minimi uguali scegli il primo. Come cambieresti il confronto per scegliere l’ultimo?"
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

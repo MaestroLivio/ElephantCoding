@@ -6,11 +6,11 @@
   "age_hint": "13-14 anni",
   "title": "Il grafo della città",
   "editor": "systems",
-  "narrative": "Mappa come grafo di 7 nodi e archi pesati positivi.",
-  "coding_goal": "Separare modello dati del grafo dalla sua vista 3D.",
+  "narrative": "La lista archi descrive un grafo di 7 nodi. Ogni coppia collega due nodi in entrambe le direzioni.",
+  "coding_goal": "Conta gli archi e calcola la somma dei gradi del grafo non orientato.",
   "math_objective": "Grafi, pesi e percorsi.",
-  "success_text": "Ogni collegamento visibile coincide con il grafo dei dati.",
-  "extension": "Rimuovere un arco e verificare raggiungibilità.",
+  "success_text": "Il modello ha 7 nodi, 8 archi e somma dei gradi 16.",
+  "extension": "Su carta, disegna tutti gli archi della lista. Rimuovine uno e ricalcola i gradi dei due estremi.",
   "design_reference": "Dichiarare nodi, archi e peso, usare visita dei vicini.",
   "grid": {
     "min_x": 0,
@@ -102,7 +102,7 @@
     }
   ],
   "optional_extensions": [
-    "Rimuovere un arco e verificare raggiungibilità."
+    "Su carta, disegna tutti gli archi della lista. Rimuovine uno e ricalcola i gradi dei due estremi."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -113,7 +113,7 @@
     "s3",
     "systems"
   ],
-  "narration_line": "Il grafo della città. Mappa come grafo di 7 nodi e archi pesati positivi.",
+  "narration_line": "Il grafo della città. La lista archi descrive un grafo di 7 nodi. Ogni coppia collega due nodi in entrambe le direzioni.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#22223b",

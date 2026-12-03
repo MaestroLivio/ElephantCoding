@@ -6,10 +6,10 @@
   "age_hint": "10-11 anni",
   "title": "Un numero sbagliato",
   "editor": "pseudocode",
-  "narrative": "Programma fornito calcola posizione X con incremento errato e raggiunge (4,2) invece di (3,2).",
+  "narrative": "Il programma di partenza calcola (6,4), ma la meta è (3,2). Leggi i due incrementi e correggili.",
   "coding_goal": "Usare il debugger per monitorare variabile e stato a ogni istruzione.",
   "math_objective": "Operazioni su interi e verifica dei risultati.",
-  "success_text": "Il watch panel mostra x=3 al termine; target raggiunto.",
+  "success_text": "Il programma calcola x = 3 e y = 2 e Nilo raggiunge il sensore.",
   "extension": "Creare un test con valore iniziale diverso.",
   "design_reference": "Sostituire «x = x + 2» con «x = x + 1» nel punto segnalato.",
   "grid": {
@@ -76,7 +76,7 @@
     },
     {
       "name": "incomplete_fails",
-      "program": "VAI A (4,2)",
+      "program": "IMPOSTA x = 0\nIMPOSTA y = 0\nRIPETI x3 { x = x + 2 }\nRIPETI x2 { y = y + 2 }\nVAI A (x,y)",
       "expect_success": false
     }
   ],
@@ -92,7 +92,7 @@
     "p5",
     "pseudocode"
   ],
-  "narration_line": "Un numero sbagliato. Programma fornito calcola posizione X con incremento errato e raggiunge (4,2) invece di (3,2).",
+  "narration_line": "Un numero sbagliato. Il programma di partenza calcola (6,4), ma la meta è (3,2). Leggi i due incrementi e correggili.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#cdb4db",

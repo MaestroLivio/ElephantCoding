@@ -6,11 +6,11 @@
   "age_hint": "7-8 anni",
   "title": "La grande tessitura",
   "editor": "beads",
-  "narrative": "Laboratorio finale con tre sottostringhe rimovibili: strada, cancello, fontana e due mollette di ripetizione.",
-  "coding_goal": "Progettare una stringa modulare e documentarne la logica con simboli.",
+  "narrative": "La fontana è a tre passi. Raggiungila e toccala.",
+  "coding_goal": "Separa il movimento dall’azione finale nel tuo programma.",
   "math_objective": "Somme di lunghezze, raggruppamenti, primi multipli.",
-  "success_text": "Missione completata con i tre segmenti nel corretto ordine e una meta raggiunta.",
-  "extension": "Condividere un modello di stringa stampabile e ricrearlo senza schermo.",
+  "success_text": "Nilo è arrivato alla fontana e l’ha toccata.",
+  "extension": "Su carta, separa il tratto di movimento dalla tessera TOCCA. Allunga il tratto senza cambiare l’azione finale.",
   "design_reference": "Montare STRADA [↑×3], CANCELLO [TOCCA], FONTANA [↱ ↑×2], combinando perle e clip.",
   "grid": {
     "min_x": 0,
@@ -81,7 +81,7 @@
     }
   ],
   "optional_extensions": [
-    "Condividere un modello di stringa stampabile e ricrearlo senza schermo."
+    "Su carta, separa il tratto di movimento dalla tessera TOCCA. Allunga il tratto senza cambiare l’azione finale."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [
@@ -92,7 +92,7 @@
     "p2",
     "beads"
   ],
-  "narration_line": "La grande tessitura. Laboratorio finale con tre sottostringhe rimovibili: strada, cancello, fontana e due mollette di ripetizione.",
+  "narration_line": "La grande tessitura. La fontana è a tre passi. Raggiungila e toccala.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#c7b9ff",

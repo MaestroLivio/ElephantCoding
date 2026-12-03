@@ -10,7 +10,7 @@
   "coding_goal": "Introdurre funzione con valore di ritorno e riuso in simulazione.",
   "math_objective": "Area rettangolo, prodotto e uso di parametri.",
   "success_text": "Aree corrette per (2,3),(4,5),(6,2): 6,20,12.",
-  "extension": "Confrontare aree uguali ottenute con basi diverse.",
+  "extension": "Disegna rettangoli con misure nuove e confronta le aree in unità quadrate.",
   "design_reference": "«FUNZIONE area(b,h) { RITORNA b*h }» e chiamate sui tre orti.",
   "grid": {
     "min_x": 0,
@@ -67,7 +67,7 @@
     }
   ],
   "optional_extensions": [
-    "Confrontare aree uguali ottenute con basi diverse."
+    "Disegna rettangoli con misure nuove e confronta le aree in unità quadrate."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

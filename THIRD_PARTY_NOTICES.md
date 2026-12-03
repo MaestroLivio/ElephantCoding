@@ -10,10 +10,11 @@ material lies.
 | --- | --- | --- | --- |
 | Godot Engine | 4.7.2 stable | MIT | https://godotengine.org/license |
 
-The engine's default theme and default font ship inside the Godot editor and
-export templates. This repository does not contain a font file and does not
-redistribute the engine; see the Godot licence and the font notices that ship
-with the engine for their terms.
+Builds redistribute Godot export templates, including the default theme and
+embedded fonts. No external font file is added by ElephantCoding. The packaging
+tool includes the exact Godot revision’s `LICENSE.txt` and `COPYRIGHT.txt`,
+with source and hashes in `build-provenance.json`. The upstream notices cover
+Godot, embedded components and fonts across supported templates.
 
 ## Art and 3D
 
@@ -21,7 +22,14 @@ All characters, props, tiles, worlds, portals and UI icons are generated
 procedurally from Godot primitives (`godot/scripts/game/nilo.gd`,
 `godot/scripts/game/world_builder.gd`) or drawn as original SVG
 (`godot/assets/icons/icon.svg`). No third-party model, texture, sprite or font
-is bundled.
+is added to the engine defaults.
+
+## Windows installer
+
+The Windows installer includes an NSIS 3 stub and installer components. The
+installer installs the corresponding `NSIS-COPYING.txt` alongside the game’s
+other notices. The build manifest records the NSIS version and the notice
+checksum.
 
 ## Audio
 

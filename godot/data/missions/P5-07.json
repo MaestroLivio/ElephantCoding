@@ -9,8 +9,8 @@
   "narrative": "Quattro reperti hanno coordinate (-1,2),(2,2),(2,-2),(-1,-2); vanno fotografati.",
   "coding_goal": "Collegare dati tabellari e sequenza automatizzata.",
   "math_objective": "Lettura di tabelle, quadranti, coordinate.",
-  "success_text": "Quattro fotografie presso punti bersaglio, nessun duplicato.",
-  "extension": "Modificare un punto in una tabella semplice.",
+  "success_text": "Nilo ha visitato le quattro tappe in ordine e ha fotografato i reperti richiesti.",
+  "extension": "Riscrivi le quattro coppie in una tabella con le colonne X e Y. Cambia una coordinata nel laboratorio.",
   "design_reference": "«PER OGNI punto IN elenco_punti { VAI A punto; FOTO }» con lista preimpostata visivamente.",
   "grid": {
     "min_x": -6,
@@ -157,7 +157,7 @@
     }
   ],
   "optional_extensions": [
-    "Modificare un punto in una tabella semplice."
+    "Riscrivi le quattro coppie in una tabella con le colonne X e Y. Cambia una coordinata nel laboratorio."
   ],
   "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
   "completion_badges": [

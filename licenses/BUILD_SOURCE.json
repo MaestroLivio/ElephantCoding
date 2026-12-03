@@ -1,0 +1,74 @@
+{
+  "host": {
+    "architecture": "arm64",
+    "os": "Darwin",
+    "release": "27.2.0"
+  },
+  "inputs": {
+    "export_presets.cfg": "bfa9142b8762e6b12156634b2bd101d7b4414e5d2d6e49b010936c01bb4c1c66",
+    "project.godot": "b9ca56404ce418d2b089948a1e2781412dd96b53cb6546c982a0577da64a24af",
+    "toolchain.json": "24394dd77df39b4967e37068ed8cf4816af55ffc72d1d5596c6e51363bc35450"
+  },
+  "notices": {
+    "files": {
+      "ATTRIBUTION.md": "338a0b44b5d8abd2385f24878a349dc26ed7fa67660af546123d49b7f35de839",
+      "Godot-COPYRIGHT.txt": "cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d",
+      "Godot-LICENSE.txt": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
+      "LICENSE": "02841828235a3f895f361bfe9c1c2fcce32a6b979de5bceef7973933af936bb9",
+      "README.md": "c8eee0d2aeb6ccc79fdff8f4715608ae4ed18a4787f67e87f7886e188b1f2d9f",
+      "SCHEDE_STAMPABILI.md": "c36a77851ab26c7acf611c0046f3c486c5f7666cd768952a55d14d13d8cb652c",
+      "TEACHER_GUIDE.md": "20510709b35513fde99d7bfd9abb1fd11b516fcc9fb54b97b065d4d1c6140727",
+      "THIRD_PARTY_NOTICES.md": "960f0617a86edfe8750c52c97fc104c02333a1aeb22c8240327cb76a0ae22ae3"
+    },
+    "godot_source": "https://github.com/godotengine/godot/tree/ed1daf0bf001b61586d9930840f2f1394092c079",
+    "scope": "Upstream runtime and font notices are conservative, not a feature-level SBOM."
+  },
+  "project": "ElephantCoding",
+  "schema": 1,
+  "source": {
+    "commit": "b069937b9e925900ab5053ed46c42fbe63dce583",
+    "epoch": 1796288582,
+    "tag": "v0.2.0",
+    "tree": "edfa9320733244ec7c53f86abf9d3f53d387857c"
+  },
+  "targets": [
+    "macOS",
+    "Windows",
+    "Linux",
+    "Web",
+    "Android"
+  ],
+  "toolchain": {
+    "git": "git version 2.56.1",
+    "godot": {
+      "editor_sha256": "c7cccbf8fb143e34e02fd6521e09be2c2b974f0d5db080b19071c9c570718ccf",
+      "upstream_commit": "ed1daf0bf001b61586d9930840f2f1394092c079",
+      "version": "4.7.2.stable.official.ed1daf0bf"
+    },
+    "python": "3.13.18",
+    "templates": {
+      "Android": {
+        "filename": "android_debug.apk",
+        "sha256": "59e0073f0fa59f552684a861d8f4266b0b34b488a140d6657eac7dd70d1a0a0d"
+      },
+      "Linux": {
+        "filename": "linux_release.x86_64",
+        "sha256": "d9f79ab89b5ae369aeed11c6052d402e8218cd503bf85b4a235f9c30c46a7c63"
+      },
+      "Web": {
+        "filename": "web_nothreads_release.zip",
+        "sha256": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0"
+      },
+      "Windows": {
+        "filename": "windows_release_x86_64.exe",
+        "sha256": "d34d36f3be1a6c49c56525ae86469b92e4f417ddf0b43cf00dd80c385c4b0562"
+      },
+      "macOS": {
+        "filename": "macos.zip",
+        "sha256": "88df5e2e6fee99088699be66e6d42e4da4fb0c5619d054297d755a49558a4792"
+      }
+    },
+    "zip": "1.2.12"
+  },
+  "version": "0.2.0"
+}

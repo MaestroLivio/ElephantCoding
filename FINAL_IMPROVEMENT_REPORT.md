@@ -37,17 +37,19 @@ elencati sotto restano non eseguiti e sono accettati come rischio. Il tag
 | Dati e voce | 90 missioni, 9 mondi, 100 file runtime sincronizzati. Manifest voce valido; 0 registrazioni. |
 | Godot 4.7.2 | `410 PASS / 0 FAIL`; zero errori in smoke UI, tastiera e profili, con salvataggi sintetici separati. |
 | macOS | ZIP avviato nell'eseguibile esportato con verifica interna, firma ad-hoc e DMG verificato e montato. Screenshot rivisti localmente. |
-| Web | ZIP candidato avviato in Chromium; nuova navigazione riuscita quando il server locale non rispondeva. Aggiornamento del worker provato su export diagnostico. |
-| Android | APK arm64 debug, verificati firma, versione e ABI; installato in emulatore API 35 a 2560×1600. Menu e diorama completi in orizzontale dopo circa 30 s, processo vivo a 120 s (RSS ~286 MiB). Il primo tentativo con SwiftShader ha segnalato errori di cache GLSL. Nessuna prova su tablet fisico. |
+| Web | ZIP `0.2.0` avviato in Chromium; ricarica offline riuscita da `index.html` quando il server locale non rispondeva. La sola radice `/` senza rete resta un limite del service worker generato da Godot. |
+| Android | APK arm64 debug, verificati firma, versione e ABI; installato in emulatore API 35 a 2560×1600. Menu e diorama completi in orizzontale dopo circa 30 s, processo vivo a 60 s (RSS ~294 MiB) senza crash; la build precedente con lo stesso codice superava i 120 s. Il primo tentativo con SwiftShader ha segnalato errori di cache GLSL. Nessuna prova su tablet fisico. |
 | Windows / Linux | Payload NSIS estratto con 7-Zip e confrontato con ZIP portabile e licenza NSIS; tar e DEB ispezionati. Installazione, avvio nativo e aggiornamento ancora da provare. |
 | Integrità | Otto pacchetti e `build-provenance.json`: nove checksum SHA-256 validi. |
 
 ## Pubblicazione
 
-- Versione `0.2.0`; `versionCode 3` per Android; tag `v0.2.0` sul commit di
-  release, senza toccare `v0.1.0` e `v0.1.1`.
-- Release GitHub con gli otto artefatti, `SHA256SUMS.txt` e
-  `build-provenance.json`; checksum SHA-256 verificati prima dell'allegato.
+- Versione `0.2.0`; `versionCode 3` per Android; tag `v0.2.0` sul commit
+  `b069937`, senza toccare `v0.1.0` e `v0.1.1`.
+- Release pubblicata il 3 dicembre 2026:
+  <https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.2.0>, con
+  otto artefatti, `SHA256SUMS.txt` e `build-provenance.json` (10 allegati);
+  checksum SHA-256 verificati prima dell'allegato.
 - Aggiornamento dai profili esistenti previsto; backup comunque consigliato
   perché la build non è firmata e non è stata provata in aula.
 

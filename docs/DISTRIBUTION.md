@@ -188,15 +188,16 @@ Su questa macchina (macOS, Godot 4.7.2), per la versione **0.2.0**:
   e avviata da ZIP con la verifica interna; DMG verificato e montato in sola
   lettura (app, collegamento ad Applicazioni e avvisi);
 - ZIP web servito in locale e aperto in Chromium: menu caricato, versione
-  0.2.0, prima visita completata e ricarica riuscita con il server
-  irraggiungibile grazie alla cache del service worker;
+  0.2.0, prima visita completata e ricarica offline riuscita da `index.html`
+  con il server irraggiungibile grazie alla cache del service worker;
 - installer Windows estratto con 7-Zip e confrontato con lo ZIP portatile e la
   licenza NSIS; non eseguito su Windows;
 - pacchetto `.deb` controllato nella struttura (control, data, dipendenze);
   non installato su una macchina Linux;
 - APK Android firmato e verificato con `apksigner`, package
   `org.elephantcoding.nilo`, `minSdk 24`; installato in emulatore API 35, menu
-  completo in orizzontale e processo attivo a 120 s; nessun tablet fisico.
+  completo in orizzontale e processo attivo dopo 60 s senza crash; nessun
+  tablet fisico.
 
 ### Ricostruzione del 28 ottobre 2026
 
@@ -226,6 +227,9 @@ camera, orientamento, tavolozza e colori della savana:
 - L'installer Windows e i pacchetti Linux non sono stati provati sui rispettivi
   sistemi operativi.
 - L'APK Android è una build debug, non una build di produzione.
+- L'uso offline del Web richiede di aprire `index.html`: la sola radice `/`
+  può non essere servita dalla cache senza rete, per il comportamento del
+  service worker generato da Godot.
 - iOS non è incluso: richiede un certificato di firma e un provisioning
   profile Apple.
 - Il voice pack resta vuoto per scelta; la voce di sistema e i sottotitoli

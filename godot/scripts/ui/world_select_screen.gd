@@ -134,8 +134,6 @@ func _world_card(world: Dictionary, index: int) -> PanelContainer:
 		top.add_child(Palette.chip("COMPLETATO", Palette.GREEN, Palette.INK))
 	elif not unlocked:
 		top.add_child(Palette.chip("BLOCCATO", Palette.CARD_LIGHT, Palette.MUTED))
-	else:
-		top.add_child(Palette.chip("%d/%d" % [done, ids.size()], Palette.CARD_LIGHT))
 
 	var title := Palette.label(str(world.get("title", code)), 23, Palette.CREAM if unlocked else Palette.MUTED, true)
 	title.custom_minimum_size = Vector2(0, 58)

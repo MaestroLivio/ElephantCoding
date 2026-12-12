@@ -109,6 +109,25 @@ func _run() -> void:
 	_check(bool(scr.result.get("success", false)), "INF-01 succeeds with the graphic tray only")
 	_check(scr._field_state.text.contains("cella (1, 0)"), "INF-01 can use the text field without 3D")
 
+	main.show_screen("mission", {"world_id": "arcipelago", "mission_id": "S2-02"})
+	if not await _wait_screen("mission", "S2-02"):
+		_finish()
+		return
+	scr = main.current
+	_check(scr._field_panel.visible and scr._field_state.text.contains("letture"), "data mission initially shows readings")
+	scr.editor.set_source("IMPOSTA media = 10")
+	scr._execute(false)
+	_step_playback(scr)
+	_check(scr.result.success, "constant is valid for this single sample")
+	var average_attempts: int = game_state.progress_for("S2-02").attempts
+	scr._hide_success()
+	scr._show_transfer()
+	var comparison := scr.get_child(scr.get_child_count() - 1) as AcceptDialog
+	_check(comparison != null and comparison.dialog_text.count("Da rivedere") == 2, "transfer checks reject a hard-coded answer on both other samples")
+	_check(game_state.progress_for("S2-02").attempts == average_attempts and scr.editor.get_source() == "IMPOSTA media = 10", "transfer checks leave progress and source untouched")
+	if comparison != null:
+		comparison.queue_free()
+
 	main.show_screen("mission", {"world_id": "cittadella", "mission_id": "S1-01"})
 	if not await _wait_screen("mission", "S1-01"):
 		_finish()
@@ -143,6 +162,9 @@ func _run() -> void:
 	main.show_screen("hub", {"world_id": "giardino"})
 	if await _wait_screen("hub"):
 		var hub = main.current
+		await process_frame
+		var cards_rect: Rect2 = hub._mission_scroll.get_global_rect()
+		_check(cards_rect.end.y <= root.get_visible_rect().end.y, "hub cards stay in the viewport when the recommendation is visible")
 		hub._mission_cards["P1-09"].grab_focus()
 		await process_frame
 		hub._open_mission("P1-09")

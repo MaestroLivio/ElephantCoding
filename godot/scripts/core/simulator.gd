@@ -551,6 +551,9 @@ func _do_action(action: String, target, scope: Dictionary, depth: int) -> Dictio
 			if e4.is_empty():
 				_emit({"kind": "no_effect", "action": action, "cell": [cell.x, cell.y], "message": "Qui non c'è un deposito."})
 				return {}
+			if str(e4.get("action", "DEPOSITA")) != "DEPOSITA":
+				_emit({"kind": "no_effect", "action": action, "cell": [cell.x, cell.y], "message": "Qui non c'è un deposito."})
+				return {}
 			inventory.clear()
 			_activate(e4, action, cell)
 		"LASCIA":
@@ -632,6 +635,10 @@ func _collect(e: Dictionary, cell: Vector2i) -> void:
 
 
 func _activate(e: Dictionary, action: String, cell: Vector2i) -> void:
+	var required_action := str(e.get("action", ""))
+	if not required_action.is_empty() and action != required_action:
+		_emit({"kind": "no_effect", "action": action, "cell": [cell.x, cell.y], "message": "Usa %s su %s." % [required_action, e.label]})
+		return
 	if activated.has(e.id):
 		_emit({"kind": "no_effect", "action": action, "message": "Meccanismo già attivato."})
 		return
@@ -1063,7 +1070,20 @@ func _evaluate_goal() -> void:
 			success = false
 			if failed_check == "":
 				failed_check = "activate_all"
-				failure_reason = "Meccanismi non attivati: %s." % ", ".join(missing2)
+				failure_reason = "Confronta le targhe e controlla quale porta hai aperto." if goal.has("keep_inactive") \
+					else "Meccanismi non attivati: %s." % ", ".join(missing2)
+	if goal.has("keep_inactive"):
+		var unopened := true
+		for id in goal.keep_inactive:
+			if activated.has(id):
+				unopened = false
+				break
+		checks["keep_inactive"] = unopened
+		if not unopened:
+			if success:
+				failed_check = "keep_inactive"
+				failure_reason = "Hai aperto anche una porta che doveva rimanere chiusa."
+			success = false
 	if goal.has("photo_all"):
 		var missing3: Array = []
 		for id in goal.photo_all:
@@ -1091,6 +1111,14 @@ func _evaluate_goal() -> void:
 			if failed_check == "":
 				failed_check = "trace_closed"
 				failure_reason = "La traccia non è chiusa: torna al primo punto del disegno."
+	if goal.has("square_side"):
+		var is_square := _is_square_trace(int(goal.square_side))
+		checks["square_side"] = is_square
+		if not is_square:
+			success = false
+			if failed_check == "":
+				failed_check = "square_side"
+				failure_reason = "Controlla se la traccia ha quattro lati uguali e quattro angoli retti."
 	if goal.has("vars"):
 		for k in goal.vars:
 			var ok2 = _values_equal(vars.get(k), goal.vars[k])
@@ -1125,6 +1153,28 @@ func _evaluate_goal() -> void:
 					failure_reason = "L'evento «%s» è avvenuto %d volte, ne servono %d." % [kind, got, int(goal.event_counts[kind])]
 	if not success and failure_reason == "":
 		failure_reason = "Il programma è valido, ma l'obiettivo non è ancora soddisfatto."
+
+
+func _is_square_trace(side: int) -> bool:
+	if side < 1 or trace.size() != 4 * side + 1 or trace.front() != trace.back():
+		return false
+	var first := Vector2i(trace[0][0], trace[0][1])
+	var direction := Vector2i(trace[1][0], trace[1][1]) - first
+	if absi(direction.x) + absi(direction.y) != 1:
+		return false
+	var corner := Vector2i(trace[side][0], trace[side][1])
+	var next := Vector2i(trace[side + 1][0], trace[side + 1][1]) - corner
+	if absi(next.x) + absi(next.y) != 1 or direction.x * next.x + direction.y * next.y != 0:
+		return false
+	var directions := [direction, next, -direction, -next]
+	var index := 1
+	for leg in directions:
+		for step in range(side):
+			first += leg
+			if Vector2i(trace[index][0], trace[index][1]) != first:
+				return false
+			index += 1
+	return true
 
 
 func _order_present(required: Array) -> bool:

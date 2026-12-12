@@ -81,6 +81,7 @@
     },
     {
       "name": "threshold_recharges_without_crossing",
+      "transfer_label": "Batteria a 20: non è sopra la soglia",
       "program": "SE batteria > 20 ALLORA { AVANTI 1 } ALTRIMENTI { RICARICA }",
       "expect_success": true,
       "override": {

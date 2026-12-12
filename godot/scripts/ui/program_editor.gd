@@ -32,7 +32,9 @@ var _stack: Control
 var _block_scroll: ScrollContainer
 var _block_list: VBoxContainer
 var _palette: HFlowContainer
+var _more_commands: Button
 var _text_panel: VBoxContainer
+var _text_palette: FlowContainer
 var _code: CodeEdit
 var _hint: Label
 var _target_bar: HBoxContainer
@@ -138,6 +140,13 @@ func _build_chrome() -> void:
 	_palette.add_theme_constant_override("h_separation", 8)
 	_palette.add_theme_constant_override("v_separation", 8)
 	block_box.add_child(_palette)
+	_more_commands = Palette.ghost_button("Altri comandi", 14)
+	_more_commands.toggle_mode = true
+	_more_commands.hide()
+	_more_commands.toggled.connect(func(expanded: bool):
+		_more_commands.text = "Solo i consigliati" if expanded else "Altri comandi"
+		_rebuild_palette())
+	block_box.add_child(_more_commands)
 
 	# --- text editor ------------------------------------------------------
 	_text_panel = Palette.vbox(8)
@@ -167,11 +176,11 @@ func _build_chrome() -> void:
 	_code.text_changed.connect(_on_text_changed)
 	_text_panel.add_child(_code)
 
-	var text_palette := FlowContainer.new()
-	text_palette.add_theme_constant_override("h_separation", 8)
-	text_palette.add_theme_constant_override("v_separation", 8)
-	_text_panel.add_child(text_palette)
-	_fill_text_palette(text_palette)
+	_text_palette = FlowContainer.new()
+	_text_palette.add_theme_constant_override("h_separation", 8)
+	_text_palette.add_theme_constant_override("v_separation", 8)
+	_text_panel.add_child(_text_palette)
+	_fill_text_palette(_text_palette)
 
 	_rebuild_palette()
 	_rebuild()
@@ -182,8 +191,21 @@ func _build_chrome() -> void:
 # ---------------------------------------------------------------------------
 func set_mission(p_mission: Dictionary) -> void:
 	mission = p_mission
+	for button in _text_palette.get_children():
+		_text_palette.remove_child(button)
+		button.queue_free()
+	_fill_text_palette(_text_palette)
+	var example := "AVANTI 2\nDESTRA\nRIPETI x3 { AVANTI 1; FOTO }"
+	if mission.get("presentation") == "data":
+		example = "IMPOSTA totale = 0"
+	elif mission.get("editor") == "coordinates":
+		example = "VAI A (1,0)\nMUOVI Y +1"
+	_code.placeholder_text = "Scrivi qui il programma di Nilo…\nEsempio:\n" + example
 	mode = str(mission.get("editor", "text"))
 	_graphic = mode in ["icons", "beads"]
+	_more_commands.set_pressed_no_signal(false)
+	_more_commands.text = "Altri comandi"
+	_more_commands.visible = _graphic and not mission.get("recommended_ops", []).is_empty()
 	current_tab = "blocks" if _graphic else "text"
 	if not _graphic:
 		_reset_block_model()
@@ -262,7 +284,7 @@ func _load_source(text: String, sync_text_tab: bool) -> void:
 	_reset_block_model()
 	var parsed := DSLParser.new().parse(text)
 	var allowed := {}
-	for entry in _graphic_entries():
+	for entry in _graphic_entries(false):
 		allowed[entry.op] = true
 	var converted: Variant = null
 	if parsed.ok and parsed.definitions.is_empty():
@@ -382,7 +404,7 @@ func _palette_entries() -> Array:
 
 ## Pictorial commands. The first worlds only see the commands they actually
 ## need, so the tray stays short and every tile fits on a touch screen.
-func _graphic_entries() -> Array:
+func _graphic_entries(only_recommended := true) -> Array:
 	var all := [
 		{"label": "SINISTRA", "op": "SINISTRA", "icon": "left", "color": Palette.BLUE},
 		{"label": "AVANTI", "op": "AVANTI", "icon": "forward", "color": Palette.TEAL},
@@ -399,6 +421,9 @@ func _graphic_entries() -> Array:
 		{"label": "PAUSA", "op": "PAUSA", "icon": "pausa", "color": Palette.MUTED},
 		{"label": "RIPETI", "op": "RIPETI", "icon": "ripeti", "color": Palette.GREEN},
 	]
+	var recommended: Array = mission.get("recommended_ops", [])
+	if only_recommended and not recommended.is_empty() and not _more_commands.button_pressed:
+		return all.filter(func(e): return recommended.has(str(e.op)))
 	var level := str(mission.get("id", "")).get_slice("-", 0)
 	if level == "INF":
 		var keep := ["AVANTI", "DESTRA", "SINISTRA", "RACCOGLI", "TOCCA", "SUONA", "PAUSA", "RIPETI"]
@@ -1126,6 +1151,19 @@ func _fill_text_palette(palette: FlowContainer) -> void:
 		{"label": "ATTIVA", "text": "ATTIVA\n"},
 		{"label": "FOTO", "text": "FOTO\n"},
 	]
+	if mission.get("presentation") == "data":
+		snippets = [
+			{"label": "IMPOSTA", "text": "IMPOSTA nome = 0\n"},
+			{"label": "PER OGNI", "text": "PER OGNI valore IN lista {\n\t\n}\n"},
+			{"label": "SE … ALLORA", "text": "SE condizione ALLORA {\n\t\n}\n"},
+			{"label": "FUNZIONE", "text": "FUNZIONE nome(x) {\n\tRITORNA x\n}\n"},
+		]
+	elif mission.get("editor") == "coordinates":
+		snippets = [
+			{"label": "VAI A", "text": "VAI A (0,0)\n"},
+			{"label": "MUOVI X", "text": "MUOVI X +1\n"},
+			{"label": "MUOVI Y", "text": "MUOVI Y +1\n"},
+		]
 	for s in snippets:
 		var b := Palette.ghost_button(str(s.label), 14)
 		b.custom_minimum_size = Vector2(0, 38)

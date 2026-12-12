@@ -79,10 +79,13 @@ func build() -> void:
 	world = MissionRepository.world(str(mission.get("world", args.get("world_id", ""))))
 	_camera_mode = maxi(0, ["fixed", "chase", "first"].find(str(GameState.get_setting("camera_mode", "fixed"))))
 	_graphic = str(mission.get("editor", "text")) in ["icons", "beads"]
+	_field_is_text = mission.get("presentation") == "data"
 	_compute_widths()
 	_apply_layout_defaults()
 	_build_ui()
 	_build_stage()
+	if _field_is_text:
+		_set_text_field(true)
 	_update_layout()
 	editor.set_mission(mission)
 	_starter_source = editor.get_source()
@@ -131,6 +134,8 @@ func _build_stage() -> void:
 	rig.name = "CameraRig"
 	out.root.add_child(rig)
 	var bounds: Rect2 = out.get("bounds", Rect2(-5, -4, 10, 8))
+	if minf(bounds.size.x, bounds.size.y) <= 4.0:
+		bounds = bounds.grow(0.65)
 	rig.fov = 32.0
 	rig.safe_rect = _safe_rect()
 	rig.setup_for_bounds(bounds, builder.nilo)
@@ -247,7 +252,7 @@ func _build_top_bar() -> void:
 	_voice_btn.pressed.connect(func():
 		var enabled := not bool(GameState.get_setting("voice", true))
 		GameState.set_setting("voice", enabled)
-		toast("Voce " + ("attiva" if enabled else "disattivata"), 1.6)
+		toast("Lettura " + ("consentita se è disponibile una voce" if enabled else "disattivata"), 2.4)
 		_update_voice_button())
 	h.add_child(_voice_btn)
 	_voice_icon = _find_icon(_voice_btn)
@@ -262,7 +267,10 @@ func _build_top_bar() -> void:
 
 func _build_text_field() -> void:
 	_field_panel = PanelContainer.new()
-	_field_panel.add_theme_stylebox_override("panel", _panel_style())
+	var style := _panel_style()
+	if mission.get("presentation") == "data":
+		style.bg_color.a = 1.0
+	_field_panel.add_theme_stylebox_override("panel", style)
 	_field_panel.hide()
 	add_child(_field_panel)
 	var scroll := Palette.scroll()
@@ -271,13 +279,14 @@ func _build_text_field() -> void:
 	var body := Palette.vbox(10)
 	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(body)
-	body.add_child(Palette.title("Campo testuale", 22))
+	body.add_child(Palette.title("Dati e stato" if mission.get("presentation") == "data" else "Campo testuale", 22))
 	_field_state = Palette.label("", 17, Palette.CREAM, true)
 	_field_state.focus_mode = Control.FOCUS_ALL
 	body.add_child(_field_state)
 	var grid: Dictionary = mission.grid
-	var lines := PackedStringArray(["Griglia: x da %d a %d, y da %d a %d." % [
-		grid.min_x, grid.max_x, grid.min_y, grid.max_y]])
+	var lines := PackedStringArray()
+	if mission.get("presentation") != "data":
+		lines.append("Griglia: x da %d a %d, y da %d a %d." % [grid.min_x, grid.max_x, grid.min_y, grid.max_y])
 	for item in _goal_items():
 		lines.append(str(item.text))
 	for cell in mission.get("obstacles", []):
@@ -307,6 +316,20 @@ func _set_text_field(enabled: bool) -> void:
 
 func _describe_field_state(event := {}) -> void:
 	if not _field_is_text:
+		return
+	if mission.get("presentation") == "data":
+		var data: Dictionary = mission.get("initial_vars", {})
+		var vars: Dictionary = _visible_variables if not result.is_empty() else data
+		var lines := PackedStringArray(["Dati del problema"])
+		for key in data:
+			lines.append("%s = %s" % [key, str(data[key]).left(240)])
+		if not result.is_empty() and result.get("parse_error", {}).is_empty():
+			lines.append("\nValori durante l’esecuzione")
+			for key in vars:
+				if key not in data or vars[key] != data[key]:
+					lines.append("%s = %s" % [key, str(vars[key]).left(240)])
+			lines.append("Evento %d di %d" % [playback.index, playback.events.size()])
+		_field_state.text = "\n".join(lines)
 		return
 	var cell: Array = event.get("pos", mission.spawn.cell)
 	var headings := ["nord", "est", "sud", "ovest"]
@@ -360,6 +383,13 @@ func _build_left_panel() -> void:
 	collapse.tooltip_text = "Riduci il programma"
 	collapse.pressed.connect(_toggle_left_panel)
 	head.add_child(collapse)
+
+	var instruction := str(mission.get("instruction", ""))
+	if not instruction.is_empty():
+		box.add_child(Palette.label(instruction, 20, Palette.CREAM, true))
+		var reread := Palette.ghost_button("Rileggi la consegna", 14)
+		reread.pressed.connect(func(): Narration.speak(mission_id.to_lower(), instruction, 8.0))
+		box.add_child(reread)
 
 	editor = ProgramEditor.new()
 	editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -511,7 +541,7 @@ func _compute_widths() -> void:
 func _apply_layout_defaults() -> void:
 	var w := _screen_size().x
 	_left_open = w >= 900.0
-	_right_open = not _graphic and w >= 1180.0
+	_right_open = not _graphic and mission.get("presentation") != "data" and w >= 1180.0
 
 
 func _toggle_left_panel() -> void:
@@ -799,7 +829,7 @@ func _on_playback_state(playing: bool, index: int, total: int) -> void:
 		if playing:
 			_set_run_button("pausa", "PAUSA")
 		elif index >= total and total > 0:
-			_set_run_button("ripeti", "RIPETI")
+			_set_run_button("ripeti", "RIVEDI")
 		else:
 			_set_run_button("play", "CONTINUA" if index > 0 else ("GIOCA" if _graphic else "ESEGUI"))
 	if _steps_label != null:
@@ -821,7 +851,7 @@ func _on_playback_finished() -> void:
 	if success:
 		editor.mark_success()
 		_set_status("Missione compiuta! Celle percorse: %d." % playback.cells_moved, Palette.GREEN)
-		_set_run_button("ripeti", "RIPETI")
+		_set_run_button("ripeti", "RIVEDI")
 		if builder != null and builder.nilo != null and not playback.immediate_motion:
 			builder.nilo.celebrate()
 		Narration.speak(mission_id.to_lower() + "_ok", str(mission.get("success_text", "Missione compiuta!")), 6.0)
@@ -841,7 +871,6 @@ func _on_playback_finished() -> void:
 
 func _on_event(ev: Dictionary) -> void:
 	var kind := str(ev.get("kind", ""))
-	_describe_field_state(ev)
 	_visible_ticks = int(ev.get("tick", _visible_ticks))
 	_visible_variables.merge(ev.get("vars_changed", {}), true)
 	if kind == "variable_change":
@@ -850,6 +879,7 @@ func _on_event(ev: Dictionary) -> void:
 		var msg := str(ev.get("message", ""))
 		if msg != "":
 			_set_status(msg, Palette.YELLOW)
+	_describe_field_state(ev)
 	_update_debug()
 
 
@@ -912,7 +942,10 @@ func _goal_items() -> Array:
 		items.append({"key": "reach", "text": "Raggiungi la cella (%d, %d)" % [int(goal.reach[0]), int(goal.reach[1])]})
 	if goal.has("collect_all"):
 		items.append({"key": "collect_all", "text": "Raccogli: " + _labels_for(goal.collect_all)})
-	if goal.has("activate_all"):
+	if goal.has("keep_inactive"):
+		items.append({"key": "activate_all", "text": "Apri la porta con il numero più grande."})
+		items.append({"key": "keep_inactive", "text": "Lascia chiusa l’altra porta."})
+	elif goal.has("activate_all"):
 		items.append({"key": "activate_all", "text": "Attiva: " + _labels_for(goal.activate_all)})
 	if goal.has("photo_all"):
 		items.append({"key": "photo_all", "text": "Fotografa: " + _labels_for(goal.photo_all)})
@@ -920,9 +953,13 @@ func _goal_items() -> Array:
 		items.append({"key": "visit_order", "text": "Visita le tappe nell'ordine indicato"})
 	if goal.get("trace_closed", false):
 		items.append({"key": "trace_closed", "text": "Chiudi la traccia tornando al punto iniziale"})
+	if goal.has("square_side"):
+		items.append({"key": "square_side", "text": "Disegna un quadrato con lati di %d celle" % int(goal.square_side)})
 	if goal.get("vars") is Dictionary:
 		for k in goal.vars:
-			items.append({"key": "var_" + str(k), "text": "La variabile «%s» deve valere %s" % [str(k), str(goal.vars[k])]})
+			var text := "Calcola «%s» dai dati." % str(k) if mission.get("presentation") == "data" \
+				else "La variabile «%s» deve valere %s" % [str(k), str(goal.vars[k])]
+			items.append({"key": "var_" + str(k), "text": text})
 	if goal.get("min_vars") is Dictionary:
 		for k in goal.min_vars:
 			items.append({"key": "min_" + str(k), "text": "La variabile «%s» deve essere almeno %s" % [str(k), str(goal.min_vars[k])]})
@@ -1032,11 +1069,12 @@ func _show_success(steps: int) -> void:
 		dialog.dialog_text += "\n\nProva anche: " + bonus
 	var next_id := _next_mission_id()
 	dialog.add_button("Rivedi", true, "replay")
-	dialog.add_button("Menu" if _custom_activity else "Mondo", true, "hub")
 	if not _practice_only and not next_id.is_empty():
 		dialog.add_button("Prossima", true, "next")
 	if not mission.get("variants", []).is_empty():
 		dialog.add_button("Prova una variante", true, "practice")
+	if mission.get("tests", []).any(func(test): return test.has("transfer_label")):
+		dialog.add_button("Prova altri dati", true, "transfer")
 	dialog.custom_action.connect(_on_success_action.bind(next_id))
 	dialog.confirmed.connect(_hide_success)
 	dialog.canceled.connect(_hide_success)
@@ -1048,9 +1086,34 @@ func _on_success_action(action: StringName, next_id: String) -> void:
 	_hide_success()
 	match action:
 		&"replay": _replay(true)
-		&"hub": _return_to_hub()
 		&"next": go("mission", {"world_id": mission.world, "mission_id": next_id})
 		&"practice": go("mission", {"world_id": mission.world, "mission_id": mission_id, "variant_id": mission.variants[0].id})
+		&"transfer": _show_transfer()
+
+
+func _show_transfer() -> void:
+	var lines := PackedStringArray(["Lo stesso programma, con dati diversi:"])
+	for test in mission.get("tests", []):
+		if not test.has("transfer_label"):
+			continue
+		var test_mission := mission.duplicate(true)
+		test_mission.merge(test.override, true)
+		var trial := CodingSimulator.new()
+		trial.setup(test_mission)
+		var outcome := trial.run(_submitted_source)
+		var status := "Riuscito" if outcome.success else "Da rivedere"
+		if str(outcome.get("diagnostic", {}).get("code", "")).begins_with("limit_"):
+			status = "Prova non conclusa"
+		lines.append("%s · %s" % [test.transfer_label, status])
+	lines.append("L’esito della missione originale non cambia.")
+	var dialog := AcceptDialog.new()
+	dialog.title = "Prova con altri dati"
+	dialog.dialog_autowrap = true
+	dialog.dialog_text = "\n\n".join(lines)
+	add_child(dialog)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.canceled.connect(dialog.queue_free)
+	dialog.popup_centered(Vector2i(610, 245))
 
 
 func _hide_success() -> void:

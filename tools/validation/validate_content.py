@@ -37,7 +37,7 @@ REQUIRED_WORLD_KEYS = {
 EDITORS = {"icons", "beads", "text", "structured", "coordinates", "pseudocode", "systems", "data"}
 GOAL_KEYS = {
     "reach", "collect_all", "activate_all", "photo_all", "visit_order",
-    "trace_closed", "vars", "min_vars", "event_counts",
+    "trace_closed", "square_side", "keep_inactive", "vars", "min_vars", "event_counts",
 }
 
 errors: list[str] = []
@@ -109,6 +109,15 @@ def check_mission(m: dict) -> None:
         fail(f"{where}: goal has no recognised condition")
     if "reach" in goal and len(goal["reach"]) != 2:
         fail(f"{where}: goal.reach must be [x, y]")
+    if "square_side" in goal and (type(goal["square_side"]) is not int or goal["square_side"] < 1):
+        fail(f"{where}: goal.square_side must be a positive integer")
+    if "keep_inactive" in goal:
+        entity_ids = {entity.get("id") for entity in m.get("entities", [])}
+        inactive = goal["keep_inactive"]
+        if not isinstance(inactive, list) or not inactive or not all(isinstance(item, str) and item in entity_ids for item in inactive):
+            fail(f"{where}: goal.keep_inactive must name existing entities")
+        elif set(inactive).intersection(goal.get("activate_all", [])):
+            fail(f"{where}: the same entity cannot be required active and inactive")
 
     if not str(m["reference_program"]).strip():
         fail(f"{where}: empty reference_program")
@@ -117,6 +126,12 @@ def check_mission(m: dict) -> None:
     for test in m["tests"]:
         if not test.get("name") or "program" not in test or "expect_success" not in test:
             fail(f"{where}: malformed test {test!r}")
+        if "transfer_label" in test and (
+            not isinstance(test["transfer_label"], str) or not test["transfer_label"].strip()
+            or test.get("expect_success") is not True or not isinstance(test.get("override"), dict)
+            or not test["override"] or set(test["override"]) - {"initial_vars", "sensors", "goal"}
+        ):
+            fail(f"{where}: transfer cases need a label, changed data and a successful reference")
 
     hints = m["hints"]
     if len(hints) < 3:

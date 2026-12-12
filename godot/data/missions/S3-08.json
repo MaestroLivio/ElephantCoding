@@ -6,12 +6,14 @@
   "age_hint": "13-14 anni",
   "title": "Contare gli esiti di test",
   "editor": "systems",
-  "narrative": "Il registro di esempio rappresenta otto prove già riuscite. Calcola il numero di esiti positivi.",
+  "narrative": "Conta gli esiti veri nella lista esiti e salva il totale in test_superati.",
+  "instruction": "Conta gli esiti veri nella lista esiti e salva il totale in test_superati.",
+  "presentation": "data",
   "coding_goal": "Accumula un conteggio a partire dagli esiti; non progettare ancora una suite.",
   "math_objective": "Logica, casi limite e controesempi.",
-  "success_text": "Il riepilogo conta otto esiti positivi.",
+  "success_text": "Il riepilogo conta solo gli esiti positivi del campione.",
   "extension": "Proponi una prova che faccia fallire una versione difettosa, poi descrivi una proprietà che dovrebbe sempre valere.",
-  "design_reference": "«ASSERT percorso non attraversa muri; ASSERT energia>=0» e test parametrizzati.",
+  "design_reference": "Scorrere gli esiti; aumentare il totale soltanto quando il valore è vero.",
   "grid": {
     "min_x": 0,
     "min_y": 0,
@@ -27,41 +29,48 @@
   },
   "obstacles": [],
   "entities": [],
-  "initial_vars": {},
+  "initial_vars": {"esiti": [true, false, true]},
   "sensors": {},
   "timers": [],
   "allowed_ops": [],
-  "reference_program": "IMPOSTA test_superati = 0\nRIPETI x8 { test_superati = test_superati + 1 }",
+  "reference_program": "IMPOSTA test_superati = 0\nPER OGNI esito IN esiti { SE esito ALLORA { test_superati = test_superati + 1 } }",
   "starter_program": "",
   "goal": {
     "vars": {
-      "test_superati": 8
+      "test_superati": 2
     }
   },
   "hints": [
     {
       "level": 1,
-      "text": "Leggi l'obiettivo matematico e individua quali dati hai già nella scena."
+      "text": "Leggi la lista. Quali prove sono riuscite?"
     },
     {
       "level": 2,
-      "text": "Controlla una variabile alla volta: esegui, osserva il pannello e correggi la prima differenza."
+      "text": "Quando incontri un esito falso, il totale deve cambiare?"
     },
     {
       "level": 3,
-      "text": "Scrivi prima il caso più semplice, verificalo, poi aggiungi condizioni e cicli."
+      "text": "Parti da zero. Durante il passo-passo controlla il contatore dopo ogni valore."
     }
   ],
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "IMPOSTA test_superati = 0\nRIPETI x8 { test_superati = test_superati + 1 }",
+      "program": "IMPOSTA test_superati = 0\nPER OGNI esito IN esiti { SE esito ALLORA { test_superati = test_superati + 1 } }",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
-      "program": "IMPOSTA test_superati = 0",
+      "program": "IMPOSTA test_superati = LUNGHEZZA(esiti)",
       "expect_success": false
+    },
+    {
+      "name": "all_failed",
+      "transfer_label": "Nessuna riuscita: [falso, falso]",
+      "program": "IMPOSTA test_superati = 0\nPER OGNI esito IN esiti { SE esito ALLORA { test_superati = test_superati + 1 } }",
+      "expect_success": true,
+      "override": {"initial_vars": {"esiti": [false, false]}, "goal": {"vars": {"test_superati": 0}}}
     }
   ],
   "optional_extensions": [
@@ -76,7 +85,7 @@
     "s3",
     "systems"
   ],
-  "narration_line": "Contare gli esiti di test. Il registro di esempio rappresenta otto prove già riuscite. Calcola il numero di esiti positivi.",
+  "narration_line": "Contare gli esiti di test. Conta gli esiti veri nella lista esiti e salva il totale in test_superati.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#22223b",

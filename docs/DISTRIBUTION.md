@@ -7,7 +7,8 @@
 > dispositivo di scuola. Vedi [Stato del progetto](../README.md#stato-del-progetto).
 
 Le build di questa versione sono allegate alla
-[release v0.2.0](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.2.0).
+[release v0.3.0](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.3.0).
+Le [note della 0.3.0](releases/0.3.0.md) riportano le verifiche di questo rilascio.
 
 Le build distributive si generano da macOS con:
 
@@ -93,14 +94,14 @@ blocco di Gatekeeper resta.
 
 | Piattaforma | File | Note |
 | --- | --- | --- |
-| macOS | `ElephantCoding-0.2.0-macOS-universal.dmg` | Installer con app e collegamento ad Applicazioni |
-| macOS | `ElephantCoding-0.2.0-macOS-universal.zip` | App portabile |
-| Windows | `ElephantCoding-0.2.0-Windows-x86_64-Setup.exe` | Installer NSIS per utente, senza admin |
-| Windows | `ElephantCoding-0.2.0-Windows-x86_64-portable.zip` | Eseguibile portabile |
-| Linux | `ElephantCoding-0.2.0-Linux-x86_64.deb` | Pacchetto Debian/Ubuntu |
-| Linux | `ElephantCoding-0.2.0-Linux-x86_64.tar.gz` | Archivio portabile con `install.sh` |
-| Android | `ElephantCoding-0.2.0-Android-arm64-debug.apk` | Sideload, firmato con chiave di debug |
-| Web | `ElephantCoding-0.2.0-Web.zip` | Sito statico, nessun server applicativo |
+| macOS | `ElephantCoding-0.3.0-macOS-universal.dmg` | Installer con app e collegamento ad Applicazioni |
+| macOS | `ElephantCoding-0.3.0-macOS-universal.zip` | App portabile |
+| Windows | `ElephantCoding-0.3.0-Windows-x86_64-Setup.exe` | Installer NSIS per utente, senza admin |
+| Windows | `ElephantCoding-0.3.0-Windows-x86_64-portable.zip` | Eseguibile portabile |
+| Linux | `ElephantCoding-0.3.0-Linux-x86_64.deb` | Pacchetto Debian/Ubuntu |
+| Linux | `ElephantCoding-0.3.0-Linux-x86_64.tar.gz` | Archivio portabile con `install.sh` |
+| Android | `ElephantCoding-0.3.0-Android-arm64-debug.apk` | Sideload, firmato con chiave di debug |
+| Web | `ElephantCoding-0.3.0-Web.zip` | Sito statico, nessun server applicativo |
 | Tutti | `SHA256SUMS.txt` | Checksum SHA-256 |
 
 ## Installazione
@@ -114,7 +115,7 @@ su macOS usare una build firmata e notarizzata (vedi *Firma e notarizzazione*).
 
 ### Windows
 
-Eseguire `ElephantCoding-0.2.0-Windows-x86_64-Setup.exe`. L'installer non
+Eseguire `ElephantCoding-0.3.0-Windows-x86_64-Setup.exe`. L'installer non
 richiede privilegi di amministratore, installa in
 `%LOCALAPPDATA%\Programs\ElephantCoding`, crea i collegamenti nel menu Start e
 sul desktop e registra la voce di disinstallazione. In alternativa scompattare
@@ -126,9 +127,9 @@ l’installer usare `EC_WINDOWS_PFX`.
 ### Linux
 
 ```bash
-sudo dpkg -i ElephantCoding-0.2.0-Linux-x86_64.deb
+sudo dpkg -i ElephantCoding-0.3.0-Linux-x86_64.deb
 # oppure, senza root:
-tar -xzf ElephantCoding-0.2.0-Linux-x86_64.tar.gz
+tar -xzf ElephantCoding-0.3.0-Linux-x86_64.tar.gz
 cd ElephantCoding && ./install.sh
 ```
 
@@ -142,7 +143,7 @@ L'APK è una build **debug** firmata con la chiave di debug di Godot, pensata
 per il sideload su tablet e telefoni (Android 6+), non per Google Play:
 
 ```bash
-adb install ElephantCoding-0.2.0-Android-arm64-debug.apk
+adb install ElephantCoding-0.3.0-Android-arm64-debug.apk
 ```
 
 Per pubblicare sullo store servono una chiave di release e un AAB firmato
@@ -174,10 +175,10 @@ potresti perdere i profili locali.
 Il sito GitHub Pages <https://maestrolivio.github.io/ElephantCoding/> parte dallo
 ZIP `0.2.0` con una correzione al service worker generato: gli indirizzi di
 cartella come `/ElephantCoding/` usano `index.html` dalla cache, così anche la
-radice è utilizzabile senza rete. Lo ZIP allegato conserva il worker originale
-di Godot; aprendo `index.html` l'uso offline è disponibile comunque.
+radice è utilizzabile senza rete. Lo ZIP 0.3.0 integra questa correzione:
+anche l'URL della cartella può essere ricaricato offline dopo il primo avvio.
 
-## Verifiche eseguite
+## Verifiche delle versioni precedenti
 
 Su questa macchina (macOS, Godot 4.7.2), per la versione **0.2.0**:
 
@@ -227,7 +228,7 @@ camera, orientamento, tavolozza e colori della savana:
 
 ## Limiti noti
 
-- Gli artefatti pubblicati in `v0.2.0` non sono notarizzati né firmati con un
+- Gli artefatti pubblicati in `v0.3.0` non sono notarizzati né firmati con un
   certificato commerciale. La pipeline di firma e notarizzazione usa le
   variabili `EC_*` indicate sopra.
 - L'installer Windows e i pacchetti Linux non sono stati provati sui rispettivi

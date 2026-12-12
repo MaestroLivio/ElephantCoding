@@ -6,6 +6,7 @@
   "age_hint": "7-8 anni",
   "title": "Il filo allo specchio",
   "editor": "beads",
+  "mirror_column": 2,
   "narrative": "Rispetto alla pista Perle che girano, la meta è dall’altro lato della colonna centrale. Nilo parte nello stesso punto.",
   "coding_goal": "Specchia il percorso: conserva i passi e usa la svolta opposta.",
   "math_objective": "Simmetria assiale e relazioni spaziali.",

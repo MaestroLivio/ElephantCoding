@@ -6,10 +6,12 @@
   "age_hint": "11-12 anni",
   "title": "L'area dei rettangoli",
   "editor": "structured",
-  "narrative": "Tre orti hanno coppie (base,altezza); scrivere funzione che restituisce area.",
+  "narrative": "Scrivi una funzione per l'area. Usala sulle tre coppie [base, altezza] di misure. Salva i risultati in a1, a2 e a3.",
+  "instruction": "Calcola a1, a2 e a3 usando le tre coppie [base, altezza].",
+  "presentation": "data",
   "coding_goal": "Introdurre funzione con valore di ritorno e riuso in simulazione.",
   "math_objective": "Area rettangolo, prodotto e uso di parametri.",
-  "success_text": "Aree corrette per (2,3),(4,5),(6,2): 6,20,12.",
+  "success_text": "Hai calcolato le tre aree per le misure del campione.",
   "extension": "Disegna rettangoli con misure nuove e confronta le aree in unità quadrate.",
   "design_reference": "«FUNZIONE area(b,h) { RITORNA b*h }» e chiamate sui tre orti.",
   "grid": {
@@ -27,11 +29,11 @@
   },
   "obstacles": [],
   "entities": [],
-  "initial_vars": {},
+  "initial_vars": {"misure": [[2, 3], [4, 5], [6, 2]]},
   "sensors": {},
   "timers": [],
   "allowed_ops": [],
-  "reference_program": "FUNZIONE area(b, h) { RITORNA b * h }\nIMPOSTA a1 = area(2,3)\nIMPOSTA a2 = area(4,5)\nIMPOSTA a3 = area(6,2)",
+  "reference_program": "FUNZIONE area(b, h) { RITORNA b * h }\nIMPOSTA a1 = area(misure[0][0], misure[0][1])\nIMPOSTA a2 = area(misure[1][0], misure[1][1])\nIMPOSTA a3 = area(misure[2][0], misure[2][1])",
   "starter_program": "",
   "goal": {
     "vars": {
@@ -43,27 +45,34 @@
   "hints": [
     {
       "level": 1,
-      "text": "Leggi l'obiettivo matematico e individua quali dati hai già nella scena."
+      "text": "In ogni coppia il primo valore è la base, il secondo è l'altezza."
     },
     {
       "level": 2,
-      "text": "Controlla una variabile alla volta: esegui, osserva il pannello e correggi la prima differenza."
+      "text": "Per l'area conti le unità dei bordi o i quadretti interni?"
     },
     {
       "level": 3,
-      "text": "Scrivi prima il caso più semplice, verificalo, poi aggiungi condizioni e cicli."
+      "text": "Per il primo orto leggi misure[0]. Passa i due valori alla stessa funzione che userai per gli altri."
     }
   ],
   "tests": [
     {
       "name": "reference_succeeds",
-      "program": "FUNZIONE area(b, h) { RITORNA b * h }\nIMPOSTA a1 = area(2,3)\nIMPOSTA a2 = area(4,5)\nIMPOSTA a3 = area(6,2)",
+      "program": "FUNZIONE area(b, h) { RITORNA b * h }\nIMPOSTA a1 = area(misure[0][0], misure[0][1])\nIMPOSTA a2 = area(misure[1][0], misure[1][1])\nIMPOSTA a3 = area(misure[2][0], misure[2][1])",
       "expect_success": true
     },
     {
       "name": "incomplete_fails",
       "program": "IMPOSTA a1 = 6",
       "expect_success": false
+    },
+    {
+      "name": "different_dimensions",
+      "transfer_label": "Tre orti nuovi: [[7, 2], [1, 9], [3, 5]]",
+      "program": "FUNZIONE area(b, h) { RITORNA b * h }\nIMPOSTA a1 = area(misure[0][0], misure[0][1])\nIMPOSTA a2 = area(misure[1][0], misure[1][1])\nIMPOSTA a3 = area(misure[2][0], misure[2][1])",
+      "expect_success": true,
+      "override": {"initial_vars": {"misure": [[7, 2], [1, 9], [3, 5]]}, "goal": {"vars": {"a1": 14, "a2": 9, "a3": 15}}}
     }
   ],
   "optional_extensions": [
@@ -78,7 +87,7 @@
     "s1",
     "structured"
   ],
-  "narration_line": "L'area dei rettangoli. Tre orti hanno coppie (base,altezza); scrivere funzione che restituisce area.",
+  "narration_line": "L'area dei rettangoli. Scrivi una funzione per l'area. Usala sulle tre coppie di misure.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#bde0fe",

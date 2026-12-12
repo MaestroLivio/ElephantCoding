@@ -59,7 +59,7 @@ func _build_stage() -> void:
 	rig.name = "CameraRig"
 	out.root.add_child(rig)
 	rig.fov = 32.0
-	rig.safe_rect = Rect2(0.05, 0.14, 0.90, 0.63)
+	rig.safe_rect = Rect2(0.05, 0.14, 0.90, 0.61)
 	rig.setup_for_bounds(out.get("bounds", Rect2(-8, -5.5, 16, 11)), builder.nilo)
 	rig.current = true
 	rig.set_mode(CameraRig.Mode.FIXED)
@@ -128,7 +128,7 @@ func _build_ui() -> void:
 	strip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	strip.offset_left = 36
 	strip.offset_right = -36
-	strip.offset_top = -172
+	strip.offset_top = -190
 	strip.offset_bottom = -22
 	add_child(strip)
 
@@ -144,7 +144,12 @@ func _build_ui() -> void:
 	var advice := "Tocca una scheda oppure usa Tab e Invio."
 	if not suggestion.is_empty():
 		advice = "Suggerimento %s · %s" % [suggestion.id, suggestion.reason]
-	strip_head.add_child(Palette.label(advice, 12, Palette.MUTED, true))
+	var suggestion_label := Palette.label(advice, 12, Palette.MUTED)
+	suggestion_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	suggestion_label.clip_text = true
+	suggestion_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_WORD_ELLIPSIS
+	suggestion_label.tooltip_text = advice
+	strip_head.add_child(suggestion_label)
 
 	var scroll := Palette.scroll()
 	_mission_scroll = scroll
@@ -156,17 +161,20 @@ func _build_ui() -> void:
 	var cards := Palette.hbox(10)
 	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.add_child(cards)
-	var first_incomplete := -1
-	for i in range(missions.size()):
-		if not GameState.is_complete(str(missions[i].get("id", ""))) and first_incomplete < 0:
-			first_incomplete = i
 	var initial: Button = back
 	var requested := str(args.get("focus_mission_id", ""))
+	var suggested := str(suggestion.get("id", ""))
+	if not ids.has(requested):
+		requested = suggested if not suggested.is_empty() else str(ids.front()) if not ids.is_empty() else ""
 	for i in range(missions.size()):
-		var card := _mission_card(missions[i], i == first_incomplete)
+		var id := str(missions[i].id)
+		var card := _mission_card(missions[i], id == suggested)
+		if id == suggested:
+			card.tooltip_text += "\n" + str(suggestion.reason)
+			card.accessibility_description += "\n" + str(suggestion.reason)
 		_mission_cards[str(missions[i].id)] = card
 		cards.add_child(card)
-		if i == 0 or str(missions[i].get("id", "")) == requested:
+		if id == requested:
 			initial = card
 	initial.grab_focus.call_deferred()
 
@@ -221,7 +229,7 @@ func _mission_card(mission: Dictionary, current: bool) -> Button:
 	var top := Palette.hbox(4)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.add_child(top)
-	top.add_child(Palette.label(id, 13, tint))
+	top.add_child(Palette.label(id, 13, tint if complete or current else Palette.MUTED))
 	var grow := Control.new()
 	grow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grow.mouse_filter = Control.MOUSE_FILTER_IGNORE

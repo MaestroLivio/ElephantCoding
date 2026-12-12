@@ -172,11 +172,9 @@ indirizzo. Dopo l'aggiornamento, chiudi tutte le schede del gioco e riaprilo
 con la rete attiva. Non cancellare i dati del sito per forzare l'aggiornamento:
 potresti perdere i profili locali.
 
-Il sito GitHub Pages <https://maestrolivio.github.io/ElephantCoding/> parte dallo
-ZIP `0.2.0` con una correzione al service worker generato: gli indirizzi di
-cartella come `/ElephantCoding/` usano `index.html` dalla cache, così anche la
-radice è utilizzabile senza rete. Lo ZIP 0.3.0 integra questa correzione:
-anche l'URL della cartella può essere ricaricato offline dopo il primo avvio.
+Il sito GitHub Pages <https://maestrolivio.github.io/ElephantCoding/> usa lo ZIP
+Web 0.3.0 della release. Dopo il primo avvio e la preparazione della cache,
+anche l'indirizzo `/ElephantCoding/` può essere ricaricato senza rete.
 
 ## Verifiche delle versioni precedenti
 

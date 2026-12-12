@@ -87,7 +87,7 @@ il web, più `build-provenance.json` e `SHA256SUMS.txt`. Istruzioni, requisiti e
 
 Le build verificate di questa versione sono pubblicate nella
 [release v0.3.0](https://github.com/MaestroLivio/ElephantCoding/releases/tag/v0.3.0).
-La versione Web 0.2.0 è ancora disponibile online su GitHub Pages:
+La versione Web 0.3.0 è giocabile anche su GitHub Pages:
 <https://maestrolivio.github.io/ElephantCoding/>.
 
 Gli artefatti pubblicati in `v0.3.0` non hanno una firma commerciale. Se il

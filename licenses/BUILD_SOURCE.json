@@ -5,8 +5,8 @@
     "release": "27.2.0"
   },
   "inputs": {
-    "export_presets.cfg": "bfa9142b8762e6b12156634b2bd101d7b4414e5d2d6e49b010936c01bb4c1c66",
-    "project.godot": "b9ca56404ce418d2b089948a1e2781412dd96b53cb6546c982a0577da64a24af",
+    "export_presets.cfg": "d4b407f3867e49ebdf5efff66ce9d5e98b9a9b72dfa782a2c3a58af3937bcc22",
+    "project.godot": "8db8fc989d1feb805dccd10aca065b420e19d3c70cc921f13186e0ae027bc09f",
     "toolchain.json": "24394dd77df39b4967e37068ed8cf4816af55ffc72d1d5596c6e51363bc35450"
   },
   "notices": {
@@ -15,7 +15,7 @@
       "Godot-COPYRIGHT.txt": "cb1980c88089573bcacd7221d777c689bb8bbd778799f24c27fca0fe5f774d6d",
       "Godot-LICENSE.txt": "b0435e3b3e4e55238f05f4b306f30524a1b2e20147810d436eaa554fa6855c80",
       "LICENSE": "02841828235a3f895f361bfe9c1c2fcce32a6b979de5bceef7973933af936bb9",
-      "README.md": "c8eee0d2aeb6ccc79fdff8f4715608ae4ed18a4787f67e87f7886e188b1f2d9f",
+      "README.md": "0b20d3e52765824806ebadea0412bf521d3a1cb8209728621995641430b57ae6",
       "SCHEDE_STAMPABILI.md": "c36a77851ab26c7acf611c0046f3c486c5f7666cd768952a55d14d13d8cb652c",
       "TEACHER_GUIDE.md": "20510709b35513fde99d7bfd9abb1fd11b516fcc9fb54b97b065d4d1c6140727",
       "THIRD_PARTY_NOTICES.md": "960f0617a86edfe8750c52c97fc104c02333a1aeb22c8240327cb76a0ae22ae3"
@@ -26,10 +26,10 @@
   "project": "ElephantCoding",
   "schema": 1,
   "source": {
-    "commit": "b069937b9e925900ab5053ed46c42fbe63dce583",
-    "epoch": 1796288582,
-    "tag": "v0.2.0",
-    "tree": "edfa9320733244ec7c53f86abf9d3f53d387857c"
+    "commit": "28d4e6af20982067130594db3367ce7654853a22",
+    "epoch": 1797091677,
+    "tag": "v0.3.0",
+    "tree": "a692e04573dc72db94c6e09b02bb93c959b0d7b5"
   },
   "targets": [
     "macOS",
@@ -70,5 +70,5 @@
     },
     "zip": "1.2.12"
   },
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

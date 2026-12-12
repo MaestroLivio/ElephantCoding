@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1796288732|1781533';
+const CACHE_VERSION = '1797091786|1685196';
 /** @type {string} */
 const CACHE_PREFIX = 'ElephantCoding-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -122,9 +122,7 @@ self.addEventListener(
 					}
 				}
 				let cached = await cache.match(event.request);
-				if (cached == null && isNavigate) {
-					// A directory URL such as /ElephantCoding/ is served as index.html
-					// online but is not a cache key, so fall back to the cached entry.
+				if (cached == null && isNavigate && url === self.registration.scope) {
 					cached = await cache.match('index.html');
 				}
 				if (cached != null) {

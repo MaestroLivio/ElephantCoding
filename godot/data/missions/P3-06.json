@@ -49,20 +49,21 @@
       0,
       0
     ],
-    "trace_closed": true
+    "trace_closed": true,
+    "square_side": 3
   },
   "hints": [
     {
       "level": 1,
-      "text": "Leggi l'obiettivo matematico e individua quali dati hai già nella scena."
+      "text": "Guarda gli angoli: dove deve finire il primo lato?"
     },
     {
       "level": 2,
-      "text": "Controlla una variabile alla volta: esegui, osserva il pannello e correggi la prima differenza."
+      "text": "Tornare al mulino basta? Conta i lati distinti che hai percorso."
     },
     {
       "level": 3,
-      "text": "Scrivi prima il caso più semplice, verificalo, poi aggiungi condizioni e cicli."
+      "text": "Disegna un lato e gira. Quale coppia di istruzioni puoi riusare?"
     }
   ],
   "tests": [
@@ -75,6 +76,21 @@
       "name": "incomplete_fails",
       "program": "AVANTI 3",
       "expect_success": false
+    },
+    {
+      "name": "closed_line_is_not_a_square",
+      "program": "AVANTI 1\nDESTRA\nDESTRA\nAVANTI 1",
+      "expect_success": false
+    },
+    {
+      "name": "same_perimeter_different_shape",
+      "program": "RIPETI x2 { AVANTI 2; DESTRA; AVANTI 4; DESTRA }",
+      "expect_success": false
+    },
+    {
+      "name": "square_without_loop",
+      "program": "AVANTI 1\nAVANTI 2\nDESTRA\nAVANTI 3\nDESTRA\nAVANTI 3\nDESTRA\nAVANTI 3",
+      "expect_success": true
     }
   ],
   "optional_extensions": [

@@ -6,117 +6,65 @@
   "age_hint": "6-7 anni",
   "title": "Il bivio dei numeri",
   "editor": "icons",
-  "narrative": "Due porte riportano 6 e 9. Raggiungi e apri quella con il numero più grande.",
-  "coding_goal": "Scegliere un percorso a partire da un confronto effettuato dal bambino, non da un SE automatico.",
-  "math_objective": "Maggiore/minore fino a 20.",
-  "success_text": "Nilo è arrivato e ha aperto la porta con il 9.",
-  "extension": "Forma due gruppi da 6 e 9 gettoni su carta. Abbina un gettone di un gruppo a uno dell’altro: in quale gruppo ne avanzano?",
-  "design_reference": "Tracciare la strada verso la porta 9 e premere APRI.",
-  "grid": {
-    "min_x": 0,
-    "min_y": 0,
-    "max_x": 9,
-    "max_y": 7
-  },
-  "spawn": {
-    "cell": [
-      0,
-      0
-    ],
-    "heading": "E"
-  },
-  "obstacles": [
-    [
-      4,
-      1
-    ],
-    [
-      5,
-      1
-    ]
-  ],
+  "narrative": "Apri solo la porta con il numero più grande.",
+  "instruction": "Apri solo la porta con il numero più grande.",
+  "coding_goal": "Scegliere un percorso dopo aver confrontato i numeri sulle porte.",
+  "math_objective": "Confrontare numeri naturali fino a 20.",
+  "success_text": "Hai aperto solo la porta con il numero più grande.",
+  "extension": "Se le porte si scambiano i numeri, quale apri?",
+  "design_reference": "Confrontare le targhe prima di inserire i comandi.",
+  "grid": {"min_x": 0, "min_y": 0, "max_x": 2, "max_y": 2},
+  "spawn": {"cell": [0, 0], "heading": "E"},
+  "obstacles": [],
   "entities": [
-    {
-      "id": "p1-08-activate-5_0",
-      "kind": "activate",
-      "cell": [
-        5,
-        0
-      ],
-      "label": "Porta",
-      "glyph": "!",
-      "required": true
-    },
-    {
-      "id": "p108-target",
-      "kind": "target",
-      "cell": [
-        5,
-        0
-      ],
-      "label": "Porta 9",
-      "glyph": "9"
-    }
+    {"id": "porta-est", "kind": "activate", "cell": [2, 0], "label": "Porta 9", "glyph": "9", "shape": "door", "action": "APRI"},
+    {"id": "porta-nord", "kind": "activate", "cell": [0, 2], "label": "Porta 6", "glyph": "6", "shape": "door", "action": "APRI"}
   ],
   "initial_vars": {},
   "sensors": {},
   "timers": [],
   "allowed_ops": [],
-  "reference_program": "AVANTI 1\nAVANTI 1\nAVANTI 1\nAVANTI 1\nAVANTI 1\nAPRI",
+  "recommended_ops": ["AVANTI", "SINISTRA", "DESTRA", "APRI"],
+  "reference_program": "AVANTI 2\nAPRI",
   "starter_program": "",
-  "goal": {
-    "reach": [
-      5,
-      0
-    ],
-    "activate_all": [
-      "p1-08-activate-5_0"
-    ]
-  },
+  "goal": {"activate_all": ["porta-est"], "keep_inactive": ["porta-nord"]},
   "hints": [
-    {
-      "level": 1,
-      "text": "Osserva la meta e la direzione in cui guarda Nilo: AVANTI è sempre rispetto al suo muso."
-    },
-    {
-      "level": 2,
-      "text": "Ripeti il percorso con il passo-passo e cerca la prima istruzione in cui la traccia si allontana dalla meta."
-    },
-    {
-      "level": 3,
-      "text": "Scomponi il percorso: prima raggiungi la prima svolta, poi conta le caselle e completa la sequenza."
-    }
+    {"level": 1, "text": "Indica le due targhe. Quali numeri vedi?"},
+    {"level": 2, "text": "Conta partendo dal più piccolo. Quale numero incontri dopo?"},
+    {"level": 3, "text": "Indica la porta scelta. Poi conta le caselle fino alla porta."}
   ],
   "tests": [
-    {
-      "name": "reference_succeeds",
-      "program": "AVANTI 1\nAVANTI 1\nAVANTI 1\nAVANTI 1\nAVANTI 1\nAPRI",
-      "expect_success": true
-    },
-    {
-      "name": "incomplete_fails",
-      "program": "DESTRA",
-      "expect_success": false
-    }
+    {"name": "apre_solo_la_porta_maggiore", "program": "AVANTI 2\nAPRI", "expect_success": true},
+    {"name": "apre_la_porta_minore", "program": "SINISTRA\nAVANTI 2\nAPRI", "expect_success": false},
+    {"name": "senza_aprire", "program": "AVANTI 2\nTOCCA", "expect_success": false},
+    {"name": "apre_entrambe", "program": "AVANTI 2\nAPRI\nSINISTRA\nAVANTI 2\nSINISTRA\nAVANTI 2\nAPRI", "expect_success": false}
   ],
-  "optional_extensions": [
-    "Forma due gruppi da 6 e 9 gettoni su carta. Abbina un gettone di un gruppo a uno dell’altro: in quale gruppo ne avanzano?"
-  ],
-  "accessibility_notes": "Comandi grandi, nessun timer obbligatorio, replay passo-passo, sottotitoli e narrazione facoltativa.",
-  "completion_badges": [
-    "missione_completata"
-  ],
+  "optional_extensions": ["Confronta due gruppi da 6 e 9 gettoni mettendoli in coppia."],
+  "accessibility_notes": "Le targhe hanno lo stesso aspetto e numeri distinti. Il campo testuale elenca le due porte e le loro posizioni.",
+  "completion_badges": ["missione_completata"],
   "estimated_minutes": 10,
-  "tags": [
-    "p1",
-    "icons"
-  ],
-  "narration_line": "Il bivio dei numeri. Due porte riportano 6 e 9. Raggiungi e apri quella con il numero più grande.",
+  "tags": ["p1", "icons"],
+  "narration_line": "Il bivio dei numeri. Apri solo la porta con il numero più grande.",
   "scale_m": 1,
-  "scene_theme": {
-    "sky": "#9bdeac",
-    "ground": "#6bbf59",
-    "accent": "#f4a261",
-    "prop": "tree"
-  }
+  "scene_theme": {"sky": "#a8c7ae", "ground": "#829c72", "accent": "#647e60", "prop": "tree"},
+  "variants": [
+    {
+      "id": "targhe-scambiate",
+      "title": "Targhe scambiate",
+      "narrative": "Le porte si sono scambiate i numeri. Apri solo quella con il numero più grande.",
+      "narration_line": "Le porte si sono scambiate i numeri. Apri solo quella con il numero più grande.",
+      "success_text": "Hai seguito il numero, anche se la porta è cambiata.",
+      "extension": "",
+      "entities": [
+        {"id": "porta-est", "kind": "activate", "cell": [2, 0], "label": "Porta 6", "glyph": "6", "shape": "door", "action": "APRI"},
+        {"id": "porta-nord", "kind": "activate", "cell": [0, 2], "label": "Porta 9", "glyph": "9", "shape": "door", "action": "APRI"}
+      ],
+      "goal": {"activate_all": ["porta-nord"], "keep_inactive": ["porta-est"]},
+      "reference_program": "SINISTRA\nAVANTI 2\nAPRI",
+      "tests": [
+        {"name": "segue_il_numero", "program": "SINISTRA\nAVANTI 2\nAPRI", "expect_success": true},
+        {"name": "ripete_il_percorso_precedente", "program": "AVANTI 2\nAPRI", "expect_success": false}
+      ]
+    }
+  ]
 }

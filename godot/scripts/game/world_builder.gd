@@ -130,7 +130,7 @@ func cell_to_world(c, y := 0.0) -> Vector3:
 func _setup_grid(m: Dictionary) -> void:
 	mission = m
 	grid = m.get("grid", {"min_x": 0, "min_y": 0, "max_x": 9, "max_y": 7})
-	theme = m.get("scene_theme", {"sky": "#9bd1e5", "ground": "#6bbf59", "accent": "#ffd166", "prop": "tree"})
+	theme = m.get("scene_theme", {"sky": "#9bd1e5", "ground": "#6bbf59", "accent": "#ffd166", "prop": "tree"}).duplicate()
 	theme["ground"] = _color(theme.get("ground"), Color("#6bbf59"))
 	theme["accent"] = _color(theme.get("accent"), Color("#ffd166"))
 	theme["sky"] = _color(theme.get("sky"), Color("#9bd1e5"))
@@ -154,12 +154,16 @@ func build_mission(m: Dictionary) -> Dictionary:
 	var max_x: int = int(grid.max_x)
 	var min_y: int = int(grid.min_y)
 	var max_y: int = int(grid.max_y)
-	# tiles
+	# All tiles share one of two materials. Coordinates and selection still
+	# come from the mission grid, independent of the rendering batches.
+	var tiles: Array[Vector3] = []
+	var alternate_tiles: Array[Vector3] = []
 	for y in range(min_y, max_y + 1):
 		for x in range(min_x, max_x + 1):
-			var col := ground if (x + y) % 2 == 0 else ground.darkened(0.07)
-			var tile := _box(root, Vector3(CELL * 0.98, 0.12, CELL * 0.98), cell_to_world(Vector2i(x, y), -0.06), col)
-			tile.name = "Tile_%d_%d" % [x, y]
+			var positions := tiles if (x + y) % 2 == 0 else alternate_tiles
+			positions.append(cell_to_world(Vector2i(x, y), -0.06))
+	_add_tile_batch(tiles, ground)
+	_add_tile_batch(alternate_tiles, ground.darkened(0.07))
 	# grid lines
 	var line_col := Color("#263349") if ground.get_luminance() > 0.22 else Color("#cbd5e1")
 	var w: int = max_x - min_x + 1
@@ -170,6 +174,12 @@ func build_mission(m: Dictionary) -> Dictionary:
 	for j in range(h + 1):
 		var pz := bounds.position.y + j * CELL
 		_box(root, Vector3(w * CELL, 0.015, 0.025), Vector3(0, 0.008, pz), line_col)
+	if m.get("editor") == "coordinates":
+		_build_axes()
+	if m.get("mirror_column") != null:
+		var mirror_x := cell_to_world(Vector2i(int(m.mirror_column), 0)).x
+		for row in range(min_y, max_y + 1):
+			_box(root, Vector3(0.055, 0.022, CELL * 0.6), Vector3(mirror_x, 0.025, cell_to_world(Vector2i(0, row)).z), Palette.WHITE)
 	# border
 	var border := accent.darkened(0.25)
 	_box(root, Vector3(w * CELL + 0.3, 0.20, 0.16), Vector3(0, 0.06, bounds.position.y - 0.08), border)
@@ -208,11 +218,14 @@ func build_mission(m: Dictionary) -> Dictionary:
 	root.add_child(trace_node)
 
 	# props around the field
-	_scatter_props()
+	if w * h > 9:
+		_scatter_props()
 
 	# Nilo
 	nilo = Nilo.new()
 	nilo.name = "Nilo"
+	nilo.model_scale = 0.70
+	nilo.shows_heading = true
 	root.add_child(nilo)
 	var heading: int = ["N", "E", "S", "W"].find(str(m.get("spawn", {}).get("heading", "E")))
 	if heading < 0:
@@ -225,9 +238,44 @@ func build_mission(m: Dictionary) -> Dictionary:
 		var rp := cell_to_world(Vector2i(int(rc[0]), int(rc[1])), 0.025)
 		var ring := _cylinder(root, CELL * 0.39, 0.035, rp, Palette.YELLOW, 0.2)
 		ring.name = "GoalRing"
-		_label(root, "META", rp + Vector3(0, 1.63, 0), Palette.CREAM, 44, 0.007)
+		if not m.has("instruction"):
+			_label(root, "META", rp + Vector3(0, 1.63, 0), Palette.CREAM, 44, 0.007)
 
 	return {"root": root, "nilo": nilo, "bounds": bounds, "cell_size": CELL, "entity_nodes": entity_nodes, "builder": self}
+
+
+func _add_tile_batch(positions: Array[Vector3], color: Color) -> void:
+	if positions.is_empty():
+		return
+	var tile := BoxMesh.new()
+	tile.size = Vector3(CELL * 0.98, 0.12, CELL * 0.98)
+	tile.material = _mat(color)
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.mesh = tile
+	batch.instance_count = positions.size()
+	for i in range(positions.size()):
+		batch.set_instance_transform(i, Transform3D(Basis.IDENTITY, positions[i]))
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = batch
+	root.add_child(node)
+
+
+func _build_axes() -> void:
+	if int(grid.min_x) > 0 or int(grid.max_x) < 0 or int(grid.min_y) > 0 or int(grid.max_y) < 0:
+		return
+	var zero := cell_to_world(Vector2i.ZERO, 0.036)
+	var axis := Color("#30435e")
+	_box(root, Vector3(bounds.size.x, 0.025, 0.075), Vector3(0, zero.y, zero.z), axis)
+	_box(root, Vector3(0.075, 0.025, bounds.size.y), Vector3(zero.x, zero.y, 0), axis)
+	_label(root, "X", cell_to_world(Vector2i(int(grid.max_x), 0), 0.25), Palette.WHITE, 38)
+	_label(root, "Y", cell_to_world(Vector2i(0, int(grid.max_y)), 0.25), Palette.WHITE, 38)
+	var diagonal := mini(int(grid.max_x), int(grid.max_y))
+	if not mission.get("show_diagonal", false):
+		return
+	for n in range(diagonal + 1):
+		_box(root, Vector3(0.055, 0.025, CELL * 0.68), cell_to_world(Vector2i(n, n), 0.042), Palette.WHITE).rotation.y = -PI / 4.0
+	_label(root, "x = y", cell_to_world(Vector2i(diagonal, diagonal), 0.40), Palette.WHITE, 38)
 
 
 func _build_entity(e: Dictionary, compact: bool) -> Node3D:
@@ -240,6 +288,24 @@ func _build_entity(e: Dictionary, compact: bool) -> Node3D:
 	node.set_meta("entity_id", str(e.get("id", "")))
 	node.set_meta("kind", kind)
 	root.add_child(node)
+	match str(e.get("shape", "")):
+		"butterfly":
+			_sphere(node, 0.16, Vector3(-0.15, 0.22, 0), Palette.CORAL, 0.0, Vector3(1.0, 0.32, 1.25))
+			_sphere(node, 0.16, Vector3(0.15, 0.22, 0), Palette.CORAL, 0.0, Vector3(1.0, 0.32, 1.25))
+			_sphere(node, 0.12, Vector3(-0.10, 0.21, 0.15), Palette.YELLOW, 0.0, Vector3(1.0, 0.30, 1.0))
+			_sphere(node, 0.12, Vector3(0.10, 0.21, 0.15), Palette.YELLOW, 0.0, Vector3(1.0, 0.30, 1.0))
+			_sphere(node, 0.10, Vector3(0, 0.24, 0), Palette.INK, 0.0, Vector3(0.45, 0.55, 2.4))
+			_label(node, "Farfalla", Vector3(0, 0.52, 0), Palette.CREAM, 40)
+			return node
+		"door":
+			var frame := Color("#405565")
+			for side in [-1, 1]:
+				_box(node, Vector3(0.11, 0.82, 0.24), Vector3(side * 0.34, 0.41, 0), frame)
+			_box(node, Vector3(0.79, 0.15, 0.24), Vector3(0, 0.83, 0), frame)
+			var panel := _box(node, Vector3(0.55, 0.63, 0.16), Vector3(0, 0.35, 0), Color("#926b54"))
+			panel.name = "DoorPanel"
+			_label(node, str(e.get("glyph", "")), Vector3(0, 1.10, 0), Palette.CREAM, 50, 0.009)
+			return node
 	var color := Palette.TEAL
 	var glyph := "*"
 	match kind:
@@ -387,7 +453,7 @@ func build_hub(world: Dictionary, missions: Array) -> Dictionary:
 	root = Node3D.new()
 	root.name = "HubStage"
 	portals = []
-	theme = world.get("theme", {"sky": "#9bd1e5", "ground": "#6bbf59", "accent": "#ffd166", "prop": "tree"})
+	theme = world.get("theme", {"sky": "#9bd1e5", "ground": "#6bbf59", "accent": "#ffd166", "prop": "tree"}).duplicate()
 	theme["ground"] = _color(theme.get("ground"), Color("#6bbf59"))
 	theme["accent"] = _color(theme.get("accent"), Color("#ffd166"))
 	theme["sky"] = _color(theme.get("sky"), Color("#9bd1e5"))
@@ -436,6 +502,10 @@ func set_entity_state(entity_id: String, active: bool, animate := true) -> void:
 	if not entity_nodes.has(entity_id):
 		return
 	var node: Node3D = entity_nodes[entity_id]
+	var door := node.get_node_or_null("DoorPanel") as MeshInstance3D
+	if door != null:
+		door.visible = not active
+		return
 	if active:
 		if animate:
 			var tw := root.create_tween()

@@ -6,6 +6,7 @@
   "age_hint": "13-14 anni",
   "title": "La ricerca in ampiezza",
   "editor": "systems",
+  "instruction": "Accoda i vicini liberi, ricostruisci il percorso minimo e fallo seguire a Nilo.",
   "narrative": "Ogni passo ortogonale costa 1. Usa la matrice dei muri per cercare un percorso e poi farlo seguire a Nilo.",
   "coding_goal": "Usa la ricerca in ampiezza: accoda i vicini nuovi, registra chi li ha scoperti e ricostruisci il percorso.",
   "math_objective": "Distanza minima in grafo non pesato, invarianti.",
@@ -118,15 +119,15 @@
   "hints": [
     {
       "level": 1,
-      "text": "Leggi l'obiettivo matematico e individua quali dati hai già nella scena."
+      "text": "Quali vicini ortogonali della partenza sono liberi? Leggi muri per riga e poi per colonna."
     },
     {
       "level": 2,
-      "text": "Controlla una variabile alla volta: esegui, osserva il pannello e correggi la prima differenza."
+      "text": "Quale cella aspetta da più tempo nella coda? Quali vicini non sono ancora stati scoperti?"
     },
     {
       "level": 3,
-      "text": "Scrivi prima il caso più semplice, verificalo, poi aggiungi condizioni e cicli."
+      "text": "Estrai una cella, aggiungi i nuovi vicini e registra chi li ha scoperti. Dalla meta potrai seguire i predecessori al contrario."
     }
   ],
   "tests": [

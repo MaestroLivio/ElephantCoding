@@ -76,6 +76,7 @@
     },
     {
       "name": "self_cycle",
+      "transfer_label": "Un modulo usa se stesso: [[0]]",
       "program": "IMPOSTA restanti = []\nSE NON VUOTA(dipendenze) ALLORA {\n  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }\n}\nIMPOSTA cambiato = VERO\nFINCHÉ cambiato E NON VUOTA(restanti) {\n  IMPOSTA prossimi = []\n  PER OGNI modulo IN restanti {\n    IMPOSTA bloccato = FALSO\n    PER OGNI richiesto IN dipendenze[modulo] {\n      PER OGNI candidato IN restanti {\n        SE candidato == richiesto ALLORA { bloccato = VERO }\n      }\n    }\n    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }\n  }\n  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)\n  restanti = prossimi\n}\nIMPOSTA ciclo_presente = NON VUOTA(restanti)",
       "expect_success": true,
       "override": {
@@ -142,6 +143,7 @@
     },
     {
       "name": "disconnected_cycle_with_acyclic_branch",
+      "transfer_label": "Due componenti: [[1], [], [3], [4], [2]]",
       "program": "IMPOSTA restanti = []\nSE NON VUOTA(dipendenze) ALLORA {\n  PER i DA 0 A LUNGHEZZA(dipendenze) - 1 { AGGIUNGI(restanti, i) }\n}\nIMPOSTA cambiato = VERO\nFINCHÉ cambiato E NON VUOTA(restanti) {\n  IMPOSTA prossimi = []\n  PER OGNI modulo IN restanti {\n    IMPOSTA bloccato = FALSO\n    PER OGNI richiesto IN dipendenze[modulo] {\n      PER OGNI candidato IN restanti {\n        SE candidato == richiesto ALLORA { bloccato = VERO }\n      }\n    }\n    SE bloccato ALLORA { AGGIUNGI(prossimi, modulo) }\n  }\n  cambiato = LUNGHEZZA(prossimi) < LUNGHEZZA(restanti)\n  restanti = prossimi\n}\nIMPOSTA ciclo_presente = NON VUOTA(restanti)",
       "expect_success": true,
       "override": {

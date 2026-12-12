@@ -51,9 +51,9 @@ func build() -> void:
 	scroll.add_child(box)
 
 	box.add_child(_section("VOCE E SOTTOTITOLI"))
-	box.add_child(_toggle_row("Voce narrante", "voice", "Riproduce la voce registrata o la sintesi del sistema."))
+	box.add_child(_toggle_row("Consenti la lettura", "voice", "Legge ad alta voce se è disponibile una registrazione o se hai abilitato la voce del dispositivo."))
 	box.add_child(_toggle_row("Sottotitoli", "subtitles", "Mostra il testo della narrazione sullo schermo."))
-	box.add_child(_toggle_row("Voce di sistema", "tts_fallback", "Se manca una registrazione, affida il testo alla voce italiana del dispositivo. Dipende dalle impostazioni del sistema."))
+	box.add_child(_toggle_row("Usa la voce del dispositivo", "tts_fallback", "Quando la lettura è consentita e non c'è una registrazione, usa una voce italiana disponibile sul dispositivo."))
 	box.add_child(_volume_row())
 
 	box.add_child(_section("ACCESSIBILITÀ"))

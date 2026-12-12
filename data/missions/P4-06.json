@@ -6,6 +6,8 @@
   "age_hint": "9-10 anni",
   "title": "Scambia le coordinate",
   "editor": "coordinates",
+  "show_diagonal": true,
+  "instruction": "Visita A (2, 4), poi il suo specchio B (4, 2).",
   "narrative": "Due giardini ai punti (2,4) e (4,2) in griglia libera.",
   "coding_goal": "Prevedere l'effetto di scambiare ascissa e ordinata.",
   "math_objective": "Simmetria rispetto alla retta x=y, intuitiva.",
@@ -28,13 +30,20 @@
   "obstacles": [],
   "entities": [
     {
+      "id": "p406-first",
+      "kind": "target",
+      "cell": [2, 4],
+      "label": "A (2, 4)",
+      "glyph": "A"
+    },
+    {
       "id": "p406-target",
       "kind": "target",
       "cell": [
         4,
         2
       ],
-      "label": "Giardino",
+      "label": "B (4, 2)",
       "glyph": "G"
     }
   ],

@@ -5,9 +5,10 @@ extends Node3D
 ## third-party 3D assets and remains CC-BY compatible.
 
 const TURN_SPEED := 9.0
-const SPIN_SPEED := 7.0
 
 var walking := false
+var model_scale := 0.82
+var shows_heading := false
 var _phase := 0.0
 var _body: MeshInstance3D
 var _head: Node3D
@@ -18,13 +19,12 @@ var _base_body_y := 0.92
 var _reduced_motion := false
 var _idle_time := 0.0
 var _target_yaw := 0.0
-var _spinning := false
 
 
 func _ready() -> void:
 	_reduced_motion = bool(GameState.get_setting("reduce_motion", false))
 	_build()
-	scale = Vector3(0.82, 0.82, 0.82)
+	scale = Vector3.ONE * model_scale
 
 
 func _mat(color: Color, rough := 0.72, metal := 0.0, emission := 0.0) -> StandardMaterial3D:
@@ -81,6 +81,12 @@ func _build() -> void:
 	var root := Node3D.new()
 	root.name = "Body"
 	add_child(root)
+	if shows_heading:
+		for side in [-1, 1]:
+			var pointer := BoxMesh.new()
+			pointer.size = Vector3(0.09, 0.035, 0.22)
+			var arm := _mesh(pointer, Color("#243850"), Vector3(side * 0.07, 0.015, -0.65), root)
+			arm.rotation.y = side * PI / 4.0
 	_body = _sphere(root, Vector3(0, _base_body_y, 0.02), Vector3(1.05, 1.05, 1.35), skin)
 
 	# back legs
@@ -176,13 +182,6 @@ func _process(delta: float) -> void:
 ## would run in parallel with the walk tween, the two would overwrite each
 ## other and Nilo could end up facing away from the direction he just walked.
 func _update_facing(delta: float) -> void:
-	if _spinning:
-		rotation.y = move_toward(rotation.y, _target_yaw, delta * SPIN_SPEED)
-		if is_equal_approx(rotation.y, _target_yaw):
-			_spinning = false
-			rotation.y = wrapf(rotation.y, -PI, PI)
-			_target_yaw = rotation.y
-		return
 	var diff := wrapf(_target_yaw - rotation.y, -PI, PI)
 	var step := minf(absf(diff), delta * TURN_SPEED)
 	rotation.y += signf(diff) * step
@@ -190,7 +189,6 @@ func _update_facing(delta: float) -> void:
 
 func _aim(yaw: float, immediate := false) -> void:
 	_target_yaw = yaw
-	_spinning = false
 	if immediate or _reduced_motion:
 		rotation.y = wrapf(yaw, -PI, PI)
 
@@ -204,7 +202,6 @@ func face_direction(dir: Vector3) -> void:
 	if Vector2(dir.x, dir.z).length_squared() < 0.0001:
 		return
 	_target_yaw = atan2(-dir.x, -dir.z)
-	_spinning = false
 
 
 func move_to_world(target: Vector3, heading: int, duration := 0.32, immediate := false) -> void:
@@ -232,11 +229,9 @@ func teleport(world_pos: Vector3, heading: int) -> void:
 func celebrate() -> void:
 	if _reduced_motion:
 		return
-	_target_yaw = rotation.y + TAU
-	_spinning = true
 	var tw := create_tween()
-	tw.tween_property(self, "scale", Vector3(0.88, 0.92, 0.88), 0.12)
-	tw.tween_property(self, "scale", Vector3(0.82, 0.82, 0.82), 0.22)
+	tw.tween_property(self, "scale", Vector3(1.0, 1.10, 1.0) * model_scale, 0.12)
+	tw.tween_property(self, "scale", Vector3.ONE * model_scale, 0.22)
 
 
 func oops() -> void:

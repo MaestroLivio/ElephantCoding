@@ -131,7 +131,7 @@ static func mission(id: String, variant_id := "") -> Dictionary:
 		if variant is Dictionary and variant.get("id") == variant_id:
 			var data := original.duplicate(true)
 			for key in ["title", "narrative", "coding_goal", "narration_line", "success_text", "extension",
-					"goal", "entities", "starter_program", "reference_program", "tests"]:
+					"goal", "entities", "starter_program", "reference_program", "tests", "hints"]:
 				if variant.has(key):
 					data[key] = variant[key]
 			data.erase("variants")

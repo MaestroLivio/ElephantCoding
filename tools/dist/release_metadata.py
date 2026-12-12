@@ -161,7 +161,17 @@ def zip_web(export, notices, output):
                 preload = "cache.addAll(CACHED_FILES)"
                 if worker.count(preload) != 1:
                     raise ValueError("unexpected Godot PWA cache installation code")
-                archive.writestr(name, worker.replace(preload, f"cache.addAll({json.dumps([f for f in WEB_FILES if f != name])})"))
+                worker = worker.replace(preload, f"cache.addAll({json.dumps([f for f in WEB_FILES if f != name])})")
+                lookup = "let cached = await cache.match(event.request);"
+                if worker.count(lookup) != 1:
+                    raise ValueError("unexpected Godot PWA cache lookup")
+                # The public directory URL and its index are the same entry point.
+                # Leave other paths alone so a missing page can still return 404.
+                worker = worker.replace(lookup, lookup + """
+\t\t\t\tif (cached == null && isNavigate && url === self.registration.scope) {
+\t\t\t\t\tcached = await cache.match('index.html');
+\t\t\t\t}""")
+                archive.writestr(name, worker)
             else:
                 archive.write(path, name)
         for path in sorted(notices.iterdir()):

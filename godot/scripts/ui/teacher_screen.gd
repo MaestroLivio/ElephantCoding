@@ -108,7 +108,7 @@ func _build_content() -> void:
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_child(t)
 	t.add_child(Palette.label("CONSOLE DOCENTE · DATI LOCALI", 12, Palette.MUTED))
-	t.add_child(Palette.title("Panoramica della classe", 26))
+	t.add_child(Palette.title("Progressi del profilo attivo", 26))
 	h.add_child(Palette.chip(GameState.current_nickname(), Palette.YELLOW, Palette.INK))
 	var export_btn := Palette.button("ESPORTA PROFILO ATTIVO", Palette.TEAL, 15)
 	export_btn.custom_minimum_size = Vector2(140, 50)
@@ -225,7 +225,14 @@ func _build_content() -> void:
 	grow.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	grow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rh.add_child(grow)
-	rh.add_child(Palette.label("stato · tentativi · azioni · aiuti", 12, Palette.MUTED))
+	var filter := OptionButton.new()
+	filter.accessibility_name = "Filtra le missioni per stato"
+	filter.custom_minimum_size = Vector2(192, 44)
+	for option in ["Tutte", "Da iniziare", "In corso", "Completate"]:
+		filter.add_item(option)
+	rh.add_child(filter)
+	var count := Palette.label("", 13, Palette.MUTED)
+	rv.add_child(count)
 
 	var scroll := Palette.scroll()
 	rv.add_child(scroll)
@@ -233,18 +240,41 @@ func _build_content() -> void:
 	table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(table)
 
+	filter.item_selected.connect(func(index: int):
+		scroll.scroll_vertical = 0
+		_fill_evidence_table(table, count, index))
+	_fill_evidence_table(table, count, 0)
+
+	lb.add_child(Palette.spacer(4))
+	lb.add_child(Palette.label(GameState.COPY_WARNING, 12, Palette.MUTED, true))
+
+
+func _fill_evidence_table(table: VBoxContainer, count: Label, filter: int) -> void:
+	for child in table.get_children():
+		table.remove_child(child)
+		child.queue_free()
+	var visible_count := 0
 	for w in MissionRepository.worlds():
+		var matches := []
+		for m in MissionRepository.world_missions(str(w.get("id", ""))):
+			var progress: Dictionary = GameState.progress_for(str(m.id))
+			var state := 3 if bool(progress.get("completed", false)) else (2 if int(progress.get("attempts", 0)) > 0 else 1)
+			if filter == 0 or state == filter:
+				matches.append(m)
+		if matches.is_empty():
+			continue
 		var header := Palette.hbox(8)
 		header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		header.add_child(Palette.chip(str(w.get("code", "")), Palette.PURPLE))
 		header.add_child(Palette.label(str(w.get("title", "")), 15, Palette.CREAM))
 		table.add_child(header)
 		table.add_child(Palette.label("Competenza del mondo: " + str(w.get("language", "")), 13, Palette.MUTED, true))
-		for m in MissionRepository.world_missions(str(w.get("id", ""))):
+		for m in matches:
 			table.add_child(_mission_row(m))
-
-	lb.add_child(Palette.spacer(4))
-	lb.add_child(Palette.label(GameState.COPY_WARNING, 12, Palette.MUTED, true))
+		visible_count += matches.size()
+	count.text = "%d di %d missioni" % [visible_count, MissionRepository.total_missions()]
+	if visible_count == 0:
+		table.add_child(Palette.label("Nessuna missione corrisponde al filtro.", 15, Palette.CREAM, true))
 
 
 func _switch(label: String, key: String) -> HBoxContainer:
@@ -289,11 +319,10 @@ func _mission_row(m: Dictionary) -> PanelContainer:
 	title.tooltip_text = str(m.get("coding_goal", ""))
 	var evidence := preload("res://scripts/core/learning_evidence.gd").describe(pr)
 	row.tooltip_text = evidence
-	var state := "completa" if complete else ("in corso" if attempts > 0 else "—")
+	var state := "Completata" if complete else ("In corso" if attempts > 0 else "Da iniziare")
 	h.add_child(Palette.label(state, 12, Palette.GREEN if complete else (Palette.YELLOW if attempts > 0 else Palette.MUTED)))
-	h.add_child(Palette.label("%dt" % attempts, 12, Palette.MUTED))
-	h.add_child(Palette.label("%dp" % best if best > 0 else "—", 12, Palette.MUTED))
-	h.add_child(Palette.label("%da" % hints, 12, Palette.MUTED))
+	var stats := Palette.label("Tentativi: %d\nIstruzioni: %s · Aiuti: %d" % [attempts, str(best) if best > 0 else "—", hints], 12, Palette.MUTED)
+	h.add_child(stats)
 	var evidence_label := Palette.label(evidence, 12, Palette.MUTED, true)
 	evidence_label.custom_minimum_size.x = 132
 	h.add_child(evidence_label)

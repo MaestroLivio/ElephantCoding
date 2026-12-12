@@ -6,7 +6,9 @@
   "age_hint": "12-13 anni",
   "title": "La media dei sensori",
   "editor": "data",
-  "narrative": "Cinque sensori restituiscono 8,10,12,9,11; calcolare e mostrare media.",
+  "narrative": "Calcola la media di letture, anche quando cambia il numero di sensori.",
+  "instruction": "Calcola la media di letture, anche quando cambia il numero di sensori.",
+  "presentation": "data",
   "coding_goal": "Usare accumulatore e divisione per n.",
   "math_objective": "Media aritmetica 10 e significato del denominatore.",
   "success_text": "La media del campione dato vale 10.",
@@ -49,15 +51,15 @@
   "hints": [
     {
       "level": 1,
-      "text": "Leggi l'obiettivo matematico e individua quali dati hai già nella scena."
+      "text": "Quali numeri sono nella lista letture?"
     },
     {
       "level": 2,
-      "text": "Controlla una variabile alla volta: esegui, osserva il pannello e correggi la prima differenza."
+      "text": "Se togli un sensore, per quanti valori dovrai dividere?"
     },
     {
       "level": 3,
-      "text": "Scrivi prima il caso più semplice, verificalo, poi aggiungi condizioni e cicli."
+      "text": "Calcola la somma delle prime due letture. Segui come cambia aggiungendo la terza."
     }
   ],
   "tests": [
@@ -73,6 +75,7 @@
     },
     {
       "name": "different_sample_size",
+      "transfer_label": "Due sensori: [2, 4]",
       "program": "IMPOSTA somma = 0\nPER OGNI v IN letture { somma = somma + v }\nIMPOSTA media = somma / LUNGHEZZA(letture)",
       "expect_success": true,
       "override": {
@@ -88,6 +91,13 @@
           }
         }
       }
+    },
+    {
+      "name": "fractional_mean",
+      "transfer_label": "Due sensori: [3, 4]",
+      "program": "IMPOSTA somma = 0\nPER OGNI v IN letture { somma = somma + v }\nIMPOSTA media = somma / LUNGHEZZA(letture)",
+      "expect_success": true,
+      "override": {"initial_vars": {"letture": [3, 4]}, "goal": {"vars": {"media": 3.5}}}
     }
   ],
   "optional_extensions": [
@@ -102,7 +112,7 @@
     "s2",
     "data"
   ],
-  "narration_line": "La media dei sensori. Cinque sensori restituiscono 8,10,12,9,11; calcolare e mostrare media.",
+  "narration_line": "La media dei sensori. Calcola la media di letture, anche quando cambia il numero di sensori.",
   "scale_m": 1,
   "scene_theme": {
     "sky": "#a8dadc",
